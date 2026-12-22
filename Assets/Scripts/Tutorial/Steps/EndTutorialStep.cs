@@ -13,8 +13,8 @@ namespace Kartografowie.Assets.Scripts.Tutorial.Steps
         public override void EnterStep()
         {
             _tutorialController.SetTutorialPanelDetails(
-                "That's it!",
-                "You drew your first card. Select Continue to return to the main menu.",
+                GameText.Get("tutorial.done"),
+                GameText.Get("tutorial.finish"),
                 true);
         }
 

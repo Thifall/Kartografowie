@@ -5,8 +5,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Forests
 {
     public class LesnaWarta : ForestsScoringRule
     {
-        private const string RULE_NAME = "Leśna Warta";
-        private const string DESCRIPTION = @"Zdobądź 1 punkt za każdy obszar lasu sąsiadujący z krawędzią mapy";
+        private const string RULE_NAME = "scoring.forest_watch";
+        private const string DESCRIPTION = @"scoring.forest_watch.description";
 
         public LesnaWarta() : base(RULE_NAME, DESCRIPTION)
         {

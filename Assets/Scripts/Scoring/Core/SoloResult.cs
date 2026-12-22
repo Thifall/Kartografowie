@@ -51,15 +51,15 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
 
         public static string TitleFor(int rating) => rating switch
         {
-            >= 30 => "Legendarny Kartograf",
-            >= 20 => "Mistrz Kartografii",
-            >= 10 => "Wędrowny Topograf",
-            >= 0 => "Aplikant Geodeta",
-            >= -5 => "Amator Hobbysta",
-            >= -10 => "Nieudolny Asystent",
-            >= -20 => "Gryzmolący Niezdara",
-            >= -30 => "Poplamiony Ochlapus",
-            _ => "Bez tytułu"
+            >= 30 => GameText.Get("solo.rank_0"),
+            >= 20 => GameText.Get("solo.rank_1"),
+            >= 10 => GameText.Get("solo.rank_2"),
+            >= 0 => GameText.Get("solo.rank_3"),
+            >= -5 => GameText.Get("solo.rank_4"),
+            >= -10 => GameText.Get("solo.rank_5"),
+            >= -20 => GameText.Get("solo.rank_6"),
+            >= -30 => GameText.Get("solo.rank_7"),
+            _ => GameText.Get("solo.rank_8")
         };
     }
 }

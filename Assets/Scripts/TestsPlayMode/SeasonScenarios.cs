@@ -47,7 +47,7 @@ namespace Kartografowie.TestsPlayMode
         };
 
         private static readonly string[] Order =
-            { "Pole uprawne", "Wioska rybacka", "Gospodarstwo", "Sad", "Miasto" };
+            { "farmland", "fishing_village", "farmstead", "orchard", "city" };
 
         private static IEnumerator Scenario(bool variantB, bool fallback)
         {
@@ -59,14 +59,14 @@ namespace Kartografowie.TestsPlayMode
                     { new LesnaWarta(), new PolnyStaw(), new Kolonia(), new Pogranicze() };
                 var deck = Find<DeckManager>();
                 var cards = deck.deck.ToList();
-                var goblins = deck.ambushDeck.Single(c => c.name == "Atak Goblinów");
+                var goblins = deck.ambushDeck.Single(c => c.CardId == "goblin_attack");
                 deck.ambushDeck.Clear();
                 // Only disable the shuffle. Use the existing card assets and the normal turn pipeline.
                 deck.GameMode = GameMode.Tutorial;
-                deck.deck = Order.Select(name => cards.Single(c => c.name == name)).ToList();
+                deck.deck = Order.Select(name => cards.Single(c => c.CardId == name)).ToList();
                 if (!fallback)
                     deck.deck.InsertRange(0, new DiscoveryCard[] { cards.First(c => c.IsRuins), goblins,
-                        cards.Single(c => c.name == "Szczeliny") });
+                        cards.Single(c => c.CardId == "rift") });
             }
             SceneManager.sceneLoaded += Configure;
             try { yield return LoadGame(); }
@@ -79,7 +79,7 @@ namespace Kartografowie.TestsPlayMode
         {
             float deadline = Time.realtimeSinceStartup + 6f;
             while (deck.Resolving && Time.realtimeSinceStartup < deadline) yield return null;
-            Assert.IsFalse(deck.Resolving, deck.CurrentCard.name);
+            Assert.IsFalse(deck.Resolving, deck.CurrentCard.CardId);
         }
 
         private static void Place(int x, int y)
@@ -240,7 +240,7 @@ namespace Kartografowie.TestsPlayMode
                     foreach (var move in expected.Moves.Split(' '))
                     {
                         if (turn > 0) deck.DrawCard();
-                        Assert.AreEqual(Order[turn], deck.CurrentCard.name);
+                        Assert.AreEqual(Order[turn], deck.CurrentCard.CardId);
                         if (turn == 1) deck.CurrentView.TerrainButton(CellType.Water).onClick.Invoke();
                         var xy = move.Split(',').Select(int.Parse).ToArray();
                         Place(xy[0], xy[1]);

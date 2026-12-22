@@ -7,8 +7,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Misc
 {
     public class Kryjowki : MiscScoringRule
     {
-        private const string RULE_NAME = "Kryjówki";
-        private const string RULE_DESCRIPTION = @"Zdobądź  1 punkt za każdy pusty obszar otoczony ze wszystkin 4 stron wypełnionymi obszarami lub krawędzią mapy";
+        private const string RULE_NAME = "scoring.hideouts";
+        private const string RULE_DESCRIPTION = @"scoring.hideouts.description";
 
 
         public Kryjowki() : base(RULE_NAME, RULE_DESCRIPTION)

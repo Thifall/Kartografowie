@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c33526cfc12443a44aa0c8d697406175, type: 3}
   m_Name: Zapomniany las
   m_EditorClassIdentifier: 
-  CardName: Zapomniany las
+  _cardId: forgotten_forest
   TimeValue: 1
   availableShapes:
   - {fileID: 6010614872694177905, guid: 010fe200c2d1fc041ae1f97f21a06c79, type: 3}

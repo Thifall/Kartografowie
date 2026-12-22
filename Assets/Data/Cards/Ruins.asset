@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c33526cfc12443a44aa0c8d697406175, type: 3}
   m_Name: Ruins
   m_EditorClassIdentifier: 
-  CardName: Ruiny
+  _cardId: ruins
   TimeValue: 0
   availableShapes: []
   ShapeIcons: []

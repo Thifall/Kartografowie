@@ -8,8 +8,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Misc
 {
     public class UtraconeWlosci : MiscScoringRule
     {
-        private const string RULE_NAME = "Utracone Włości";
-        private const string RULE_DESCRIPTION = "Zdobądź 3 punkty za każdy obszar wzdłuż jednej krawędzi największego kwadratu złożonego z wypełnionych obszarów";
+        private const string RULE_NAME = "scoring.lost_lands";
+        private const string RULE_DESCRIPTION = "scoring.lost_lands.description";
         public UtraconeWlosci() : base(RULE_NAME, RULE_DESCRIPTION)
         {
         }

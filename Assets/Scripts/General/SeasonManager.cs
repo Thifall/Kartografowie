@@ -53,8 +53,8 @@ namespace Kartografowie.General
         {
             seasonProgressSlider.maxValue = Progress.Limit;
             seasonProgressSlider.value = Progress.Elapsed;
-            ProgressText.text = $"POSTĘP PORY ROKU: {Progress.Elapsed}/{Progress.Limit}";
-            SeasonText.text = Progress.Current.ToString();
+            ProgressText.text = GameText.Format("game.progress", Progress.Elapsed, Progress.Limit);
+            SeasonText.text = GameText.Season((int)Progress.Current);
             switch (Progress.Current)
             {
                 case Seasons.Wiosna: seasonProgressFill.color = Color.green; break;

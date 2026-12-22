@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5a3b29cea87f30459b631b051f7b880, type: 3}
   m_Name: "Szar\u017Ca Kobold\xF3w"
   m_EditorClassIdentifier: 
-  CardName: "Szar\u017Ca Kobold\xF3w"
+  _cardId: kobold_charge
   TimeValue: 0
   availableShapes:
   - {fileID: 6010614872694177905, guid: 92bd47d225efc6a4f8f126de2ac78a5e, type: 3}

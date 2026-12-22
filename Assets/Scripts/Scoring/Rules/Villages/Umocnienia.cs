@@ -7,8 +7,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Villages
 {
     public class Umocnienia : VillageScoringRule
     {
-        private const string RULE_NAME = "Umocnienia";
-        private const string RULE_DESCRIPTION = "Zdobądź 2 punkty za każdy obszar wioski w drugim co do wielkości klastrze obszarów wioski.";
+        private const string RULE_NAME = "scoring.fortifications";
+        private const string RULE_DESCRIPTION = "scoring.fortifications.description";
         public Umocnienia() : base(RULE_NAME, RULE_DESCRIPTION)
         {
         }

@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Gameplay_pl
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pl
+  m_SharedData: {fileID: 11400000, guid: 58dbbbadccf8a7a49816457a67c1d178, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 230461440
+    m_Localized: Wiosna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850048
+    m_Localized: Lato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850049
+    m_Localized: "Jesie\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850050
+    m_Localized: Zima
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850051
+    m_Localized: Woda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850052
+    m_Localized: Pole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850053
+    m_Localized: Las
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850054
+    m_Localized: Wioska
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850055
+    m_Localized: "Potw\xF3r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850056
+    m_Localized: "G\xF3ra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850057
+    m_Localized: Ruiny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850058
+    m_Localized: Puste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850059
+    m_Localized: Pustkowie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850060
+    m_Localized: Dowolny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850061
+    m_Localized: "wiosn\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850062
+    m_Localized: lato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850063
+    m_Localized: "jesie\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850064
+    m_Localized: "zim\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850065
+    m_Localized: Suma     {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850066
+    m_Localized: KONIEC GRY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850067
+    m_Localized: ZASADZKA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850068
+    m_Localized: RUINY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850069
+    m_Localized: EKSPLORACJA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850070
+    m_Localized: 'Wynik solo: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850071
+    m_Localized: Czas +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850072
+    m_Localized: '{0}   /   Podsumowanie'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850073
+    m_Localized: '{0} pkt'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850074
+    m_Localized: Razem   {0} pkt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850075
+    m_Localized: Zakryj pole ruin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850076
+    m_Localized: "Brak miejsca \u2022 wybierz teren 1\xD71"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850077
+    m_Localized: "Kliknij pole mapy \u2022 Esc anuluje wyb\xF3r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850078
+    m_Localized: Koniec pory roku
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850079
+    m_Localized: Brak kart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850080
+    m_Localized: "POST\u0118P PORY ROKU: {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850081
+    m_Localized: 'Suma: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850082
+    m_Localized: 'Solo: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850083
+    m_Localized: "<b>{0}</b>\n<size=75%>Suma sezon\xF3w: {1}    Korekta: -{2}</size>\n<color=#855312><b>Wynik
+      solo: {3}</b></color>\n<size=55%>Kliknij, aby wr\xF3ci\u0107 do mapy</size>"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850084
+    m_Localized: PUNKTUJE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850085
+    m_Localized: Zakryj przynajmniej jedno pole ruin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850086
+    m_Localized: "Rozmieszczenie potwor\xF3w odbywa si\u0119 automatycznie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850087
+    m_Localized: OSTATNIE KARTY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850088
+    m_Localized: EDYKTY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850089
+    m_Localized: T A L I A
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850090
+    m_Localized: TALIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850091
+    m_Localized: Legendarny Kartograf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850092
+    m_Localized: Mistrz Kartografii
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850093
+    m_Localized: "W\u0119drowny Topograf"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850094
+    m_Localized: Aplikant Geodeta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850095
+    m_Localized: Amator Hobbysta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850096
+    m_Localized: Nieudolny Asystent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850097
+    m_Localized: "Gryzmol\u0105cy Niezdara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850098
+    m_Localized: Poplamiony Ochlapus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238850099
+    m_Localized: "Bez tytu\u0142u"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Cards Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Cards
+  m_TableCollectionNameGuidString: c865947850775cd4c9296827d1fc5a46
+  m_Entries:
+  - m_Id: 805081088
+    m_Key: cards.goblin_attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 834441216
+    m_Key: cards.farmstead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635520
+    m_Key: cards.city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635521
+    m_Key: cards.wetlands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635522
+    m_Key: cards.treetop_settlement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635523
+    m_Key: cards.gnoll_raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635524
+    m_Key: cards.bugbear_assault
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635525
+    m_Key: cards.farmland
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635526
+    m_Key: cards.ruins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635527
+    m_Key: cards.orchard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635528
+    m_Key: cards.kobold_charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635529
+    m_Key: cards.rift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635530
+    m_Key: cards.village_stream
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635531
+    m_Key: cards.great_river
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635532
+    m_Key: cards.fishing_village
+    m_Metadata:
+      m_Items: []
+  - m_Id: 838635533
+    m_Key: cards.forgotten_forest
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 2616402775130243173
+  references:
+    version: 2
+    RefIds:
+    - rid: 2616402775130243173
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797959693796

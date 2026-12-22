@@ -8,8 +8,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Villages
 {
     public class ZyzneRowniny : VillageScoringRule
     {
-        private const string RULE_NAME = "Żyzne Równiny";
-        private const string RULE_DESCRIPTION = @"Zdobądź 3 punkty za każdy klaster obszarów wioski, który sąsiaduje z 3 lub więcej różnymi rodzajami terenu";
+        private const string RULE_NAME = "scoring.fertile_plains";
+        private const string RULE_DESCRIPTION = @"scoring.fertile_plains.description";
 
         public ZyzneRowniny() : base(RULE_NAME, RULE_DESCRIPTION)
         {

@@ -7,9 +7,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
 {
     public class ZlotySpichlerz : PlainsAndWatersScoringRule
     {
-        private const string RULE_NAME = "Złoty Spichlerz";
-        private const string RULE_DESCRIPTION = @"Zdobądź 1 punkt za każdy obszar wody sąsiadujący z obszarem ruin
-                                                  Zdobądź 3 punkty za każdy obszar pola na obszarze ruin";
+        private const string RULE_NAME = "scoring.golden_granary";
+        private const string RULE_DESCRIPTION = @"scoring.golden_granary.description";
 
         public ZlotySpichlerz() : base(RULE_NAME, RULE_DESCRIPTION)
         {
