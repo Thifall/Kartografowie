@@ -2486,7 +2486,7 @@ GameObject:
   - component: {fileID: 1159260058}
   - component: {fileID: 1159260057}
   m_Layer: 5
-  m_Name: TutoraiPanel
+  m_Name: TutorialPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2777,7 +2777,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: Main
+          m_StringArgument: MainMenu
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1283075639
@@ -3483,7 +3483,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1965769785971976673, guid: e3964fc8b75befa4ead13f43506e67c9, type: 3}
       propertyPath: m_Name
-      value: SeasonScorePanel Lato
+      value: SeasonScorePanel Summer
       objectReference: {fileID: 0}
     - target: {fileID: 2714881222880663803, guid: e3964fc8b75befa4ead13f43506e67c9, type: 3}
       propertyPath: m_AnchorMax.y
@@ -4384,7 +4384,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1965769785971976673, guid: e3964fc8b75befa4ead13f43506e67c9, type: 3}
       propertyPath: m_Name
-      value: SeasonScorePanel Zima
+      value: SeasonScorePanel Winter
       objectReference: {fileID: 0}
     - target: {fileID: 2714881222880663803, guid: e3964fc8b75befa4ead13f43506e67c9, type: 3}
       propertyPath: m_AnchorMax.y
@@ -4988,7 +4988,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1965769785971976673, guid: e3964fc8b75befa4ead13f43506e67c9, type: 3}
       propertyPath: m_Name
-      value: SeasonScorePanel Jesien
+      value: SeasonScorePanel Autumn
       objectReference: {fileID: 0}
     - target: {fileID: 2714881222880663803, guid: e3964fc8b75befa4ead13f43506e67c9, type: 3}
       propertyPath: m_AnchorMax.y
@@ -5735,7 +5735,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1965769785971976673, guid: e3964fc8b75befa4ead13f43506e67c9, type: 3}
       propertyPath: m_Name
-      value: SeasonScorePanel Wiosna
+      value: SeasonScorePanel Spring
       objectReference: {fileID: 0}
     - target: {fileID: 2714881222880663803, guid: e3964fc8b75befa4ead13f43506e67c9, type: 3}
       propertyPath: m_AnchorMax.y

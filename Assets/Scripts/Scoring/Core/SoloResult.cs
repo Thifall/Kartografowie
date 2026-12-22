@@ -30,22 +30,22 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         // Bottom-right stars on the Polish base game cards, not the per-cell awards.
         public static int Value(ScoringRule card) => card switch
         {
-            LesnaWarta => 25,
-            LesnaWieza => 17,
-            Zagajnik => 22,
-            GorskieOstepy => 18,
-            PolnyStaw => 24,
-            ZlotySpichlerz => 20,
-            DolinaMagow => 22,
-            RozlegleNabrzeze => 27,
-            Kolonia => 16,
-            ZyzneRowniny => 21,
-            WielkieMiasto => 16,
-            Umocnienia => 20,
-            Pogranicze => 24,
-            TraktHandlowy => 24,
-            UtraconeWlosci => 24,
-            Kryjowki => 20,
+            ForestWatchRule => 25,
+            ForestTowerRule => 17,
+            GroveRule => 22,
+            MountainWildsRule => 18,
+            FieldPondRule => 24,
+            GoldenGranaryRule => 20,
+            MageValleyRule => 22,
+            WideShoreRule => 27,
+            ColonyRule => 16,
+            FertilePlainsRule => 21,
+            GreatCityRule => 16,
+            FortificationsRule => 20,
+            BorderlandsRule => 24,
+            TradeRouteRule => 24,
+            LostLandsRule => 24,
+            HideoutsRule => 20,
             _ => throw new ArgumentException($"Missing solo value for {card?.GetType().Name}", nameof(card))
         };
 

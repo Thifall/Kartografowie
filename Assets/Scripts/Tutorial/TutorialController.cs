@@ -74,7 +74,7 @@ namespace Kartografowie.Assets.Scripts.Tutorial
             _tutorialPanel.SetActive(false);
             _currentStep = null;
             UnlockUI();
-            UnityEngine.SceneManagement.SceneManager.LoadScene("Main");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
         }
 
         public void SetTutorialPanelDetails(string title, string description, bool shouldSetPanelActive = true)

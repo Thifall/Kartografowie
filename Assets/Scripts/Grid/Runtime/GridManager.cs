@@ -160,12 +160,12 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
 
         public List<GridCell> GetSquaresInLine(IEnumerable<GridCell> cells, Vector2Int direction, Vector2Int corner)
         {
-            // Filtr — zależnie od kierunku porównujemy albo oś Y (dla poziomego ruchu), albo X (dla pionowego)
+
             Func<GridCell, bool> filter = direction.x != 0
                 ? c => c.GridPosition.y == corner.y
                 : c => c.GridPosition.x == corner.x;
 
-            // Klucz sortujący — zależnie od kierunku porządkujemy rosnąco lub malejąco
+
             Func<GridCell, int> keySelector = direction.x != 0
                 ? direction.x > 0 ?
                     new Func<GridCell, int>(c => c.GridPosition.x) :
