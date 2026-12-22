@@ -136,7 +136,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             while (scores.Context == null || !preview.Ready) yield return null;
             grid = FindAnyObjectByType<GridManager>();
             mapPreview.SetActive(false);
-            menu.onClick.AddListener(()=>SceneManager.LoadScene("Main"));
+            menu.onClick.AddListener(()=>SceneManager.LoadScene("MainMenu"));
             action.onClick.AddListener(Act);
             stack.onClick.AddListener(Act);
             rotate.onClick.AddListener(preview.RotateShape);
@@ -250,7 +250,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 var original = lastView.shapeButtons[i];
                 var button = Control(shapeRow,"",.5f+(i-shapes.Length*.5f)*.45f,0,.43f,1,
                     ()=>original.onClick.Invoke());
-                button.name = "Kształt " + (i+1);
+                button.name = "Shape " + (i+1);
                 choices.Add((button.image,()=>selector.GetSelectedShape()==prefab));
                 var shape = prefab.GetComponent<Shape>();
                 ShapeIcon(button.transform,prefab.transform,shape.IsBonusShape);
@@ -270,14 +270,14 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             if (points.Length==0) return;
             var bounds = new Bounds(points[0],Vector3.zero);
             foreach (var point in points) bounds.Encapsulate(point);
-            var space = Box(parent,"Ikona",.04f,.08f,bonus?.69f:.92f,.84f);
-            var area = Box(space,"Kształt",0,0,1,1);
+            var space = Box(parent,"Icon",.04f,.08f,bonus?.69f:.92f,.84f);
+            var area = Box(space,"Shape",0,0,1,1);
             var fit = area.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fit.aspectRatio = (bounds.size.x+1.4f)/(bounds.size.y+1.4f);
             float w = 1/(bounds.size.x+1.4f), h = 1/(bounds.size.y+1.4f);
             foreach (var p in points)
-                Box(area,"Pole",(p.x-bounds.min.x+.25f)*w,(bounds.max.y-p.y+.25f)*h,.9f*w,.9f*h,Cream);
+                Box(area,"Cell",(p.x-bounds.min.x+.25f)*w,(bounds.max.y-p.y+.25f)*h,.9f*w,.9f*h,Cream);
         }
 
         void Act()
@@ -285,7 +285,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             if (reviewing) { reviewing=false; summary.SetActive(true); return; }
             if (summary.activeSelf) return;
             if (!action.interactable) return;
-            if (Progress.Finished) { SceneManager.LoadScene("Basic Single Player"); return; }
+            if (Progress.Finished) { SceneManager.LoadScene("Gameplay"); return; }
             if (Selecting) { preview.ConfirmPending(); return; }
             if (Ambush) { dismissed = true; ShowCard(); return; }
             if (Progress.AtLimit)

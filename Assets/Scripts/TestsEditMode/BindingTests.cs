@@ -18,7 +18,7 @@ namespace Kartografowie.TestsEditorMode
         [Test]
         public void SoloDeskIsSavedAndBoundBeforePlay()
         {
-            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Basic Single Player.unity");
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Gameplay.unity");
             try
             {
                 var desk = scene.GetRootGameObjects().SelectMany(r =>
@@ -86,7 +86,7 @@ namespace Kartografowie.TestsEditorMode
             CollectionAssert.AllItemsAreNotNull(buttons, ViewPath);
         }
 
-        [TestCase("Basic Single Player")]
+        [TestCase("Gameplay")]
         [TestCase("TutorialScene")]
         public void SceneHasPreviewAndSingleSquare(string name)
         {

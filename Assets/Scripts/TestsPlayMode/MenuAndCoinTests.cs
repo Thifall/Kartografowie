@@ -32,7 +32,7 @@ namespace Kartografowie.TestsPlayMode
         [UnityTest]
         public IEnumerator TutorialReturnsToMenuTwice()
         {
-            yield return SceneManager.LoadSceneAsync("Main");
+            yield return SceneManager.LoadSceneAsync("MainMenu");
             for (int i = 0; i < 2; i++)
             {
                 Click(GameObject.Find("TutorialButton").GetComponent<Button>());
@@ -50,17 +50,17 @@ namespace Kartografowie.TestsPlayMode
                 Assert.AreSame(deck.deck[0], deck.CurrentCard);
                 Assert.IsFalse(draw.IsInteractable());
                 Click(next);
-                yield return ExpectScene("Main");
+                yield return ExpectScene("MainMenu");
             }
             Click(GameObject.Find("SettingsButton").GetComponent<Button>());
             yield return ExpectScene("Settings");
             Click(Object.FindObjectsByType<Button>().Single(b => b.onClick.GetPersistentEventCount()>0 &&
                 b.onClick.GetPersistentMethodName(0) == "LoadScene"));
-            yield return ExpectScene("Main");
+            yield return ExpectScene("MainMenu");
             Click(GameObject.Find("PlayButton").GetComponent<Button>());
-            yield return ExpectScene("Basic Single Player");
+            yield return ExpectScene("Gameplay");
             var manager = Find<DeckManager>();
-            Click(GameObject.Find("Akcja").GetComponent<Button>());
+            Click(GameObject.Find("PrimaryActionButton").GetComponent<Button>());
             Assert.NotNull(manager.CurrentCard);
         }
 
@@ -83,7 +83,7 @@ namespace Kartografowie.TestsPlayMode
                 Assert.AreEqual(2, icons.Length);
                 for (int i = icons.Length - 1; i >= 0; i--)
                 {
-                    Click(GameObject.Find("Kształt " + (i+1)).GetComponent<Button>());
+                    Click(GameObject.Find("Shape " + (i+1)).GetComponent<Button>());
                     Assert.AreSame(card.availableShapes[i], selector.GetSelectedShape());
                 }
             }

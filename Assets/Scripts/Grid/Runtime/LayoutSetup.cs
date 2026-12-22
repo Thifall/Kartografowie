@@ -5,13 +5,13 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
     [DefaultExecutionOrder(-100)]
     public class LayoutSetup : MonoBehaviour
     {
-        public GameObject[] mapVariants; //warianty mapy
+        public GameObject[] mapVariants;
 
         void Start()
         {
             if (mapVariants.Length == 0)
             {
-                Debug.LogError("Brak wariantów mapy do losowania!");
+                Debug.LogError("No map variants available.");
                 return;
             }
 
@@ -19,7 +19,7 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
 
             GameObject selectedMap = Instantiate(mapVariants[randomIndex], gameObject.transform);
 
-            Debug.Log($"Wylosowano mapę: {selectedMap.name}");
+            Debug.Log($"Selected map: {selectedMap.name}");
         }
     }
 }

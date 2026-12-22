@@ -67,10 +67,10 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         {
             var groups = new ScoringRule[][]
             {
-                new ScoringRule[] { new GorskieOstepy(), new LesnaWarta(), new LesnaWieza(), new Zagajnik() },
-                new ScoringRule[] { new DolinaMagow(), new PolnyStaw(), new RozlegleNabrzeze(), new ZlotySpichlerz() },
-                new ScoringRule[] { new Kolonia(), new Umocnienia(), new WielkieMiasto(), new ZyzneRowniny() },
-                new ScoringRule[] { new Kryjowki(), new Pogranicze(), new TraktHandlowy(), new UtraconeWlosci() }
+                new ScoringRule[] { new MountainWildsRule(), new ForestWatchRule(), new ForestTowerRule(), new GroveRule() },
+                new ScoringRule[] { new MageValleyRule(), new FieldPondRule(), new WideShoreRule(), new GoldenGranaryRule() },
+                new ScoringRule[] { new ColonyRule(), new FortificationsRule(), new GreatCityRule(), new FertilePlainsRule() },
+                new ScoringRule[] { new HideoutsRule(), new BorderlandsRule(), new TradeRouteRule(), new LostLandsRule() }
             };
             var cards = new ScoringRule[groups.Length];
             for (int i = 0; i < groups.Length; i++)

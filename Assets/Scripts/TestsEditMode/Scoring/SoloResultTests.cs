@@ -18,10 +18,10 @@ namespace Kartografowie.TestsEditorMode
         {
             ScoringRule[] rules =
             {
-                new Zagajnik(), new GorskieOstepy(), new LesnaWieza(), new LesnaWarta(),
-                new RozlegleNabrzeze(), new DolinaMagow(), new ZlotySpichlerz(), new PolnyStaw(),
-                new Umocnienia(), new WielkieMiasto(), new ZyzneRowniny(), new Kolonia(),
-                new Kryjowki(), new UtraconeWlosci(), new TraktHandlowy(), new Pogranicze()
+                new GroveRule(), new MountainWildsRule(), new ForestTowerRule(), new ForestWatchRule(),
+                new WideShoreRule(), new MageValleyRule(), new GoldenGranaryRule(), new FieldPondRule(),
+                new FortificationsRule(), new GreatCityRule(), new FertilePlainsRule(), new ColonyRule(),
+                new HideoutsRule(), new LostLandsRule(), new TradeRouteRule(), new BorderlandsRule()
             };
             CollectionAssert.AreEqual(new[] {22,18,17,25, 27,22,20,24, 20,16,21,16, 20,24,24,24},
                 rules.Select(SoloResult.Value));

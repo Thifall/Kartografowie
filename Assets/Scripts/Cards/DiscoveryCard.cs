@@ -10,9 +10,9 @@ namespace Kartografowie.Cards
         public string CardId => _cardId;
         public string CardName => GameText.Get("cards." + _cardId);
         public int TimeValue;
-        public GameObject[] availableShapes; // Prefaby dostêpnych kszta³tów
+        public GameObject[] availableShapes;
         public Sprite[] ShapeIcons;
-        public CellType[] availableTerrains; // Dostêpne tereny do wyboru
+        public CellType[] availableTerrains;
         public bool bonusShape;
         public Sprite BackgroundImage;
         public bool IsRuins = false;

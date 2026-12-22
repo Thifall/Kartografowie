@@ -50,7 +50,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules
                     if (visited.Contains(currentSquare)) continue;
                     cluster.Add(typedSquares[currentSquare]);
                     visited.Add(currentSquare);
-                    // Sprawdzamy sąsiednie kwadraty
+
                     foreach (var direction in new Vector2Int[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
                     {
                         var neighbor = currentSquare + direction;

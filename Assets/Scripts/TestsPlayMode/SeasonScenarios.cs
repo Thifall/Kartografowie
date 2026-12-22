@@ -56,7 +56,7 @@ namespace Kartografowie.TestsPlayMode
                 var layout = Find<LayoutSetup>();
                 layout.mapVariants = new[] { layout.mapVariants[variantB ? 1 : 0] };
                 Find<ScoreManager>().InitialDeal = new ScoringRule[]
-                    { new LesnaWarta(), new PolnyStaw(), new Kolonia(), new Pogranicze() };
+                    { new ForestWatchRule(), new FieldPondRule(), new ColonyRule(), new BorderlandsRule() };
                 var deck = Find<DeckManager>();
                 var cards = deck.deck.ToList();
                 var goblins = deck.ambushDeck.Single(c => c.CardId == "goblin_attack");
@@ -170,7 +170,7 @@ namespace Kartografowie.TestsPlayMode
             var deck = Find<DeckManager>();
             var preview = Find<ShapePreview>();
             var grid = Find<GridManager>();
-            var action = GameObject.Find("Akcja").GetComponent<UnityEngine.UI.Button>();
+            var action = GameObject.Find("PrimaryActionButton").GetComponent<UnityEngine.UI.Button>();
             var label = action.GetComponentInChildren<TMPro.TextMeshProUGUI>();
             Assert.AreEqual("Dobierz kartę",label.text);
             action.onClick.Invoke();
@@ -195,11 +195,11 @@ namespace Kartografowie.TestsPlayMode
             Assert.AreEqual("Zobacz punktację",label.text);
             action.onClick.Invoke();
             yield return null;
-            Assert.NotNull(GameObject.Find("Podsumowanie"));
-            GameObject.Find("Rozpocznij lato").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.NotNull(GameObject.Find("SeasonSummary"));
+            GameObject.Find("StartSeasonButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return null;
-            Assert.IsNull(GameObject.Find("Podsumowanie"));
-            Assert.AreEqual(Seasons.Lato,deck.seasonManager.Progress.Current);
+            Assert.IsNull(GameObject.Find("SeasonSummary"));
+            Assert.AreEqual(Seasons.Summer,deck.seasonManager.Progress.Current);
             Assert.AreEqual(0,deck.seasonManager.Progress.Elapsed);
         }
 
@@ -208,7 +208,7 @@ namespace Kartografowie.TestsPlayMode
         {
             foreach (bool variantB in new[] { false, false, true, true })
             {
-                yield return SceneManager.LoadSceneAsync("Main");
+                yield return SceneManager.LoadSceneAsync("MainMenu");
                 yield return Scenario(variantB, false);
                 var deck = Find<DeckManager>();
                 var score = Find<ScoreManager>();

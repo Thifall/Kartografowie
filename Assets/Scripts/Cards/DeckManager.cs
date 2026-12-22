@@ -13,8 +13,8 @@ namespace Kartografowie.Cards
 {
     public class DeckManager : MonoBehaviour
     {
-        public List<DiscoveryCard> deck; // Lista wszystkich kart odkryć, punkt wyjścia sezonu
-        public List<AmbushCard> ambushDeck; // List kart zasadzki
+        public List<DiscoveryCard> deck;
+        public List<AmbushCard> ambushDeck;
         public SeasonManager seasonManager;
         public CardDrawEventSO cardDrawEvent;
         public ShapeSelectedEventSO shapeSelectedEvent;
@@ -27,7 +27,7 @@ namespace Kartografowie.Cards
         [SerializeField]
         public GameMode GameMode;
 
-        private List<DiscoveryCard> seasonDeck = new(); //używany do manipulacji talią podczas rozgrywki
+        private List<DiscoveryCard> seasonDeck = new();
         private readonly List<GameObject> activeCards = new();
         private bool gameOver = false;
         private DiscoveryCard currentCard;

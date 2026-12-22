@@ -22,7 +22,7 @@ namespace Kartografowie.General
         public bool Advance()
         {
             if (!AtLimit) return false;
-            if (Current == Seasons.Zima) Finished = true;
+            if (Current == Seasons.Winter) Finished = true;
             else
             {
                 Current++;
@@ -57,10 +57,10 @@ namespace Kartografowie.General
             SeasonText.text = GameText.Season((int)Progress.Current);
             switch (Progress.Current)
             {
-                case Seasons.Wiosna: seasonProgressFill.color = Color.green; break;
-                case Seasons.Lato: seasonProgressFill.color = Color.yellow; break;
-                case Seasons.Jesien: seasonProgressFill.color = new Color(1f, 0.5f, 0f); break;
-                case Seasons.Zima: seasonProgressFill.color = Color.cyan; break;
+                case Seasons.Spring: seasonProgressFill.color = Color.green; break;
+                case Seasons.Summer: seasonProgressFill.color = Color.yellow; break;
+                case Seasons.Autumn: seasonProgressFill.color = new Color(1f, 0.5f, 0f); break;
+                case Seasons.Winter: seasonProgressFill.color = Color.cyan; break;
             }
         }
 

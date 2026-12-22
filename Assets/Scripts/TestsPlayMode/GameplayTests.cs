@@ -20,7 +20,7 @@ namespace Kartografowie.TestsPlayMode
 
         private static IEnumerator LoadGame()
         {
-            yield return SceneManager.LoadSceneAsync("Basic Single Player");
+            yield return SceneManager.LoadSceneAsync("Gameplay");
             for (int i = 0; i < 5; i++) yield return null;
             Assert.NotNull(Find<ScoreManager>().Context);
             Assert.AreEqual(121, Find<GridManager>().GetSquares(_ => true).Count);
@@ -44,7 +44,7 @@ namespace Kartografowie.TestsPlayMode
         public IEnumerator Cleanup()
         {
             Time.timeScale = 1;
-            yield return SceneManager.LoadSceneAsync("Main");
+            yield return SceneManager.LoadSceneAsync("MainMenu");
         }
 
         [UnityTest]
@@ -54,7 +54,7 @@ namespace Kartografowie.TestsPlayMode
             {
                 yield return LoadGame();
                 var channel = Find<ScoreManager>().ShapeDrawnEvent;
-                yield return SceneManager.LoadSceneAsync("Main");
+                yield return SceneManager.LoadSceneAsync("MainMenu");
                 Assert.IsNull(channel.OnShapeDrawn);
             }
             yield return LoadGame();
