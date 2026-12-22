@@ -1,4 +1,4 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.Assets.Scripts.Scoring.Events;
 using Kartografowie.General;
 using Kartografowie.Shapes;
@@ -8,17 +8,27 @@ using UnityEngine;
 
 namespace Kartografowie.Assets.Scripts.Scoring.Core
 {
-    public class CoinTracker
+    public class CoinTracker : System.IDisposable
     {
         private readonly OnCoinAddedEventSO _onCoinAddedEvent;
         private readonly GridManager _gridManager;
         private readonly HashSet<Vector2Int> _visitedMountains = new();
 
+        private readonly ShapeDrawnEventSO source;
+        public void Subscribe()
+        {
+            source.OnShapeDrawn -= OnShapeDrawn;
+            source.OnShapeDrawn += OnShapeDrawn;
+        }
+
+        public void Dispose() => source.OnShapeDrawn -= OnShapeDrawn;
+
         public int CoinsCount { get; private set; }
 
         public CoinTracker(ShapeDrawnEventSO drawnEventSO, OnCoinAddedEventSO onCoinAddedEvent, GridManager gridManager)
         {
-            drawnEventSO.OnShapeDrawn += OnShapeDrawn;
+            source = drawnEventSO;
+            Subscribe();
             _onCoinAddedEvent = onCoinAddedEvent;
             _gridManager = gridManager;
         }

@@ -13,9 +13,18 @@ namespace Kartografowie
         public TextMeshProUGUI RuleDescription;
         public Edicts EdictType;
 
-        void Start()
+        void OnEnable()
         {
             onScoringRuleAdded.OnScoringRuleAdded += HandleScoringRuleAdded;
+            var manager = FindAnyObjectByType<Assets.Scripts.Scoring.Core.ScoreManager>();
+            if (manager != null && manager.Context != null && manager.Context.Cards.TryGetValue(EdictType, out var card))
+                HandleScoringRuleAdded(card, EdictType);
+        }
+
+        private void OnDisable()
+        {
+            if (onScoringRuleAdded != null)
+                onScoringRuleAdded.OnScoringRuleAdded -= HandleScoringRuleAdded;
         }
 
         private void HandleScoringRuleAdded(ScoringRule rule, Edicts edicts)

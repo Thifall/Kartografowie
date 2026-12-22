@@ -1,4 +1,4 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using System.Linq;
 using UnityEngine;
 
@@ -15,27 +15,13 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Misc
 
         public override int CalculateScore(GridManager gridManager)
         {
-            var points = 0;
-
-            var (minX, maxX, minY, maxY) = gridManager.GetGridBounds();
-
-            for (var i = minX; i <= maxX; i++)
-            {
-                var column = gridManager.GetSquaresInColumn(i);
-                if(!column.Any(c => c.CurrentCellType == default))
-                {
-                    points += 6;
-                }
-
-                var row = gridManager.GetSquaresInRow(i);
-                if(!row.Any(c => c.CurrentCellType == default))
-                {
-                    points += 6;
-                }
-            }
-
-            Debug.Log($"Punkty za regułę \"{RULE_NAME}\": {points}");
-            return points;
+            var (left, right, bottom, top) = gridManager.GetGridBounds();
+            int lines = 0;
+            for (int x = left; x <= right; x++)
+                if (gridManager.GetSquaresInColumn(x).All(c => c.CellState.IsFilled)) lines++;
+            for (int y = bottom; y <= top; y++)
+                if (gridManager.GetSquaresInRow(y).All(c => c.CellState.IsFilled)) lines++;
+            return lines * 6;
         }
     }
 }

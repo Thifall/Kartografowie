@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using UnityEngine;
 
 namespace Kartografowie.Cards
@@ -8,6 +8,7 @@ namespace Kartografowie.Cards
     {
         [Header("Ambush")]
         public AmbushStartingCorner startingCorner = AmbushStartingCorner.BOTTOM_LEFT;
+        [UnityEngine.Serialization.FormerlySerializedAs("checkDirection")]
         public bool clockwiseCheck = false;
     }
     public enum AmbushStartingCorner

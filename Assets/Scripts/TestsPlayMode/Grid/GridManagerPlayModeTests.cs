@@ -10,10 +10,20 @@ namespace Kartografowie.TestsPlayMode
     public class GridManagerPlayModeTests
     {
 
+        private GameObject root;
+
+        [UnityTearDown]
+        public IEnumerator Cleanup()
+        {
+            Object.Destroy(root);
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator GridManager_Should_Initialize_Cells_On_Start()
         {
             GameObject gridManagerObject = new("GridManager");
+            root = gridManagerObject;
             GridManager gridManager = gridManagerObject.AddComponent<GridManager>();
 
             GameObject cellObject = new("A1");
@@ -32,6 +42,7 @@ namespace Kartografowie.TestsPlayMode
         public IEnumerator GridManager_Should_Paint_Correct_Cell()
         {
             GameObject parentObject = new("parent");
+            root = parentObject;
             parentObject.transform.position = new(1, 0, 0);
 
             GameObject gridManagerObject = new("GridManager");

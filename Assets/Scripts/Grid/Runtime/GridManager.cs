@@ -17,7 +17,7 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
         void Start()
         {
             AssignGridOriginTraverse();
-            GridCell[] allCells = FindObjectsByType<GridCell>(FindObjectsSortMode.None);
+            GridCell[] allCells = FindObjectsByType<GridCell>();
             foreach (GridCell cell in allCells)
             {
                 Vector2Int gridPos = WorldToGrid(cell.transform.position);
@@ -83,7 +83,7 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
 
         public IEnumerable<GridCell> GetAvailableEmptySquares(bool requiresRuins = false)
         {
-            return gridCells.Values.Where(gc => gc.HasRuins == requiresRuins && gc.CurrentCellType == CellType.Default);
+            return gridCells.Values.Where(gc => (!requiresRuins || gc.HasRuins) && gc.CurrentCellType == CellType.Default);
         }
 
         public bool CanDrawOnSquares(IList<Vector3> traversedAndOffsettedPositions)
@@ -160,12 +160,12 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
 
         public List<GridCell> GetSquaresInLine(IEnumerable<GridCell> cells, Vector2Int direction, Vector2Int corner)
         {
-            // Filtr — zale¿nie od kierunku porównujemy albo oœ Y (dla poziomego ruchu), albo X (dla pionowego)
+            // Filtr â€” zaleÅ¼nie od kierunku porÃ³wnujemy albo oÅ› Y (dla poziomego ruchu), albo X (dla pionowego)
             Func<GridCell, bool> filter = direction.x != 0
                 ? c => c.GridPosition.y == corner.y
                 : c => c.GridPosition.x == corner.x;
 
-            // Klucz sortuj¹cy — zale¿nie od kierunku porz¹dkujemy rosn¹co lub malej¹co
+            // Klucz sortujÄ…cy â€” zaleÅ¼nie od kierunku porzÄ…dkujemy rosnÄ…co lub malejÄ…co
             Func<GridCell, int> keySelector = direction.x != 0
                 ? direction.x > 0 ?
                     new Func<GridCell, int>(c => c.GridPosition.x) :
@@ -214,7 +214,7 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
 
         private void AssignGridOriginTraverse()
         {
-            var gridLayoutPlaceholder = FindFirstObjectByType<LayoutSetup>();
+            var gridLayoutPlaceholder = FindAnyObjectByType<LayoutSetup>();
             if (gridLayoutPlaceholder != null)
             {
                 gridOriginTraverse = gridLayoutPlaceholder.transform.position;

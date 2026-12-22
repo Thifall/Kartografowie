@@ -13,7 +13,7 @@ namespace Kartografowie.Cards
 {
     public class DeckManager : MonoBehaviour
     {
-        public List<DiscoveryCard> deck; // Lista wszystkich kart odkryæ, punkt wyjœcia sezonu
+        public List<DiscoveryCard> deck; // Lista wszystkich kart odkryÄ‡, punkt wyjÅ›cia sezonu
         public List<AmbushCard> ambushDeck; // List kart zasadzki
         public SeasonManager seasonManager;
         public CardDrawEventSO cardDrawEvent;
@@ -24,22 +24,48 @@ namespace Kartografowie.Cards
         public GameObject NormalCardPrefab;
         public GameObject RuinsCardPrefab;
         public Transform CardStackParent;
+        [SerializeField]
+        public GameMode GameMode;
 
-        private List<DiscoveryCard> seasonDeck = new(); //u¿ywany do manipulacji tali¹ podczas rozgrywki
+        private List<DiscoveryCard> seasonDeck = new(); //uÅ¼ywany do manipulacji taliÄ… podczas rozgrywki
         private readonly List<GameObject> activeCards = new();
         private bool gameOver = false;
         private DiscoveryCard currentCard;
+        [SerializeField] private ShapePreview preview;
+        private bool resolving;
+        public bool Resolving => resolving;
+        public DiscoveryCard CurrentCard => currentCard;
+        public CardUI CurrentView { get; private set; }
 
         void Start()
         {
+            if (preview == null)
+            {
+                Debug.LogError($"DeckManager on {name}: missing ShapePreview reference.", this);
+                SetDrawButtonInteractable(false);
+                return;
+            }
             PrepareDeckForNewSeason();
+        }
+
+        private void OnDisable()
+        {
+            if (seasonEndEvent != null) seasonEndEvent.OnSeasonEnd -= OnSeasonEnd;
+            if (shapeDrawnEvent != null) shapeDrawnEvent.OnShapeDrawn -= OnShapeDrawn;
+        }
+
+        private void OnEnable()
+        {
+            if (seasonEndEvent == null || shapeDrawnEvent == null) return;
             seasonEndEvent.OnSeasonEnd += OnSeasonEnd;
             shapeDrawnEvent.OnShapeDrawn += OnShapeDrawn;
         }
 
         private void OnShapeDrawn(Shape shape)
         {
-            SetDrawButtonInteractable(true);
+            resolving = false;
+            if (CurrentView != null) CurrentView.DisableChoices();
+            SetDrawButtonInteractable(!gameOver);
         }
 
         void PrepareDeckForNewSeason()
@@ -48,26 +74,27 @@ namespace Kartografowie.Cards
             {
                 return;
             }
-            var unusedAmbushCards = seasonDeck.Where(x => x.availableTerrains.Any() && x.availableTerrains.All(t => t == CellType.Monster));
-            seasonDeck = new List<DiscoveryCard>(deck);
-            seasonDeck.AddRange(unusedAmbushCards);
-            AddAmbushCard();
+            seasonDeck = PrepareSeason(deck, seasonDeck, ambushDeck, Random.Range);
             ShuffleSeasonDeck();
-            // Tasowanie kart
         }
 
-        private void AddAmbushCard()
+        public static List<DiscoveryCard> PrepareSeason(IEnumerable<DiscoveryCard> regular,
+            IEnumerable<DiscoveryCard> remaining, List<AmbushCard> pool, System.Func<int, int, int> choose)
         {
-            if (ambushDeck.Count > 0)
+            var cards = new List<DiscoveryCard>(regular);
+            cards.AddRange(remaining.OfType<AmbushCard>());
+            if (pool.Count > 0)
             {
-                var ambushCard = ambushDeck[Random.Range(0, ambushDeck.Count - 1)];
-                seasonDeck.Add(ambushCard);
-                ambushDeck.Remove(ambushCard);
+                int index = choose(0, pool.Count);
+                cards.Add(pool[index]);
+                pool.RemoveAt(index);
             }
+            return cards;
         }
 
         private void ShuffleSeasonDeck()
         {
+            if (GameMode == GameMode.Tutorial) { return; }
             seasonDeck = seasonDeck.OrderBy(c => Random.value).ToList();
         }
 
@@ -83,27 +110,28 @@ namespace Kartografowie.Cards
         public void DrawCard()
         {
 
-            if (!gameOver && seasonManager.IsSeasonOver()) // this has to be first, cause season wrapping mechanics push gameOver notification
-            {
-                seasonManager.NextSeason();
-            }
-            if (gameOver || seasonDeck.Count == 0)
-            {
-                return;
-            }
-            if (!FindFirstObjectByType<ShapePreview>().WasShapePlaced())
-            {
-                return;
-            }
+            if (gameOver || resolving || preview == null || !preview.Ready || !preview.WasShapePlaced()) return;
+            if (seasonManager.IsSeasonOver()) seasonManager.NextSeason();
+            if (gameOver || seasonDeck.Count == 0) return;
+
+            if (CurrentView != null) CurrentView.DisableChoices();
             currentCard = seasonDeck[0];
-            SetDrawButtonInteractable(currentCard.IsRuins);
+            resolving = !currentCard.IsRuins;
+            SetDrawButtonInteractable(!resolving);
             seasonDeck.RemoveAt(0);
             ApplyCardEffects(currentCard);
             CreateNewCardUI();
             cardDrawEvent.RaiseEvent(currentCard);
-            if (!currentCard.IsRuins)
+            if (!resolving || currentCard is AmbushCard) return;
+
+            if (preview.ForcedSquare)
             {
-                shapeSelectedEvent.RaiseEvent(currentCard.ShapeIcons[0]);
+                CurrentView.ShowForcedSquare(preview.ForcedPrefab);
+                terrainSelectedEvent.RaiseEvent(CellType.Forest);
+            }
+            else
+            {
+                shapeSelectedEvent.RaiseEvent(currentCard.availableShapes[0]);
                 terrainSelectedEvent.RaiseEvent(currentCard.availableTerrains[0]);
             }
         }
@@ -112,7 +140,8 @@ namespace Kartografowie.Cards
         {
             GameObject cardUI = Instantiate(currentCard.IsRuins ? RuinsCardPrefab : NormalCardPrefab, CardStackParent);
             cardUI.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -40 * activeCards.Count);
-            cardUI.GetComponent<CardUI>().SetupCardUI(currentCard);
+            CurrentView = cardUI.GetComponent<CardUI>();
+            CurrentView.SetupCardUI(currentCard);
             activeCards.Add(cardUI);
         }
 

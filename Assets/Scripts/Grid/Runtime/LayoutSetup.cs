@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace Kartografowie.Assets.Scripts.Grid.Runtime
 {
+    [DefaultExecutionOrder(-100)]
     public class LayoutSetup : MonoBehaviour
     {
         public GameObject[] mapVariants; //warianty mapy
@@ -10,7 +11,7 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
         {
             if (mapVariants.Length == 0)
             {
-                Debug.LogError("Brak wariantów mapy do losowania!");
+                Debug.LogError("Brak wariantÃ³w mapy do losowania!");
                 return;
             }
 
@@ -18,7 +19,7 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
 
             GameObject selectedMap = Instantiate(mapVariants[randomIndex], gameObject.transform);
 
-            Debug.Log($"Wylosowano mapê: {selectedMap.name}");
+            Debug.Log($"Wylosowano mapÄ™: {selectedMap.name}");
         }
     }
 }

@@ -145,7 +145,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4983354361840020384, guid: 3918c3a6c7ae53546bcc0b882351ab5b, type: 3}
-      propertyPath: terrainButtons.Array.size
+      propertyPath: terrainBindings.Array.size
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6049951974652570261, guid: 3918c3a6c7ae53546bcc0b882351ab5b, type: 3}

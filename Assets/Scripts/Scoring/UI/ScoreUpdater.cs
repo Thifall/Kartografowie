@@ -13,8 +13,13 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         public List<Edicts> edictsHandled;
         public List<TextMeshProUGUI> edictPointsTexts;
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
+        private void OnDisable()
+        {
+            if (onScoreUpdatedEvent != null)
+                onScoreUpdatedEvent.OnScoreUpdated -= HandleScoreUpdatedEvent;
+        }
+
+        private void OnEnable()
         {
             onScoreUpdatedEvent.OnScoreUpdated += HandleScoreUpdatedEvent;
             if(edictPointsTexts.Count != edictsHandled.Count)
@@ -32,9 +37,10 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         private void SetupInitialValues()
         {
+            var context = FindAnyObjectByType<Core.ScoreManager>()?.Context;
             foreach (var edict in edictsHandled)
             {
-                int initialPoints = 0; // Assuming initial points are zero, adjust as necessary
+                int initialPoints = context?.GetScore(season, edict) ?? 0;
                 int edictIndex = edictsHandled.IndexOf(edict);
                 if (edictIndex >= 0 && edictIndex < edictPointsTexts.Count)
                 {

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Kartografowie.Shapes
@@ -9,21 +8,10 @@ namespace Kartografowie.Shapes
         public ShapeSelectedEventSO shapeSelectedEvent;
         public ForceSingleSquareEventSO ForceSingleSquareEvent;
         public Transform previewParent;
-        public GameObject[] shapePrefabs;
-
-        private Dictionary<string, GameObject> shapeDictionary;
+        [SerializeField] private GameObject singleSquare;
+        public GameObject SingleSquare => singleSquare;
         private GameObject currentGhostShape;
         private bool shapeWasForced;
-
-        private void Awake()
-        {
-            shapeDictionary = new Dictionary<string, GameObject>();
-            foreach (var shape in shapePrefabs)
-            {
-                var shapeComponent = shape.GetComponent<Shape>();
-                shapeDictionary[shapeComponent.Icon.name] = shape;
-            }
-        }
 
         private void OnEnable()
         {
@@ -39,14 +27,14 @@ namespace Kartografowie.Shapes
 
         private void OnForceSingleSquare()
         {
-            currentGhostShape = shapeDictionary["single"];
+            currentGhostShape = singleSquare;
             shapeWasForced = true;
         }
 
-        private void UpdateSelectedShape(Sprite sprite)
+        private void UpdateSelectedShape(GameObject prefab)
         {
             if (shapeWasForced) { return; }
-            currentGhostShape = shapeDictionary[sprite.name];
+            currentGhostShape = prefab;
         }
 
         public void ResetShape()

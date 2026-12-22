@@ -1,33 +1,33 @@
-﻿using Kartografowie.Assets.Scripts.Scoring.Rules;
-using Kartografowie.General;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using Kartografowie.Assets.Scripts.Scoring.Rules;
+using Kartografowie.General;
 
 namespace Kartografowie.Assets.Scripts.Scoring.Core
 {
-    public class ScoringContext
+    public sealed class ScoringContext
     {
-        private readonly Dictionary<(Seasons, Edicts), int> _scores = new();
-        private readonly Dictionary<Seasons, List<ScoringRule>> _activeRules = new();
+        private readonly Dictionary<(Seasons, Edicts), int> scores = new();
+        private readonly Dictionary<Edicts, ScoringRule> cards = new();
+        public IReadOnlyDictionary<(Seasons, Edicts), int> Scores => scores;
+        public IReadOnlyDictionary<Edicts, ScoringRule> Cards => cards;
+        public int TotalScore => scores.Values.Sum();
 
-        public IReadOnlyDictionary<(Seasons, Edicts), int> Scores => _scores;
-        public IReadOnlyDictionary<Seasons, List<ScoringRule>> ActiveRules => _activeRules;
-
-        public int TotalScore => _scores.Values.Sum();
-
-        public void RegisterSeasonRules(Seasons season, List<ScoringRule> rules)
+        public ScoringContext(IReadOnlyList<ScoringRule> ordered)
         {
-            _activeRules[season] = rules;
+            if (ordered.Count != 4 || ordered.Select(rule => rule.RuleType).Distinct().Count() != 4)
+                throw new ArgumentException("Expected four different scoring categories.", nameof(ordered));
+            for (int i = 0; i < 4; i++) cards.Add((Edicts)i, ordered[i]);
         }
 
-        public void SetScore(Seasons season, Edicts edict, int points)
+        public IEnumerable<Edicts> ActiveEdicts(Seasons season)
         {
-            _scores[(season, edict)] = points;
+            yield return (Edicts)(int)season;
+            yield return (Edicts)(((int)season + 1) % 4);
         }
 
-        public int GetScore(Seasons season, Edicts edict)
-        {
-            return _scores.TryGetValue((season, edict), out var value) ? value : 0;
-        }
+        public void SetScore(Seasons season, Edicts edict, int points) => scores[(season, edict)] = points;
+        public int GetScore(Seasons season, Edicts edict) => scores.GetValueOrDefault((season, edict));
     }
 }

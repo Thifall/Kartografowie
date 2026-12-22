@@ -18,34 +18,60 @@ namespace Kartografowie.Cards.UI
         public TextMeshProUGUI SeasonTimeValueTextBox;
         public Image BackgroundImage;
         public GameObject bonusShapeCoin;
-        public Button[] terrainButtons;
+        [System.Serializable]
+        public struct TerrainBinding
+        {
+            public CellType terrain;
+            public Button button;
+        }
+
+        [SerializeField] private TerrainBinding[] terrainBindings = System.Array.Empty<TerrainBinding>();
+        public System.Collections.Generic.IReadOnlyList<TerrainBinding> TerrainBindings => terrainBindings;
+        public Button TerrainButton(CellType type) => terrainBindings.First(b => b.terrain == type).button;
         public Button[] shapeButtons;
 
-        private float coinSpinAnimationCooldown = 2f;
-        private float timeSinceLastCoinSpin = 0f;
+        private const float SpinInterval = 2f;
+        private float elapsed;
+        private Animator coinAnimator;
+        public static readonly int SpinTrigger = Animator.StringToHash("triggerSpin");
+
+        private void Awake()
+        {
+            if (bonusShapeCoin != null) coinAnimator = bonusShapeCoin.GetComponent<Animator>();
+        }
+
+        private void OnDisable() => elapsed = 0;
 
         private void Update()
         {
-            if (bonusShapeCoin != null && bonusShapeCoin.activeInHierarchy)
+            if (coinAnimator == null || !coinAnimator.isActiveAndEnabled)
             {
-                timeSinceLastCoinSpin += Time.deltaTime;
-                if (timeSinceLastCoinSpin >= coinSpinAnimationCooldown)
-                {
-                    timeSinceLastCoinSpin = 0f;
-                    TriggerCoinSpin();
-                }
+                elapsed = 0;
+                return;
             }
-        }
 
-        private void TriggerCoinSpin()
-        {
-            var animator = bonusShapeCoin.GetComponent<Animator>();
-            animator?.SetTrigger("triggerSpin");
+            elapsed += Time.deltaTime;
+            if (elapsed < SpinInterval) return;
+            elapsed %= SpinInterval;
+            coinAnimator.SetTrigger(SpinTrigger);
         }
 
         public void SetupCardUI(DiscoveryCard card)
         {
             LoadCard(card);
+        }
+
+        public void ShowForcedSquare(GameObject prefab)
+        {
+            if (bonusShapeCoin != null) bonusShapeCoin.SetActive(false);
+            SetShapes(new[] { prefab.GetComponent<Shape>().Icon }, new[] { prefab });
+            SetTerrains(new[] { CellType.Forest, CellType.Field, CellType.Village, CellType.Water, CellType.Monster });
+        }
+
+        public void DisableChoices()
+        {
+            foreach (var binding in terrainBindings) binding.button.interactable = false;
+            foreach (var button in shapeButtons) button.interactable = false;
         }
 
         private void LoadCard(DiscoveryCard card)
@@ -55,8 +81,8 @@ namespace Kartografowie.Cards.UI
             BackgroundImage.sprite = card.BackgroundImage;
             if (!card.IsRuins)
             {
-                SetTerains(card.availableTerrains);
-                SetShapeIcons(card.ShapeIcons);
+                SetTerrains(card.availableTerrains);
+                SetShapes(card.ShapeIcons, card.availableShapes);
             }
             if (card.bonusShape)
             {
@@ -75,62 +101,32 @@ namespace Kartografowie.Cards.UI
         }
 
 
-        private void SetTerains(CellType[] availableTerrains)
+        private void SetTerrains(CellType[] availableTerrains)
         {
-            foreach (var btn in terrainButtons)
+            foreach (var binding in terrainBindings)
             {
-                btn.gameObject.SetActive(false);
-                btn.onClick.RemoveAllListeners();
-            }
-
-            foreach (var terrain in availableTerrains)
-            {
-                var btn = terrainButtons.FirstOrDefault(b => b.name.Contains(terrain.ToString()));
-                if (btn != null)
-                {
-                    btn.gameObject.SetActive(true);
-                    btn.onClick.AddListener(() =>
-                    {
-                        SelectTerrain(terrain);
-                    });
-                }
+                var button = binding.button;
+                var type = binding.terrain;
+                bool available = availableTerrains.Contains(type);
+                button.gameObject.SetActive(available);
+                button.onClick.RemoveAllListeners();
+                if (available)
+                    button.onClick.AddListener(() => TerrainSelectedEvent.RaiseEvent(type));
             }
         }
 
-        private void SetShapeIcons(Sprite[] shapeIcons)
+        private void SetShapes(Sprite[] icons, GameObject[] prefabs)
         {
             for (int i = 0; i < shapeButtons.Length; i++)
             {
-                if (i < shapeIcons.Length)
-                {
-                    shapeButtons[i].image.sprite = shapeIcons[i];
-                    shapeButtons[i].gameObject.SetActive(true);
-                    shapeButtons[i].GetComponentInParent<Transform>().gameObject.SetActive(true);
-
-                    int index = i;
-                    shapeButtons[i].onClick.RemoveAllListeners();
-                    shapeButtons[i].onClick.AddListener(() =>
-                    {
-                        SelectShape(shapeIcons[index]);
-                    });
-                }
-                else
-                {
-                    shapeButtons[i].gameObject.SetActive(false);
-                    shapeButtons[i].GetComponentInParent<Transform>().gameObject.SetActive(false);
-                }
+                var button = shapeButtons[i];
+                button.onClick.RemoveAllListeners();
+                button.gameObject.SetActive(i < prefabs.Length);
+                if (i >= prefabs.Length) continue;
+                var prefab = prefabs[i];
+                button.image.sprite = icons[i];
+                button.onClick.AddListener(() => ShapeSelectedEvent.RaiseEvent(prefab));
             }
         }
-
-        private void SelectTerrain(CellType cellType)
-        {
-            TerrainSelectedEvent.RaiseEvent(cellType);
-        }
-
-        private void SelectShape(Sprite shapeIcon)
-        {
-            ShapeSelectedEvent.RaiseEvent(shapeIcon);
-        }
-
     }
 }

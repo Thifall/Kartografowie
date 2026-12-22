@@ -1,0 +1,162 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Kartografowie.Assets.Scripts.Scoring.Core;
+using Kartografowie.Assets.Scripts.Scoring.UI;
+using Kartografowie.Cards;
+using Kartografowie.Shapes;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Kartografowie.TestsPlayMode
+{
+    public partial class GameplayTests
+    {
+        private static IEnumerator ExpectScene(string expected)
+        {
+            for (int i = 0; i < 120 && SceneManager.GetActiveScene().name != expected; i++)
+                yield return null;
+            Assert.AreEqual(expected, SceneManager.GetActiveScene().name);
+            for (int i = 0; i < 5; i++) yield return null;
+        }
+
+        private static void Click(Button button)
+        {
+            Assert.IsTrue(button.isActiveAndEnabled && button.IsInteractable(), button.name);
+            button.onClick.Invoke();
+        }
+
+        [UnityTest]
+        public IEnumerator TutorialReturnsToMenuTwice()
+        {
+            yield return SceneManager.LoadSceneAsync("Main");
+            for (int i = 0; i < 2; i++)
+            {
+                Click(GameObject.Find("TutorialButton").GetComponent<Button>());
+                yield return ExpectScene("TutorialScene");
+                var deck = Find<DeckManager>();
+                Assert.AreEqual(General.GameMode.Tutorial, deck.GameMode);
+                var draw = deck.GetComponent<Button>();
+                var next = GameObject.Find("ContinueButton").GetComponent<Button>();
+                Assert.IsFalse(draw.IsInteractable());
+                Click(next);
+                Assert.IsFalse(draw.IsInteractable());
+                Click(next);
+                Assert.IsFalse(next.isActiveAndEnabled);
+                Click(draw);
+                Assert.AreSame(deck.deck[0], deck.CurrentCard);
+                Assert.IsFalse(draw.IsInteractable());
+                Click(next);
+                yield return ExpectScene("Main");
+            }
+            Click(GameObject.Find("SettingsButton").GetComponent<Button>());
+            yield return ExpectScene("Settings");
+            Click(Object.FindObjectsByType<Button>().Single(b => b.onClick.GetPersistentEventCount()>0 &&
+                b.onClick.GetPersistentMethodName(0) == "LoadScene"));
+            yield return ExpectScene("Main");
+            Click(GameObject.Find("PlayButton").GetComponent<Button>());
+            yield return ExpectScene("Basic Single Player");
+            var manager = Find<DeckManager>();
+            Click(GameObject.Find("Akcja").GetComponent<Button>());
+            Assert.NotNull(manager.CurrentCard);
+        }
+
+        [UnityTest]
+        public IEnumerator RenamedIconsStillSelectTheExactPrefab()
+        {
+            yield return Scenario(false, true);
+            var deck = Find<DeckManager>();
+            deck.DrawCard();
+            var card = Object.Instantiate(deck.CurrentCard);
+            var icons = card.ShapeIcons.Select(icon => Object.Instantiate(icon)).ToArray();
+            try
+            {
+                card.ShapeIcons = icons;
+                foreach (var icon in icons) icon.name = "same-test-name";
+                deck.CurrentView.SetupCardUI(card);
+                yield return null;
+                yield return null;
+                var selector = Find<ShapeSelector>();
+                Assert.AreEqual(2, icons.Length);
+                for (int i = icons.Length - 1; i >= 0; i--)
+                {
+                    Click(GameObject.Find("Kształt " + (i+1)).GetComponent<Button>());
+                    Assert.AreSame(card.availableShapes[i], selector.GetSelectedShape());
+                }
+            }
+            finally
+            {
+                foreach (var icon in icons) Object.Destroy(icon);
+                Object.Destroy(card);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator MissingPreviewBlocksDrawing()
+        {
+            var obj = new GameObject("DisconnectedDeck", typeof(RectTransform), typeof(Button));
+            var deck = obj.AddComponent<DeckManager>();
+            LogAssert.Expect(LogType.Error, "DeckManager on DisconnectedDeck: missing ShapePreview reference.");
+            yield return null;
+            deck.DrawCard();
+            Assert.IsFalse(obj.GetComponent<Button>().interactable);
+            Assert.IsNull(deck.CurrentCard);
+            Object.Destroy(obj);
+        }
+
+        [UnityTest]
+        public IEnumerator CoinTiming()
+        {
+            yield return Scenario(false, true);
+            var deck = Find<DeckManager>();
+            Time.timeScale = 1;
+            deck.DrawCard();
+            var card = deck.CurrentView.bonusShapeCoin.GetComponent<Animator>();
+            Assert.IsTrue(card.gameObject.activeInHierarchy);
+            var tracker = Find<CoinTrackerUI>();
+            var channel = Find<ScoreManager>().OnCoinAddedEvent;
+            channel.RaiseOnCoinAddedEvent();
+            channel.RaiseOnCoinAddedEvent();
+            var first = tracker.transform.GetChild(0).GetComponent<Animator>();
+            var second = tracker.transform.GetChild(1).GetComponent<Animator>();
+            var animators = new[] {card, first, second};
+            var starts = animators.Select(_ => new List<float>()).ToArray();
+            var rotating = new bool[3];
+            Time.timeScale = 1;
+            float started = Time.time;
+            while (Time.time - started < 7.2f)
+            {
+                yield return null;
+                for (int i=0; i<3; i++)
+                {
+                    bool spin = animators[i].GetCurrentAnimatorStateInfo(0).IsName("GoldCoinRotation");
+                    if (spin && !rotating[i]) starts[i].Add(Time.time - started);
+                    rotating[i] = spin;
+                }
+            }
+            for (int i=0; i<3; i++) Debug.Log($"KART18 {i}: " + string.Join(", ", starts[i]));
+            Assert.AreEqual(3, starts[0].Count);
+            for (int i=0; i<3; i++) Assert.AreEqual(2*(i+1), starts[0][i], .35f);
+            Assert.AreEqual(1, starts[1].Count);
+            Assert.AreEqual(1, starts[2].Count);
+            Assert.IsFalse(rotating.Any(value => value));
+            Assert.AreEqual(tracker._maxCoins, tracker.transform.childCount);
+            card.gameObject.SetActive(false);
+            first.gameObject.SetActive(false);
+            yield return null;
+            card.gameObject.SetActive(true);
+            first.gameObject.SetActive(true);
+            yield return new WaitForSeconds(.4f);
+            Assert.IsTrue(first.GetCurrentAnimatorStateInfo(0).IsName("Idle"));
+            Assert.IsTrue(card.GetCurrentAnimatorStateInfo(0).IsName("Idle"));
+            yield return new WaitForSeconds(1.8f);
+            Assert.IsTrue(card.GetCurrentAnimatorStateInfo(0).IsName("GoldCoinRotation"));
+            Assert.IsTrue(first.GetCurrentAnimatorStateInfo(0).IsName("Idle"));
+            deck.CurrentView.SetupCardUI(deck.deck.First(c => !c.bonusShape));
+            Assert.IsFalse(card.gameObject.activeSelf);
+        }
+    }
+}

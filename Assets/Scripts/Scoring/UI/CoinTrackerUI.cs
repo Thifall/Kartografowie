@@ -1,5 +1,6 @@
 using Kartografowie.Assets.Scripts.Scoring.Events;
 using UnityEngine;
+using Kartografowie.Cards.UI;
 
 namespace Kartografowie.Assets.Scripts.Scoring.UI
 {
@@ -35,10 +36,13 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             var toRemove = gameObject.transform.GetChild(_maxCoins - 1);
             if (toRemove != null)
             {
+                // Destroy is deferred, but another coin may arrive in the same frame.
+                toRemove.SetParent(null);
                 Destroy(toRemove.gameObject);
             }
             var newCoin = Instantiate(ActiveCoinPrefab, gameObject.transform);
             newCoin.transform.SetSiblingIndex(_coinsFilled);
+            newCoin.GetComponent<Animator>().SetTrigger(CardUI.SpinTrigger);
             _coinsFilled++;
         }
 

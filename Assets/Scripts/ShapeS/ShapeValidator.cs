@@ -3,7 +3,7 @@ using Kartografowie.Cards;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEditor;
+
 using UnityEngine;
 
 namespace Kartografowie.Assets.Scripts.Shapes
@@ -50,105 +50,76 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         public bool CanFitShape(GameObject[] availableShapes, bool requiresRuinsSquare = false, bool shouldRotate = true)
         {
-            //Scenarios to check:
-            //1) Ruins card is active, but all ruins fields are already painted -> force single square shape
-            //2) ruins card is active, but there is at least one ruin field open -> check if can fit any of available 
-            //   shapes anywhere and force single square if not
-            //3) ruins card is inactive, can fit shape anywhere with regular drawing ruleset
-
-            //Take all empty squares, if requiresRuinsSquare == true, then we only take empty ruins squares
-            var emptySquares = _gridManager.GetAvailableEmptySquares(requiresRuins: requiresRuinsSquare).ToList();
-            if (!emptySquares.Any())
-            {
-                //we don't have any free squares matching criteria, so we cannot fit shape :)
-                Debug.Log($"No available squares - should force 1x1 square with chosen type");
-                return false;
-            }
-            else
-            {
-                //Checking squares one by one
-                foreach (var square in emptySquares)
-                {
-                    Debug.Log($"checked square: {square.name}, pos:{square.transform.position}, local pos: {square.transform.localPosition}");
-                    //checking trough all shapes for that square
-                    foreach (var shape in availableShapes)
-                    {
-                        Debug.Log($"Shape: {shape.name}");
-                        if (CanFitShapeOnSquare(shape, square, shouldRotate).found)
-                        {
-                            return true;
-                        }
-                    }
-                }
-            }
-
+            var anchors = _gridManager.GetAvailableEmptySquares(requiresRuinsSquare).ToArray();
+            if (anchors.Length == 0) return false;
+            foreach (var shape in availableShapes)
+            foreach (var offsets in Orientations(shape, shouldRotate))
+            foreach (var anchor in anchors)
+                if (TryFit(offsets, anchor.GridPosition, out _)) return true;
             return false;
         }
 
-        public void HandleAmbushShape(AmbushCard ambushCard)
+        // Every ring starts at the same relative corner. A thin ring has only one line.
+        public static IEnumerable<Vector2Int> RingOrder(int left, int right, int bottom, int top,
+            AmbushStartingCorner corner, bool clockwise)
         {
-            Dictionary<Vector2Int, GridCell> emptySquares = _gridManager.GetAvailableEmptySquares()
-                .ToDictionary(c => _gridManager.WorldToGrid(c.transform.position));
-
-            //setting bounds
-            int minX = emptySquares.Keys.Min(v => v.x);
-            int maxX = emptySquares.Keys.Max(v => v.x);
-            int minY = emptySquares.Keys.Min(v => v.y);
-            int maxY = emptySquares.Keys.Max(v => v.y);
-
-            Vector2Int startingCorner = GetStartingCorner(ambushCard.startingCorner, minX, maxX, minY, maxY);
-            Vector2Int[] directions = GetDirections(ambushCard.startingCorner, ambushCard.clockwiseCheck);
-
-            var checkedCells = new List<GridCell>();
-            var directionIndex = 0;
-
-            var currentCorner = startingCorner;
-
-            while (emptySquares.Any() && minX < maxX && minY < maxY)
+            var directions = GetDirections(corner, clockwise);
+            while (left <= right && bottom <= top)
             {
-                Debug.Log($"current corner: {currentCorner}, direction: {directions[directionIndex % 4]}");
-                foreach (var cell in _gridManager.GetSquaresInLine(emptySquares.Values, directions[directionIndex % 4], currentCorner))
+                var point = GetStartingCorner(corner, left, right, bottom, top);
+                if (left == right || bottom == top)
                 {
-                    var (found, matches) = CanFitShapeOnSquare(ambushCard.availableShapes[0], cell, false);
-                    if (found)
+                    var end = new Vector2Int(left + right, bottom + top) - point;
+                    var step = new Vector2Int(System.Math.Sign(end.x - point.x), System.Math.Sign(end.y - point.y));
+                    yield return point;
+                    while (point != end)
                     {
-                        Debug.Log($"can paint shape on square {cell.GridPosition}");
-                        _gridManager.StartCoroutine(PaintSquares(ambushCard, matches));
-                        return;
+                        point += step;
+                        yield return point;
                     }
-                    emptySquares.Remove(cell.GridPosition);
+                    yield break;
                 }
-
-                currentCorner = GetNextCorner(currentCorner, directions[directionIndex % 4], minX, maxX, minY, maxY);
-
-                //tighten bounds if we done full circle
-
-                directionIndex++;
-                if (directionIndex > 0 && directionIndex % 4 == 3)
+                foreach (var direction in directions)
                 {
-                    minX++;
-                    maxX--;
-                    minY++;
-                    maxY--;
-                    currentCorner = GetStartingCorner(ambushCard.startingCorner, minX, maxX, minY, maxY);
+                    int length = direction.x == 0 ? top - bottom : right - left;
+                    for (int i = 0; i < length; i++)
+                    {
+                        yield return point;
+                        point += direction;
+                    }
                 }
+                left++;
+                right--;
+                bottom++;
+                top--;
             }
-            Debug.Log("No valid position found for ambush shape, raising event with null shape");
+        }
+
+        public void HandleAmbushShape(AmbushCard card)
+        {
+            var bounds = _gridManager.GetGridBounds();
+            var offsets = Orientations(card.availableShapes[0], false).First();
+            foreach (var point in RingOrder(bounds.minX, bounds.maxX, bounds.minY, bounds.maxY,
+                         card.startingCorner, card.clockwiseCheck))
+            {
+                if (!TryFit(offsets, point, out var cells)) continue;
+                _gridManager.StartCoroutine(PaintSquares(card, cells));
+                return;
+            }
             _shapeDrawnEvent.RaiseOnShapeDrawnEvent(null);
         }
 
-        private IEnumerator PaintSquares(AmbushCard ambushCard, List<Vector3> matches)
+        private IEnumerator PaintSquares(AmbushCard card, Vector2Int[] cells)
         {
-            foreach (var position in matches)
+            foreach (var point in cells)
             {
-                var cellCords = _gridManager.PositionToGrid(position);
-                _gridManager.PaintSquareAtGridPos(cellCords, ambushCard.availableTerrains[0]);
+                _gridManager.PaintSquareAtGridPos(point, card.availableTerrains[0]);
                 yield return new WaitForSeconds(.5f);
             }
             _shapeDrawnEvent.RaiseOnShapeDrawnEvent(null);
         }
 
-        public Vector2Int GetStartingCorner(AmbushStartingCorner startingCorner, int minX, int maxX, int minY, int maxY)
+        public static Vector2Int GetStartingCorner(AmbushStartingCorner startingCorner, int minX, int maxX, int minY, int maxY)
         {
             return startingCorner switch
             {
@@ -160,7 +131,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
             };
         }
 
-        private Vector2Int[] GetDirections(AmbushStartingCorner startingCorner, bool clockwiseCheck)
+        private static Vector2Int[] GetDirections(AmbushStartingCorner startingCorner, bool clockwiseCheck)
         {
             return (startingCorner, clockwiseCheck) switch
             {
@@ -187,81 +158,42 @@ namespace Kartografowie.Assets.Scripts.Shapes
             };
         }
 
-        private Vector2Int GetNextCorner(Vector2Int currentCorner, Vector2Int direction, int minX, int maxX, int minY, int maxY)
+        private IEnumerable<Vector2Int[]> Orientations(GameObject shape, bool free)
         {
-            var nextCorner = currentCorner;
-            bool IsCorner(Vector2Int pos) =>
-                pos.x == minX && pos.y == maxY || //top left
-                pos.x == maxX && pos.y == maxY || //top right
-                pos.x == minX && pos.y == minY || //bottom left
-                pos.x == maxX && pos.y == minY; //bottom right
-
-            do
+            var offsets = shape.GetComponentsInChildren<Transform>()
+                .Where(t => t != shape.transform)
+                .Select(t => Vector2Int.RoundToInt((Vector2)t.localPosition / _gridManager.GetSquareSize()))
+                .Distinct().ToArray();
+            yield return offsets;
+            if (!free) yield break;
+            for (int i = 1; i < 8; i++)
             {
-                nextCorner += direction; //postêp w konkretnym kierunku
+                offsets = offsets.Select(p => i == 4 ? new Vector2Int(-p.x, p.y)
+                    : new Vector2Int(-p.y, p.x)).ToArray();
+                yield return offsets;
             }
-            while (!IsCorner(nextCorner) && nextCorner.x <= maxX && nextCorner.x >= minX && nextCorner.y <= maxY && nextCorner.y >= minY);
-            return nextCorner;
         }
 
-        private (bool found, List<Vector3> matches) CanFitShapeOnSquare(GameObject shape, GridCell checkedSquare, bool shouldRotate)
+        private bool TryFit(Vector2Int[] offsets, Vector2Int anchor, out Vector2Int[] cells)
         {
-            Debug.Log($"Checking square {checkedSquare.transform.localPosition}");
-
-            //Getting shape square positions
-            var shapeSquaresBasePositions = GetShapeSquaresBasePositions(shape).ToList();
-            //starting with no rotation
-            var rotation = 0;
-            int maxRotation = 360;
-            do
+            cells = null;
+            if (_gridManager.IsSquareRestricted(anchor)) return false;
+            foreach (var pivot in offsets)
             {
-                Debug.Log($"Shape: {shape.name}, rotation: {rotation},squares base positions:");
-                foreach (var square in shapeSquaresBasePositions)
+                var origin = anchor - pivot;
+                bool fits = true;
+                foreach (var offset in offsets)
                 {
-                    Debug.Log(square);
+                    if (!_gridManager.IsSquareRestricted(origin + offset)) continue;
+                    fits = false;
+                    break;
                 }
-
-                //Offsetting squares by position of our square, to match it on grid (based from [0,0])
-                var offsettedPositions = shapeSquaresBasePositions.Select(x => x + checkedSquare.transform.localPosition);
-
-                //our checked square can be any of shapes square, so we have to check for all traverses
-                foreach (var traverse in shapeSquaresBasePositions)
-                {
-                    Debug.Log($"Checking traverse {traverse}");
-
-                    //offset needs to be modified by traverse, to be able to check all combinations of our square being part of shape
-                    var traversedAndOffsettedPositions = offsettedPositions.Select(x => x - traverse).ToList();
-
-                    //now with such prepared positions, we ask grid manager, if we can draw on those squares
-                    if (_gridManager.CanDrawOnSquares(traversedAndOffsettedPositions))
-                    {
-                        Debug.Log("Can draw shape. Match found on positions:");
-                        foreach (var squarePosition in traversedAndOffsettedPositions)
-                        {
-                            Debug.Log($"{_gridManager.GetSquareNameAtPosition(squarePosition)}");
-                        }
-                        return (true, traversedAndOffsettedPositions);
-                    }
-                }
-                //rotating base shape
-                if (shouldRotate)
-                {
-                    shapeSquaresBasePositions = RotateShapeSquares(shapeSquaresBasePositions).ToList();
-                    rotation += 90;
-                }
+                if (!fits) continue;
+                cells = new Vector2Int[offsets.Length];
+                for (int i = 0; i < offsets.Length; i++) cells[i] = origin + offsets[i];
+                return true;
             }
-            while (shouldRotate && rotation < maxRotation);
-            return (false, new List<Vector3>());
-        }
-
-        private IEnumerable<Vector3> GetShapeSquaresBasePositions(GameObject shape)
-        {
-            return shape.GetComponentsInChildren<Transform>().Where(t => t != shape.transform).Select(x => x.position).Distinct();
-        }
-
-        private IEnumerable<Vector3> RotateShapeSquares(IEnumerable<Vector3> shapeSquares)
-        {
-            return shapeSquares.Select(v => new Vector3(-v.y, v.x, 0f));
+            return false;
         }
     }
 }
