@@ -1,4 +1,4 @@
-﻿using Kartografowie.General;
+using Kartografowie.General;
 
 namespace Kartografowie.Assets.Scripts.Scoring.Rules.Forests
 {
@@ -9,6 +9,5 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Forests
         }
 
         public override RuleType RuleType => RuleType.Forests;
-        public override Edicts EdictType => Edicts.Edict_A;
     }
 }

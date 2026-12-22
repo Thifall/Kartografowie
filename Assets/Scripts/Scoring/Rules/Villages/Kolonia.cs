@@ -1,11 +1,11 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.General;
 using System.Linq;
 using UnityEngine;
 
-namespace Kartografowie.Assets.Scripts.Scoring.Rules.Vilages
+namespace Kartografowie.Assets.Scripts.Scoring.Rules.Villages
 {
-    public class Kolonia : VilageScoringRule
+    public class Kolonia : VillageScoringRule
     {
         private const string RULE_NAME = "Kolonia";
         private const string RULE_DESCRIPTION = @"Zdobądź 8 punktów za każdy klaster składający się z 6 lub więcej obszarów wioski";

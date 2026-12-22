@@ -2,6 +2,7 @@
 {
     public abstract class TutorialStep
     {
+        public TutorialController _tutorialController { get; protected set; }
         public abstract void EnterStep();
         public abstract void ExitStep();
 

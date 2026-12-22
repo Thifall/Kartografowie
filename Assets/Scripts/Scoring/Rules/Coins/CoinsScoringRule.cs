@@ -1,4 +1,4 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
 
@@ -15,7 +15,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Coins
             _coinTracker = coinTracker;
         }
 
-        public override Edicts EdictType => Edicts.Coins;
 
         public override RuleType RuleType => RuleType.Coins;
 

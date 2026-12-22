@@ -1,12 +1,12 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.General;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace Kartografowie.Assets.Scripts.Scoring.Rules.Vilages
+namespace Kartografowie.Assets.Scripts.Scoring.Rules.Villages
 {
-    public class ZyzneRowniny : VilageScoringRule
+    public class ZyzneRowniny : VillageScoringRule
     {
         private const string RULE_NAME = "Żyzne Równiny";
         private const string RULE_DESCRIPTION = @"Zdobądź 3 punkty za każdy klaster obszarów wioski, który sąsiaduje z 3 lub więcej różnymi rodzajami terenu";

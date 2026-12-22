@@ -22,7 +22,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
             points += CountSquaresWithAtLeastOneNeighbour(CellType.Water, CellType.Field, gridManager);
 
             Debug.Log($"Punkty za regułę \"{RULE_NAME}\": {points}");
-            return 0;
+            return points;
         }
 
         private static int CountSquaresWithAtLeastOneNeighbour(CellType searchedType, CellType lookedForType, GridManager grid)

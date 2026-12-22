@@ -1,4 +1,4 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.General;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,7 +10,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules
     {
         private readonly string RuleName;
         private readonly string RuleDescription;
-        public abstract Edicts EdictType { get; }
 
         public ScoringRule(string ruleName, string ruleDescription)
         {
@@ -72,9 +71,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules
     {
         Misc,
         Forests,
-        Vilages,
+        Villages = 2,
         PlainsAndWaters,
-        Monsters,
-        Coins
+        Monsters = 4,
+        Coins = 5
     }
 }

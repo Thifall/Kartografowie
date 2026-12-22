@@ -1,7 +1,8 @@
-﻿using Kartografowie.Assets.Scripts.Tutorial.Objectives;
+using Kartografowie.Assets.Scripts.Tutorial.Objectives;
 using Kartografowie.Assets.Scripts.Tutorial.Objectives.Abstract;
 using Kartografowie.Assets.Scripts.Tutorial.Steps;
 using Kartografowie.Assets.Scripts.Tutorial.Steps.Abstract;
+using Kartografowie.Cards;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,15 +18,19 @@ namespace Kartografowie.Assets.Scripts.Tutorial
         [SerializeField] private GameObject _tutorialPanel;
         [SerializeField] private TextMeshProUGUI _tutorialTitle;
         [SerializeField] private TextMeshProUGUI _tutorialDescription;
-        [SerializeField] private Button ContinueButton;
+        [SerializeField] private Button _continueButton;
+        [SerializeField] private Button _deckManagerButton;
 
         private readonly List<TutorialStep> _tutorialSteps = new();
         private int _currentStepIndex = -1;
         private TutorialStep _currentStep;
 
+        // store previous interactable states so we can restore them
+        private readonly Dictionary<Selectable, bool> _previousInteractableStates = new Dictionary<Selectable, bool>();
+
         public void ForwardEvent(TutorialObjective eventData)
         {
-            _currentStep.HandleEvent(eventData);
+            _currentStep?.HandleEvent(eventData);
         }
 
         public void NextStep()
@@ -45,17 +50,21 @@ namespace Kartografowie.Assets.Scripts.Tutorial
 
         private void OnEnable()
         {
-            ContinueButton.onClick.AddListener(OnContinueButtonClicked);
+            _continueButton.onClick.AddListener(OnContinueButtonClicked);
+            _deckManagerButton.onClick.AddListener(OnDeckManagerButtonClicked);
         }
 
         private void OnDisable()
         {
-            ContinueButton.onClick.RemoveListener(OnContinueButtonClicked);
+            _continueButton.onClick.RemoveListener(OnContinueButtonClicked);
+            _deckManagerButton.onClick.RemoveListener(OnDeckManagerButtonClicked);
         }
 
         private void Start()
         {
             _tutorialSteps.Add(new WelcomeStep(this));
+            _tutorialSteps.Add(new DrawFirstCardTextStep(this));
+            _tutorialSteps.Add(new DrawCardStep(this));
             _tutorialSteps.Add(new EndTutorialStep(this));
             NextStep();
         }
@@ -63,7 +72,9 @@ namespace Kartografowie.Assets.Scripts.Tutorial
         private void EndTutorial()
         {
             _tutorialPanel.SetActive(false);
-            Debug.Log("Tutorial completed!");
+            _currentStep = null;
+            UnlockUI();
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Main");
         }
 
         public void SetTutorialPanelDetails(string title, string description, bool shouldSetPanelActive = true)
@@ -76,6 +87,59 @@ namespace Kartografowie.Assets.Scripts.Tutorial
         public void OnContinueButtonClicked()
         {
             ForwardEvent(new ContinueButtonClicked());
+        }
+
+        public void OnDeckManagerButtonClicked()
+        {
+            var deck = _deckManagerButton.GetComponent<DeckManager>();
+            if (deck.CurrentCard != null) ForwardEvent(new DeckManagerButtonClicked());
+        }
+
+        // Lock all Selectable UI elements (Buttons, Toggles, Dropdowns, InputFields, etc.)
+        // except the Continue button so the player can continue the tutorial.
+        public void LockUIExceptContinue()
+        {
+            // Keep the original states across successive tutorial steps.
+            var selectables = FindObjectsByType<Selectable>();
+            foreach (var s in selectables)
+            {
+                // store previous state
+                if (!_previousInteractableStates.ContainsKey(s))
+                {
+                    _previousInteractableStates[s] = s.interactable;
+                }
+
+                // leave continue button interactable, disable others
+                if (s != _continueButton)
+                {
+                    s.interactable = false;
+                }
+                else
+                {
+                    s.interactable = true;
+                }
+            }
+        }
+
+        // Restore previously stored interactable states
+        public void UnlockUI()
+        {
+            foreach (var kvp in _previousInteractableStates)
+            {
+                var selectable = kvp.Key;
+                if (selectable != null)
+                {
+                    selectable.interactable = kvp.Value;
+                }
+            }
+
+            _previousInteractableStates.Clear();
+        }
+
+        public void ToggleDeckManager(bool setActive, bool highlight = false)
+        {
+            _deckManagerButton.interactable = setActive;
+            _deckManagerButton.transform.localScale = highlight ? Vector3.one * 1.2f : Vector3.one;
         }
     }
 }

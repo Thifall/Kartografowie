@@ -1,4 +1,4 @@
-﻿using Kartografowie.General;
+using Kartografowie.General;
 
 namespace Kartografowie.Assets.Scripts.Scoring.Rules.Misc
 {
@@ -8,6 +8,5 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Misc
         {
         }
         public override RuleType RuleType => RuleType.Misc;
-        public override Edicts EdictType => Edicts.Edict_D;
     }
 }

@@ -1,11 +1,11 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.General;
 using System.Linq;
 using UnityEngine;
 
-namespace Kartografowie.Assets.Scripts.Scoring.Rules.Vilages
+namespace Kartografowie.Assets.Scripts.Scoring.Rules.Villages
 {
-    public class WielkieMiasto : VilageScoringRule
+    public class WielkieMiasto : VillageScoringRule
     {
         private const string RULE_NAME = "Wielkie Miasto";
         private const string RULE_DESCRIPTION = "Zdobądź 1 punkt za każdy obszar wioski w największym klastrze wiosek, który nie sąsiaduje z obszarem gór";

@@ -1233,7 +1233,8 @@ MonoBehaviour:
   _tutorialPanel: {fileID: 1159260055}
   _tutorialTitle: {fileID: 128490694}
   _tutorialDescription: {fileID: 1724242735}
-  ContinueButton: {fileID: 1378276222}
+  _continueButton: {fileID: 1378276222}
+  _deckManagerButton: {fileID: 1670439090}
 --- !u!1 &593482428
 GameObject:
   m_ObjectHideFlags: 0
@@ -1311,6 +1312,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -2741,7 +2743,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1742112002}
-        m_TargetAssemblyTypeName: Kartografowie.MainMenuNavigation, Kartografowie
+        m_TargetAssemblyTypeName: Kartografowie.MenuNavigation, Kartografowie
         m_MethodName: LoadScene
         m_Mode: 5
         m_Arguments:
@@ -2877,19 +2879,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1378276223}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 11500000, guid: 9f3e2ef4fe2c4a642abf45f4e2eed056, type: 3}
-        m_TargetAssemblyTypeName: UnityEditor.MonoScript, UnityEditor.CoreModule
-        m_MethodName: 
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1378276223
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3097,26 +3087,7 @@ MonoBehaviour:
   shapeSelectedEvent: {fileID: 11400000, guid: 298d7cc83d3b8d345837c9e7ff822a49, type: 2}
   ForceSingleSquareEvent: {fileID: 11400000, guid: 1747c666a8a238f45b43e5818f9c5ed4, type: 2}
   previewParent: {fileID: 416067533}
-  shapePrefabs:
-  - {fileID: 6010614872694177905, guid: 5b558679b9b600f41ae63385f0aba479, type: 3}
-  - {fileID: 6010614872694177905, guid: fb604834a211e024591f316f4c5e45f3, type: 3}
-  - {fileID: 6010614872694177905, guid: 63e6228ccca3b0045accab4b29c31f52, type: 3}
-  - {fileID: 6010614872694177905, guid: ac27f1b06b795d643999103605244f53, type: 3}
-  - {fileID: 6010614872694177905, guid: 0d297bb890800754ba635a72b6c2945f, type: 3}
-  - {fileID: 6010614872694177905, guid: 51bfb71fa1919474f9a82483ce9af467, type: 3}
-  - {fileID: 6010614872694177905, guid: 383b6b0cc9ee5fd43b9b86ebd32f32fa, type: 3}
-  - {fileID: 7717274111496671683, guid: d8ba91f519e82b24990a8973886abc3b, type: 3}
-  - {fileID: 6010614872694177905, guid: c02b52f8499c23b4d99bdf940fcaa1b2, type: 3}
-  - {fileID: 6010614872694177905, guid: 72f77b3f4137c5e488109fb5cc9b89a7, type: 3}
-  - {fileID: 6010614872694177905, guid: 7355ec3801188b74a969ff9eceb0b27c, type: 3}
-  - {fileID: 6010614872694177905, guid: 010fe200c2d1fc041ae1f97f21a06c79, type: 3}
-  - {fileID: 6010614872694177905, guid: ddfec18402bc21c4e9df0484c05569f0, type: 3}
-  - {fileID: 7717274111496671683, guid: bca3fe8ddffdb694595f3377b296fdcc, type: 3}
-  - {fileID: 7717274111496671683, guid: 5e6eb5a3b92d5284eb9621683db78aaa, type: 3}
-  - {fileID: 6010614872694177905, guid: 92bd47d225efc6a4f8f126de2ac78a5e, type: 3}
-  - {fileID: 6010614872694177905, guid: 0c388164002494243a661869a2e9ca67, type: 3}
-  - {fileID: 6010614872694177905, guid: 739370a39c17a1b4d96ccc72a12f4fde, type: 3}
-  - {fileID: 6010614872694177905, guid: 6ad4a9127710e694aaf77a64d2cfe801, type: 3}
+  singleSquare: {fileID: 6010614872694177905, guid: 383b6b0cc9ee5fd43b9b86ebd32f32fa, type: 3}
 --- !u!4 &1481530499
 Transform:
   m_ObjectHideFlags: 0
@@ -3696,11 +3667,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f994850a8d672d4db7cc414664e0d25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  preview: {fileID: 416067532}
   deck:
-  - {fileID: 11400000, guid: 2860f73b67d7e014e8ed1513ab0f0062, type: 2}
   - {fileID: 11400000, guid: 6b26d464109fadb4eafef01b0f3e1666, type: 2}
   - {fileID: 11400000, guid: 270f482c5761d11478652069908e2adc, type: 2}
   - {fileID: 11400000, guid: b00b2e924d3ae724face94f6cbd964ed, type: 2}
+  - {fileID: 11400000, guid: 41c386d82fb192749875c20af42fad8e, type: 2}
   - {fileID: 11400000, guid: f8c0eb132a53f0a41912d66e908c48f5, type: 2}
   - {fileID: 11400000, guid: c348baaa83581f04ebe44db19e592511, type: 2}
   - {fileID: 11400000, guid: 5f594b96036457243ba5b19fb8e07205, type: 2}
@@ -3708,7 +3680,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b57ae367279b8334b9d6e12b62212769, type: 2}
   - {fileID: 11400000, guid: 9bed14b13cc138e459629beb4426a609, type: 2}
   - {fileID: 11400000, guid: bdcf74b8f495c164f84bf0cd381304d5, type: 2}
-  - {fileID: 11400000, guid: 41c386d82fb192749875c20af42fad8e, type: 2}
   - {fileID: 11400000, guid: 41c386d82fb192749875c20af42fad8e, type: 2}
   ambushDeck:
   - {fileID: 11400000, guid: b0673a9b80cc27647a9a8f77de496582, type: 2}
@@ -3724,6 +3695,7 @@ MonoBehaviour:
   NormalCardPrefab: {fileID: 1963302243120212476, guid: 3918c3a6c7ae53546bcc0b882351ab5b, type: 3}
   RuinsCardPrefab: {fileID: 6229218458967722961, guid: 491463035a7f9174aa6e4c388842255d, type: 3}
   CardStackParent: {fileID: 659013464}
+  GameMode: 1
 --- !u!114 &1670439090
 MonoBehaviour:
   m_ObjectHideFlags: 0

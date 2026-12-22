@@ -44,7 +44,7 @@ namespace Kartografowie.General
                 Edicts.Edict_B => "B",
                 Edicts.Edict_C => "C",
                 Edicts.Edict_D => "D",
-                Edicts.Monesters => "M",
+                Edicts.Monsters => "M",
                 Edicts.Coins => "P",
                 _ => "Unknown Edict"
             };
@@ -58,7 +58,7 @@ namespace Kartografowie.General
         Edict_B,
         Edict_C,
         Edict_D,
-        Monesters,
-        Coins
+        Monsters = 4,
+        Coins = 5
     }
 }

@@ -1,11 +1,9 @@
-﻿using Kartografowie.Assets.Scripts.Tutorial.Objectives;
+using Kartografowie.Assets.Scripts.Tutorial.Objectives;
 using Kartografowie.Assets.Scripts.Tutorial.Steps.Abstract;
 namespace Kartografowie.Assets.Scripts.Tutorial
 {
     public class WelcomeStep : TutorialStep
     {
-        private readonly TutorialController _tutorialController;
-
         public WelcomeStep(TutorialController controller)
         {
             _tutorialController = controller;
@@ -13,19 +11,15 @@ namespace Kartografowie.Assets.Scripts.Tutorial
 
         public override void EnterStep()
         {
-           _tutorialController.SetTutorialPanelDetails(
+            _tutorialController.LockUIExceptContinue();
+            _tutorialController.SetTutorialPanelDetails(
                "Welcome to the Game!",
-               @"
-               In this tutorial, you will learn the basics of gameplay.
-               Click the button to continue.",
+               "Learn how to draw your first card. Select Continue to begin.",
                true);
         }
 
         public override void ExitStep()
         {
-            //unblock input/buttons
-            //hide welcome message
-            //hide "next" button
         }
 
         public override void HandleEvent(object eventData)

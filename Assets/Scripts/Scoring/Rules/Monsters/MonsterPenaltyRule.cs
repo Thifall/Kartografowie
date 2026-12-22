@@ -1,4 +1,4 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.General;
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Monsters
         {
         }
 
-        public override Edicts EdictType => Edicts.Monesters;
 
         public override RuleType RuleType => RuleType.Monsters;
 

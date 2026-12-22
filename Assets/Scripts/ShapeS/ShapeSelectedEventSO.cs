@@ -6,11 +6,11 @@ namespace Kartografowie.Shapes
     [CreateAssetMenu(menuName = "Events/Shape Selected Event")]
     public class ShapeSelectedEventSO : ScriptableObject
     {
-        public event Action<Sprite> OnShapeSelected;
+        public event Action<GameObject> OnShapeSelected;
 
-        public void RaiseEvent(Sprite shapeIcon)
+        public void RaiseEvent(GameObject prefab)
         {
-            OnShapeSelected?.Invoke(shapeIcon);
+            OnShapeSelected?.Invoke(prefab);
         }
     } 
 }

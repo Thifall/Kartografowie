@@ -1,16 +1,14 @@
 using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.Assets.Scripts.Scoring.Events;
 using Kartografowie.Assets.Scripts.Scoring.Rules;
-using Kartografowie.Assets.Scripts.Scoring.Rules.Coins;
 using Kartografowie.Assets.Scripts.Scoring.Rules.Forests;
 using Kartografowie.Assets.Scripts.Scoring.Rules.Misc;
 using Kartografowie.Assets.Scripts.Scoring.Rules.Monsters;
 using Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters;
-using Kartografowie.Assets.Scripts.Scoring.Rules.Vilages;
+using Kartografowie.Assets.Scripts.Scoring.Rules.Villages;
 using Kartografowie.General;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -29,106 +27,85 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         private GridManager _gridManager;
         private CoinTracker _coinTracker;
 
+        public SoloResult Result { get; private set; }
+        public ScoringContext Context => _scoringContext;
+
+        private void OnEnable() => Subscribe();
+
+        private void Subscribe()
+        {
+            if (_scoringContext == null) return;
+            SeasonEndEvent.OnSeasonEnd += OnSeasonEnd;
+            _coinTracker.Subscribe();
+        }
+
+        private void OnDisable()
+        {
+            if (SeasonEndEvent != null) SeasonEndEvent.OnSeasonEnd -= OnSeasonEnd;
+            _coinTracker?.Dispose();
+        }
+
         private IEnumerator Start()
         {
             while (_gridManager == null)
             {
-                _gridManager = FindFirstObjectByType<GridManager>();
+                _gridManager = FindAnyObjectByType<GridManager>();
                 yield return null;
             }
-            _scoringContext = new ScoringContext();
-            SeasonEndEvent.OnSeasonEnd += OnSeasonEnd;
             _coinTracker = new CoinTracker(ShapeDrawnEvent, OnCoinAddedEvent, _gridManager);
             InitializeScoringRules();
+            if (isActiveAndEnabled) Subscribe();
+            else _coinTracker.Dispose();
+        }
+
+        // A predefined deal can be supplied before Start, e.g. by a scenario.
+        public IReadOnlyList<ScoringRule> InitialDeal { private get; set; }
+        private readonly MonsterPenaltyRule monsters = new();
+
+        private static ScoringRule[] Deal()
+        {
+            var groups = new ScoringRule[][]
+            {
+                new ScoringRule[] { new GorskieOstepy(), new LesnaWarta(), new LesnaWieza(), new Zagajnik() },
+                new ScoringRule[] { new DolinaMagow(), new PolnyStaw(), new RozlegleNabrzeze(), new ZlotySpichlerz() },
+                new ScoringRule[] { new Kolonia(), new Umocnienia(), new WielkieMiasto(), new ZyzneRowniny() },
+                new ScoringRule[] { new Kryjowki(), new Pogranicze(), new TraktHandlowy(), new UtraconeWlosci() }
+            };
+            var cards = new ScoringRule[groups.Length];
+            for (int i = 0; i < groups.Length; i++)
+            {
+                int slot = Random.Range(0, i + 1);
+                cards[i] = cards[slot];
+                cards[slot] = groups[i][Random.Range(0, groups[i].Length)];
+            }
+            return cards;
         }
 
         private void InitializeScoringRules()
         {
-            // Initialize Forest Scoring Rules
-            List<ForestsScoringRule> ForestScoringRules = new()
-            {
-                new GorskieOstepy(),
-                new LesnaWarta(),
-                new LesnaWieza(),
-                new Zagajnik()
-            };
-
-            // Initialize Water and Plain Scoring Rules
-            List<PlainsAndWatersScoringRule> WaterAndPlainScoreRules = new()
-            {
-                new DolinaMagow(),
-                new PolnyStaw(),
-                new RozlegleNabrzeze(),
-                new ZlotySpichlerz()
-            };
-
-            // Initialize Village Scoring Rules
-            List<VilageScoringRule> VilageScoringRules = new()
-            {
-                new Kolonia(),
-                new Umocnienia(),
-                new WielkieMiasto(),
-                new ZyzneRowniny()
-            };
-
-            // Initialize Misc Scoring Rules
-            List<MiscScoringRule> MiscScoringRules = new()
-            {
-                new Kryjowki(),
-                new Pogranicze(),
-                new TraktHandlowy(),
-                new UtraconeWlosci()
-            };
-
-            var edictARule = ForestScoringRules[Random.Range(0, ForestScoringRules.Count)];
-            var edictBRule = WaterAndPlainScoreRules[Random.Range(0, WaterAndPlainScoreRules.Count)];
-            var edictCRule = VilageScoringRules[Random.Range(0, VilageScoringRules.Count)];
-            var edictDRule = MiscScoringRules[Random.Range(0, MiscScoringRules.Count)];
-            var monsterPenaltyRule = new MonsterPenaltyRule();
-            var coinScoringRule = new CoinsScoringRule(_coinTracker);
-
-            // Assign rules to seasons
-            _scoringContext.RegisterSeasonRules(Seasons.Wiosna, new List<ScoringRule> { edictARule, edictBRule, monsterPenaltyRule, coinScoringRule });
-            _scoringContext.SetScore(Seasons.Wiosna, edictARule.EdictType, 0);
-            _scoringContext.SetScore(Seasons.Wiosna, edictBRule.EdictType, 0);
-            _scoringContext.SetScore(Seasons.Wiosna, Edicts.Monesters, 0);
-            _scoringContext.SetScore(Seasons.Wiosna, Edicts.Coins, 0);
-            _scoringContext.RegisterSeasonRules(Seasons.Lato, new List<ScoringRule> { edictBRule, edictCRule, monsterPenaltyRule, coinScoringRule });
-            _scoringContext.SetScore(Seasons.Lato, edictBRule.EdictType, 0);
-            _scoringContext.SetScore(Seasons.Lato, edictCRule.EdictType, 0);
-            _scoringContext.SetScore(Seasons.Lato, Edicts.Monesters, 0);
-            _scoringContext.SetScore(Seasons.Lato, Edicts.Coins, 0);
-            _scoringContext.RegisterSeasonRules(Seasons.Jesien, new List<ScoringRule> { edictCRule, edictDRule, monsterPenaltyRule, coinScoringRule });
-            _scoringContext.SetScore(Seasons.Jesien, edictCRule.EdictType, 0);
-            _scoringContext.SetScore(Seasons.Jesien, edictDRule.EdictType, 0);
-            _scoringContext.SetScore(Seasons.Jesien, Edicts.Monesters, 0);
-            _scoringContext.SetScore(Seasons.Jesien, Edicts.Coins, 0);
-            _scoringContext.RegisterSeasonRules(Seasons.Zima, new List<ScoringRule> { edictDRule, edictARule, monsterPenaltyRule, coinScoringRule });
-            _scoringContext.SetScore(Seasons.Zima, edictDRule.EdictType, 0);
-            _scoringContext.SetScore(Seasons.Zima, edictARule.EdictType, 0);
-            _scoringContext.SetScore(Seasons.Zima, Edicts.Monesters, 0);
-            _scoringContext.SetScore(Seasons.Zima, Edicts.Coins, 0);
-
-            //raise events for UI to update
-            OnScoringRuleAdded.RaiseEvent(edictARule, Edicts.Edict_A, this);
-            OnScoringRuleAdded.RaiseEvent(edictBRule, Edicts.Edict_B, this);
-            OnScoringRuleAdded.RaiseEvent(edictCRule, Edicts.Edict_C, this);
-            OnScoringRuleAdded.RaiseEvent(edictDRule, Edicts.Edict_D, this);
+            _scoringContext = new ScoringContext(InitialDeal ?? Deal());
+            foreach (var pair in Context.Cards)
+                OnScoringRuleAdded.RaiseEvent(pair.Value, pair.Key, this);
         }
 
         private void OnSeasonEnd(Seasons endingSeason, bool isGameOver)
         {
-            //EnsureGridManagerInstance();
-            //calculate scores for the ending season
-            foreach (var rule in _scoringContext.ActiveRules[endingSeason])
+            if (Result != null) return;
+            void Record(Edicts key, int points)
             {
-                var points = rule.CalculateScore(_gridManager);
-                _scoringContext.SetScore(endingSeason, rule.EdictType, points);
-                OnScoreUpdated.RaiseEvent(endingSeason, rule.EdictType, points);
+                Context.SetScore(endingSeason, key, points);
+                OnScoreUpdated.RaiseEvent(endingSeason, key, points);
             }
 
-            TotalScore.text = $"Total: {_scoringContext.TotalScore}";
-            Debug.Log($"Season {endingSeason} ended. Game Over: {isGameOver}");
+            foreach (var slot in Context.ActiveEdicts(endingSeason))
+                Record(slot, Context.Cards[slot].CalculateScore(_gridManager));
+            Record(Edicts.Monsters, monsters.CalculateScore(_gridManager));
+            Record(Edicts.Coins, _coinTracker.CoinsCount);
+            TotalScore.text = $"Suma: {Context.TotalScore}";
+            if (!isGameOver) return;
+            Result = SoloResult.From(Context);
+            TotalScore.text = $"Solo: {Result.Rating}";
+            UI.SoloSummary.Show(TotalScore, Result);
         }
     }
 }

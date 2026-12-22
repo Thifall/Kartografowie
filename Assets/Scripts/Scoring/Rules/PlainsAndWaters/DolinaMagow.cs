@@ -1,4 +1,5 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using System.Linq;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.General;
 using UnityEngine;
 
@@ -15,31 +16,10 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
 
         public override int CalculateScore(GridManager gridManager)
         {
-            var points = 0;
-
-            var mountainSquares = gridManager.GetSquares(c => c.CurrentCellType == CellType.Mountain);
-            var waterSquares = gridManager.GetSquares(c => c.CurrentCellType == CellType.Water);
-            var fieldSquares = gridManager.GetSquares(c => c.CurrentCellType == CellType.Field);
-            
-            foreach (var kv in mountainSquares)
-            {
-                var mountain = kv.Value;
-                foreach (var direction in new Vector2Int[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
-                {
-                    var neighbor = mountain.GridPosition + direction;
-                    if (waterSquares.ContainsKey(neighbor))
-                    {
-                        points += 2; // 2 points for water adjacent to mountain
-                    }
-                    else if (fieldSquares.ContainsKey(neighbor))
-                    {
-                        points += 1; // 1 point for field adjacent to mountain
-                    }
-                }
-            }
-
-            Debug.Log($"Punkty za regułę \"{RULE_NAME}\": {points}");
-            return points;
+            var mountains = gridManager.GetSquares(c => c.CurrentCellType == CellType.Mountain);
+            return gridManager.GetSquares(c => c.CurrentCellType == CellType.Field || c.CurrentCellType == CellType.Water)
+                .Where(pair => Generals.Directions.Any(d => mountains.ContainsKey(pair.Key + d)))
+                .Sum(pair => pair.Value.CurrentCellType == CellType.Water ? 2 : 1);
         }
     }
 }

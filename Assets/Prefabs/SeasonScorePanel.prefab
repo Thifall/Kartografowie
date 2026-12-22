@@ -256,7 +256,7 @@ GameObject:
   - component: {fileID: 6865092032260234999}
   - component: {fileID: 3925204193819514819}
   m_Layer: 5
-  m_Name: SeasonScorePanel Wiosna
+  m_Name: SeasonScorePanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

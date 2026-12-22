@@ -2348,7 +2348,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1742112002}
-        m_TargetAssemblyTypeName: Kartografowie.MainMenuNavigation, Kartografowie
+        m_TargetAssemblyTypeName: Kartografowie.MenuNavigation, Kartografowie
         m_MethodName: LoadScene
         m_Mode: 5
         m_Arguments:
@@ -2571,26 +2571,7 @@ MonoBehaviour:
   shapeSelectedEvent: {fileID: 11400000, guid: 298d7cc83d3b8d345837c9e7ff822a49, type: 2}
   ForceSingleSquareEvent: {fileID: 11400000, guid: 1747c666a8a238f45b43e5818f9c5ed4, type: 2}
   previewParent: {fileID: 416067533}
-  shapePrefabs:
-  - {fileID: 6010614872694177905, guid: 5b558679b9b600f41ae63385f0aba479, type: 3}
-  - {fileID: 6010614872694177905, guid: fb604834a211e024591f316f4c5e45f3, type: 3}
-  - {fileID: 6010614872694177905, guid: 63e6228ccca3b0045accab4b29c31f52, type: 3}
-  - {fileID: 6010614872694177905, guid: ac27f1b06b795d643999103605244f53, type: 3}
-  - {fileID: 6010614872694177905, guid: 0d297bb890800754ba635a72b6c2945f, type: 3}
-  - {fileID: 6010614872694177905, guid: 51bfb71fa1919474f9a82483ce9af467, type: 3}
-  - {fileID: 6010614872694177905, guid: 383b6b0cc9ee5fd43b9b86ebd32f32fa, type: 3}
-  - {fileID: 7717274111496671683, guid: d8ba91f519e82b24990a8973886abc3b, type: 3}
-  - {fileID: 6010614872694177905, guid: c02b52f8499c23b4d99bdf940fcaa1b2, type: 3}
-  - {fileID: 6010614872694177905, guid: 72f77b3f4137c5e488109fb5cc9b89a7, type: 3}
-  - {fileID: 6010614872694177905, guid: 7355ec3801188b74a969ff9eceb0b27c, type: 3}
-  - {fileID: 6010614872694177905, guid: 010fe200c2d1fc041ae1f97f21a06c79, type: 3}
-  - {fileID: 6010614872694177905, guid: ddfec18402bc21c4e9df0484c05569f0, type: 3}
-  - {fileID: 7717274111496671683, guid: bca3fe8ddffdb694595f3377b296fdcc, type: 3}
-  - {fileID: 7717274111496671683, guid: 5e6eb5a3b92d5284eb9621683db78aaa, type: 3}
-  - {fileID: 6010614872694177905, guid: 92bd47d225efc6a4f8f126de2ac78a5e, type: 3}
-  - {fileID: 6010614872694177905, guid: 0c388164002494243a661869a2e9ca67, type: 3}
-  - {fileID: 6010614872694177905, guid: 739370a39c17a1b4d96ccc72a12f4fde, type: 3}
-  - {fileID: 6010614872694177905, guid: 6ad4a9127710e694aaf77a64d2cfe801, type: 3}
+  singleSquare: {fileID: 6010614872694177905, guid: 383b6b0cc9ee5fd43b9b86ebd32f32fa, type: 3}
 --- !u!4 &1481530499
 Transform:
   m_ObjectHideFlags: 0
@@ -3170,6 +3151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f994850a8d672d4db7cc414664e0d25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  preview: {fileID: 416067532}
   deck:
   - {fileID: 11400000, guid: 2860f73b67d7e014e8ed1513ab0f0062, type: 2}
   - {fileID: 11400000, guid: 6b26d464109fadb4eafef01b0f3e1666, type: 2}

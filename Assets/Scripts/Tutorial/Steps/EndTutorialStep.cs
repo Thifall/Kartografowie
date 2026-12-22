@@ -1,12 +1,10 @@
-﻿using Kartografowie.Assets.Scripts.Tutorial.Objectives;
+using Kartografowie.Assets.Scripts.Tutorial.Objectives;
 using Kartografowie.Assets.Scripts.Tutorial.Steps.Abstract;
 
 namespace Kartografowie.Assets.Scripts.Tutorial.Steps
 {
     public class EndTutorialStep : TutorialStep
     {
-        private readonly TutorialController _tutorialController;
-
         public EndTutorialStep(TutorialController tutorialController)
         {
             _tutorialController = tutorialController;
@@ -16,7 +14,7 @@ namespace Kartografowie.Assets.Scripts.Tutorial.Steps
         {
             _tutorialController.SetTutorialPanelDetails(
                 "That's it!",
-                "You have completed the tutorial. Enjoy playing the game!",
+                "You drew your first card. Select Continue to return to the main menu.",
                 true);
         }
 

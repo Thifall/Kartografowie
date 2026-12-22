@@ -1,0 +1,6 @@
+﻿<Solution>
+  <Project Path="Kartografowie.csproj" />
+  <Project Path="Unity.VisualStudio.Editor.csproj" />
+  <Project Path="TestsEditorMode.csproj" />
+  <Project Path="TestsPlayMode.csproj" />
+</Solution>

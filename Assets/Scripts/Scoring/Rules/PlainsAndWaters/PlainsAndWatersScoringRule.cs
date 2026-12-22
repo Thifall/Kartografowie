@@ -1,4 +1,4 @@
-﻿using Kartografowie.General;
+using Kartografowie.General;
 
 namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
 {
@@ -9,6 +9,5 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
         }
 
         public override RuleType RuleType => RuleType.PlainsAndWaters;
-        public override Edicts EdictType => Edicts.Edict_B;
     }
 }

@@ -487,12 +487,17 @@ MonoBehaviour:
   SeasonTimeValueTextBox: {fileID: 72091746487321145}
   BackgroundImage: {fileID: 847002743795678634}
   bonusShapeCoin: {fileID: 3038323410174857874}
-  terrainButtons:
-  - {fileID: 4840132964733383654}
-  - {fileID: 55833704630265398}
-  - {fileID: 6253152268554443550}
-  - {fileID: 8636126245349064661}
-  - {fileID: 6741690928626572013}
+  terrainBindings:
+  - terrain: 2
+    button: {fileID: 4840132964733383654}
+  - terrain: 3
+    button: {fileID: 55833704630265398}
+  - terrain: 1
+    button: {fileID: 6253152268554443550}
+  - terrain: 4
+    button: {fileID: 8636126245349064661}
+  - terrain: 7
+    button: {fileID: 6741690928626572013}
   shapeButtons:
   - {fileID: 5825115188267261854}
   - {fileID: 5777672809743326870}

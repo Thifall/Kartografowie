@@ -15,7 +15,7 @@ MonoBehaviour:
   CardName: "Szar\u017Ca Kobold\xF3w"
   TimeValue: 0
   availableShapes:
-  - {fileID: 6010614872694177905, guid: 7355ec3801188b74a969ff9eceb0b27c, type: 3}
+  - {fileID: 6010614872694177905, guid: 92bd47d225efc6a4f8f126de2ac78a5e, type: 3}
   ShapeIcons:
   - {fileID: 21300000, guid: 772f2c550970bb045b2816a69f7cabe4, type: 3}
   availableTerrains: 07000000

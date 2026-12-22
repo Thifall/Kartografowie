@@ -1,4 +1,4 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.General;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,64 +16,15 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Forests
         }
         public override int CalculateScore(GridManager gridManager)
         {
-            var points = 0;
-
-            var forestSquares = gridManager.GetSquares(c => c.CurrentCellType == CellType.Forest);
-            var mountainsquares = gridManager.GetSquares(c => c.CurrentCellType == CellType.Mountain);
-
-            var visited = new HashSet<Vector2Int>();
-
-            foreach (var square in forestSquares)
+            var mountains = gridManager.GetSquares(c => c.CurrentCellType == CellType.Mountain);
+            var connected = new HashSet<Vector2Int>();
+            foreach (var forest in GetClusters(gridManager, CellType.Forest))
             {
-                var startPosition = square.Key;
-
-                if (visited.Contains(startPosition)) continue; // Jeśli już odwiedziliśmy ten kwadrat, pomijamy go
-
-                var forestCluster = new List<Vector2Int>();
-                var mountainsTilesTouching = 0;
-                var squarestoVisit = new Queue<Vector2Int>();
-                var mountainTilesVisited = new HashSet<Vector2Int>();
-
-                squarestoVisit.Enqueue(startPosition);
-
-                while (squarestoVisit.Count > 0)
-                {
-                    var currentSquare = squarestoVisit.Dequeue();
-                    if (visited.Contains(currentSquare)) continue; // Jeśli już odwiedziliśmy ten kwadrat, pomijamy go
-
-                    if (!forestSquares.ContainsKey(currentSquare)) continue; //pomiń, jeśli nie jest lasem
-
-                    visited.Add(currentSquare);
-                    forestCluster.Add(currentSquare);
-                    // Sprawdzamy sąsiednie kwadraty
-                    foreach (var direction in new Vector2Int[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
-                    {
-                        var neighbor = currentSquare + direction;
-                        if (forestSquares.ContainsKey(neighbor) && !visited.Contains(neighbor))
-                        {
-                            squarestoVisit.Enqueue(neighbor);
-                        }
-
-                        if (mountainsquares.ContainsKey(neighbor) && !mountainTilesVisited.Contains(neighbor))
-                        {
-                            mountainsTilesTouching++;
-                            mountainTilesVisited.Add(neighbor);
-                        }
-                    }
-                }
-
-                if (forestCluster.Any() && mountainsTilesTouching >= 2)
-                {
-                    points += 3 * mountainsTilesTouching;
-                    foreach (var mountainTile in mountainTilesVisited)
-                    {
-                        mountainsquares.Remove(mountainTile); // Usuwamy odwiedzone kwadraty górskie, aby nie liczyć ich ponownie
-                    }
-                }
+                var adjacent = forest.SelectMany(cell => Generals.Directions.Select(d => cell.GridPosition + d))
+                    .Where(mountains.ContainsKey).Distinct().ToList();
+                if (adjacent.Count >= 2) connected.UnionWith(adjacent);
             }
-
-            Debug.Log($"Punkty za regułę \"{_ruleName}\": {points}");
-            return points;
+            return 3 * connected.Count;
         }
     }
 }

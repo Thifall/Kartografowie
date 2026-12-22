@@ -24,16 +24,21 @@ namespace Kartografowie.Assets.Scripts.Shapes
         private ShapeValidator _shapeValidator;
         private ShapePlacementRules _placementRules;
         private bool _shapeUsed = true;
+        public bool ForcedSquare { get; private set; }
+        public bool RequiresRuins => _requiresRuins;
+        public bool Ready => _shapeValidator != null;
+        public CellType SelectedTerrain => _currentCellType;
+        public GameObject ForcedPrefab => _shapeSelector.GetSelectedShape();
         private bool _requiresRuins = false;
         private bool _altPressed = false;
 
         private IEnumerator Start()
         {
-            _shapeSelector = FindFirstObjectByType<ShapeSelector>();
+            _shapeSelector = FindAnyObjectByType<ShapeSelector>();
 
             while (_gridManager == null)
             {
-                _gridManager = FindFirstObjectByType<GridManager>();
+                _gridManager = FindAnyObjectByType<GridManager>();
                 yield return null;
             }
 
@@ -65,10 +70,10 @@ namespace Kartografowie.Assets.Scripts.Shapes
             }
             if (Input.GetMouseButtonDown(0))
             {
-                StartCoroutine(ConfirmDrawing());
+                ConfirmAt(GetSnappedPosition());
                 return;
             }
-            UpdateGhostShape();
+            UpdateGhostShape(GetSnappedPosition());
         }
 
         private void OnEnable()
@@ -90,14 +95,18 @@ namespace Kartografowie.Assets.Scripts.Shapes
             _currentCellType = terrainSelected;
         }
 
-        private void UpdateShapeSelected(Sprite obj)
+        private void UpdateShapeSelected(GameObject prefab)
         {
-            if (_currentGhostShape != null)
+            if (!_shapeUsed && _currentGhostShape != null)
+            {
                 Destroy(_currentGhostShape);
+                _currentGhostShape = null;
+            }
         }
 
         private void OnCardDrawn(DiscoveryCard newCard)
         {
+            ForcedSquare = false;
             if (newCard.IsRuins)
             {
                 _requiresRuins = true;
@@ -115,8 +124,15 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
             if (!_shapeValidator.CanFitShape(newCard.availableShapes, _requiresRuins))
             {
-                ForceSingleSquareEvent.RaiseEvent();
                 _requiresRuins = false;
+                if (!_gridManager.GetAvailableEmptySquares().Any())
+                {
+                    _shapeUsed = true;
+                    ShapeDrawnEvent.RaiseOnShapeDrawnEvent(null);
+                    return;
+                }
+                ForcedSquare = true;
+                ForceSingleSquareEvent.RaiseEvent();
             }
 
             _shapeUsed = false;
@@ -152,7 +168,14 @@ namespace Kartografowie.Assets.Scripts.Shapes
             }
         }
 
-        private void UpdateGhostShape()
+        public void ConfirmAt(Vector3 position)
+        {
+            if (_shapeUsed) return;
+            UpdateGhostShape(position);
+            StartCoroutine(ConfirmDrawing());
+        }
+
+        private void UpdateGhostShape(Vector3 position)
         {
             if (_currentGhostShape == null)
             {
@@ -165,7 +188,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
                 _currentGhostShape = Instantiate(selectedShape);
             }
 
-            _currentGhostShape.transform.position = GetSnappedPosition();
+            _currentGhostShape.transform.position = position;
             if (!CanPlaceShape())
             {
                 SetGhostColor(Color.red);
@@ -205,9 +228,12 @@ namespace Kartografowie.Assets.Scripts.Shapes
             _requiresRuins = false;
             yield return _gridManager.StartCoroutine(_gridManager.PaintShapeAtWorldPos(positions, _currentCellType));
             //invoke on shape placed event if needed
-            ShapeDrawnEvent.RaiseOnShapeDrawnEvent(_currentGhostShape.GetComponent<Shape>());
+            var placed = ForcedSquare ? null : _currentGhostShape.GetComponent<Shape>();
+            ForcedSquare = false;
             _shapeSelector.ResetShape();
             Destroy(_currentGhostShape);
+            _currentGhostShape = null;
+            ShapeDrawnEvent.RaiseOnShapeDrawnEvent(placed);
         }
 
         private Vector3 GetSnappedPosition()
