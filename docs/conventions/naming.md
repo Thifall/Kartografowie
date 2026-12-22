@@ -23,3 +23,5 @@ Angielski obowiązuje we wszystkich własnych elementach projektu, w tym poza UI
 - Zachowujemy GUID przy przenoszeniu assetów, wartości liczbowe enumów i zapisane dane. Stosujemy `FormerlySerializedAs` dla zmienionych nazw pól i `MovedFrom` tam, gdzie wymaga tego serializacja typów.
 - Weryfikujemy odwołania w UnityEvents, animacjach, scenach, profilach kompilacji, testach i ścieżkach zasobów. Zmiany wielkości liter sprawdzamy również na systemie rozróżniającym wielkość liter.
 - Nie zmieniamy nazw narzuconych przez silnik, pakiety i zewnętrzne API. Nie edytujemy kodu dostawców.
+
+[Słownik rozgrywki](../glossary/gameplay-terminology.md)
