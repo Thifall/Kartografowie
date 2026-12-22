@@ -46,6 +46,9 @@ namespace Kartografowie.Assets.Scripts.Shapes
             _placementRules = new ShapePlacementRules(_gridManager);
         }
 
+        internal System.Func<bool> PlacementAllowed { get; set; }
+        private bool Locked => PlacementAllowed != null && !PlacementAllowed();
+
         public bool ManualConfirmation { get; set; }
         private Vector3? pending;
         public bool CanConfirm => !_shapeUsed && pending.HasValue && _currentGhostShape != null && CanPlaceShape();
@@ -57,7 +60,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         private void Update()
         {
-            if (_shapeUsed)
+            if (_shapeUsed || Locked)
             {
                 return;
             }
@@ -160,6 +163,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         public void RotateShape()
         {
+            if (Locked || _shapeUsed) return;
             if (_currentGhostShape == null)
             {
                 return;
@@ -176,6 +180,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         public void FlipShape()
         {
+            if (Locked || _shapeUsed) return;
             if (_currentGhostShape == null)
             {
                 return;
@@ -190,14 +195,14 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         public void SelectPosition(Vector3 position)
         {
-            if (_shapeUsed || !ManualConfirmation || !_gridManager.IsWithinGridBounds(position)) return;
+            if (Locked || _shapeUsed || !ManualConfirmation || !_gridManager.IsWithinGridBounds(position)) return;
             pending = position;
             UpdateGhostShape(position);
         }
 
         public void ConfirmAt(Vector3 position)
         {
-            if (_shapeUsed) return;
+            if (Locked || _shapeUsed) return;
             UpdateGhostShape(position);
             StartCoroutine(ConfirmDrawing());
         }

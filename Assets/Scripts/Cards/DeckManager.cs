@@ -1,4 +1,6 @@
 using Kartografowie.Assets.Scripts.Shapes;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
 using Kartografowie.Shapes;
 using Kartografowie.Terrains;
@@ -18,8 +20,61 @@ namespace Kartografowie.Cards
         public TerrainSelectedEventSO terrainSelectedEvent;
         public SeasonEndEventSO seasonEndEvent;
         public ShapeDrawnEventSO shapeDrawnEvent;
-        [SerializeField]
-        public GameMode GameMode;
+        private bool _ordered;
+        public TutorialController Tutorial { get; private set; }
+        public GameMode GameMode => Tutorial == null ? GameMode.Normal : GameMode.Tutorial;
+        public TurnPhase Phase => Finished ? TurnPhase.Finished :
+            resolving ? (preview.WasShapePlaced() ? TurnPhase.Resolving : TurnPhase.Placement) :
+            seasonManager.Progress.AtLimit ? TurnPhase.EndSeason :
+            preview.RequiresRuins ? TurnPhase.AwaitingRuinsCard : TurnPhase.Draw;
+
+        public bool Allows(GameCommand command)
+        {
+            if (Tutorial != null && !Tutorial.Allows(command)) return false;
+            if (command == GameCommand.Exit) return true;
+            if (!preview || !preview.Ready || !isActiveAndEnabled) return false;
+            return command switch
+            {
+                GameCommand.Draw => !Empty && (Phase == TurnPhase.Draw || Phase == TurnPhase.AwaitingRuinsCard),
+                GameCommand.Place => Phase == TurnPhase.Placement,
+                GameCommand.EndSeason => Phase == TurnPhase.EndSeason,
+                GameCommand.Continue => Tutorial != null,
+                _ => false
+            };
+        }
+
+        private void Awake()
+        {
+            var scenario = SessionConfig.Consume();
+            if (!scenario) return;
+            try
+            {
+                Tutorial = scenario.Configure(this, FindAnyObjectByType<LayoutSetup>(), GetComponent<ScoreManager>());
+            }
+            catch (System.InvalidOperationException error)
+            {
+                Debug.LogError(error.Message, this);
+                enabled = false;
+                UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+                return;
+            }
+            preview.PlacementAllowed = () => Allows(GameCommand.Place);
+        }
+
+        public void UseOrderedDeck(IEnumerable<DiscoveryCard> cards)
+        {
+            if (_drawn.Count != 0 || seasonDeck.Count != 0) throw new System.InvalidOperationException("Deal already started.");
+            deck = cards.ToList();
+            ambushDeck.Clear();
+            _ordered = true;
+        }
+
+        public bool EndSeason()
+        {
+            if (!Allows(GameCommand.EndSeason)) return false;
+            seasonManager.NextSeason();
+            return true;
+        }
 
         private List<DiscoveryCard> seasonDeck = new();
         private readonly List<DiscoveryCard> _drawn = new();
@@ -92,16 +147,14 @@ namespace Kartografowie.Cards
 
         private void ShuffleSeasonDeck()
         {
-            if (GameMode == GameMode.Tutorial) { return; }
+            if (_ordered) { return; }
             seasonDeck = seasonDeck.OrderBy(c => Random.value).ToList();
         }
 
         public void DrawCard()
         {
 
-            if (gameOver || resolving || preview == null || !preview.Ready || !preview.WasShapePlaced()) return;
-            if (seasonManager.IsSeasonOver()) seasonManager.NextSeason();
-            if (gameOver || seasonDeck.Count == 0) return;
+            if (!Allows(GameCommand.Draw)) return;
 
             currentCard = seasonDeck[0];
             resolving = !currentCard.IsRuins;
@@ -109,6 +162,7 @@ namespace Kartografowie.Cards
             _drawn.Add(currentCard);
             seasonManager.ProgressSeason(currentCard.TimeValue);
             cardDrawEvent.RaiseEvent(currentCard);
+            Tutorial?.CardDrawn(currentCard.CardId);
             Changed?.Invoke();
             if (!resolving || currentCard is AmbushCard) return;
 
@@ -125,6 +179,7 @@ namespace Kartografowie.Cards
 
         public void OnSeasonEnd(Seasons endingSeason, bool gameEnded)
         {
+            if (gameOver || (int)endingSeason != SeasonVersion) return;
             SeasonVersion++;
             _drawn.Clear();
             currentCard = null;

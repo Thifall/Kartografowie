@@ -1,6 +1,12 @@
 # Samouczek we wspólnej scenie
 
-**Status — projekt techniczny.** Nazwy komponentów są propozycją.
+**Status — wdrożone w scenie `Gameplay`.** Menu przekazuje konfigurację raz. Bezpośrednie otwarcie sceny uruchamia solo.
+
+## Konfiguracja w edytorze
+
+W scenie `MainMenu` komponent `MenuNavigation` ma referencję do [FirstDraw](../../Assets/Data/FirstDraw.asset). Lekcja używa mapy o indeksie 0, reguł Forest Watch, Field Pond, Colony i Borderlands oraz karty Farmland. Identyfikator oczekiwanej karty to `farmland`. Zmiana tekstu w tabeli nie zmienia przebiegu lekcji.
+
+Przycisk akcji i spacja wywołują to samo polecenie. Wskazówki przechodzi się przyciskiem kontynuacji. Menu pozostaje dostępne przez cały czas. W scenariuszach testowych wywołanie `DeckManager.UseOrderedDeck` przed `Start` przekazuje własną kolejność bez włączania samouczka.
 
 ## Jak zagwarantować stały przebieg
 
