@@ -29,6 +29,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
 
         public SoloResult Result { get; private set; }
         public ScoringContext Context => _scoringContext;
+        public int Coins => _coinTracker?.CoinsCount ?? 0;
 
         private void OnEnable() => Subscribe();
 

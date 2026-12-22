@@ -60,7 +60,7 @@ namespace Kartografowie.TestsPlayMode
             Click(GameObject.Find("PlayButton").GetComponent<Button>());
             yield return ExpectScene("Basic Single Player");
             var manager = Find<DeckManager>();
-            Click(manager.GetComponent<Button>());
+            Click(GameObject.Find("Akcja").GetComponent<Button>());
             Assert.NotNull(manager.CurrentCard);
         }
 
@@ -77,11 +77,13 @@ namespace Kartografowie.TestsPlayMode
                 card.ShapeIcons = icons;
                 foreach (var icon in icons) icon.name = "same-test-name";
                 deck.CurrentView.SetupCardUI(card);
+                yield return null;
+                yield return null;
                 var selector = Find<ShapeSelector>();
                 Assert.AreEqual(2, icons.Length);
                 for (int i = icons.Length - 1; i >= 0; i--)
                 {
-                    Click(deck.CurrentView.shapeButtons[i]);
+                    Click(GameObject.Find("Kształt " + (i+1)).GetComponent<Button>());
                     Assert.AreSame(card.availableShapes[i], selector.GetSelectedShape());
                 }
             }

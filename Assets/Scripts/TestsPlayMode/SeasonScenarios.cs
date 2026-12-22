@@ -164,6 +164,46 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator DeskConfirmsOnlySelectedMovesAndShowsSeasonScore()
+        {
+            yield return Scenario(false, true);
+            var deck = Find<DeckManager>();
+            var preview = Find<ShapePreview>();
+            var grid = Find<GridManager>();
+            var action = GameObject.Find("Akcja").GetComponent<UnityEngine.UI.Button>();
+            var label = action.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+            Assert.AreEqual("Dobierz kartę",label.text);
+            action.onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(action.interactable);
+            var before = Snapshot(grid);
+            foreach (var cell in grid.GetAvailableEmptySquares())
+            {
+                preview.SelectPosition(cell.transform.position);
+                if (preview.CanConfirm) break;
+            }
+            yield return null;
+            Assert.AreEqual(before,Snapshot(grid));
+            Assert.IsTrue(action.interactable);
+            Assert.AreEqual("Zatwierdź",label.text);
+            action.onClick.Invoke();
+            yield return WaitForTurn(deck);
+            yield return null;
+            Assert.AreNotEqual(before,Snapshot(grid));
+            deck.seasonManager.ProgressSeason(8-deck.seasonManager.Progress.Elapsed);
+            yield return null;
+            Assert.AreEqual("Zobacz punktację",label.text);
+            action.onClick.Invoke();
+            yield return null;
+            Assert.NotNull(GameObject.Find("Podsumowanie"));
+            GameObject.Find("Rozpocznij lato").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsNull(GameObject.Find("Podsumowanie"));
+            Assert.AreEqual(Seasons.Lato,deck.seasonManager.Progress.Current);
+            Assert.AreEqual(0,deck.seasonManager.Progress.Elapsed);
+        }
+
+        [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
             foreach (bool variantB in new[] { false, false, true, true })

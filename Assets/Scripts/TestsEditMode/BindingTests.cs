@@ -16,6 +16,31 @@ namespace Kartografowie.TestsEditorMode
         private const string ViewPath = "Assets/Prefabs/cards/CurrentCard.prefab";
 
         [Test]
+        public void SoloDeskIsSavedAndBoundBeforePlay()
+        {
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Basic Single Player.unity");
+            try
+            {
+                var desk = scene.GetRootGameObjects().SelectMany(r =>
+                    r.GetComponentsInChildren<Kartografowie.Assets.Scripts.Scoring.UI.CartographerDesk>(true)).Single();
+                var data = new SerializedObject(desk);
+                var root = (RectTransform)data.FindProperty("root").objectReferenceValue;
+                Assert.IsTrue(root.gameObject.activeSelf);
+                Assert.AreEqual(scene, root.gameObject.scene);
+                Assert.IsTrue(((GameObject)data.FindProperty("mapPreview").objectReferenceValue).activeSelf);
+                Assert.IsTrue(((GameObject)data.FindProperty("drawPanel").objectReferenceValue).activeSelf);
+                Assert.IsFalse(((GameObject)data.FindProperty("summary").objectReferenceValue).activeSelf);
+                Assert.AreEqual(4, data.FindProperty("titles").arraySize);
+                Assert.AreEqual(5, data.FindProperty("totals").arraySize);
+                var field = data.GetIterator();
+                while (field.NextVisible(true))
+                    if (field.propertyType == SerializedPropertyType.ObjectReference)
+                        Assert.IsTrue(field.objectReferenceValue != null, field.propertyPath);
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        [Test]
         public void AllCardsHaveMatchingIconsAndDistinctOptions()
         {
             var view = AssetDatabase.LoadAssetAtPath<GameObject>(ViewPath).GetComponent<CardUI>();

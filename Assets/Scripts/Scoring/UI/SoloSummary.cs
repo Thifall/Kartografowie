@@ -13,8 +13,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             var panel = new GameObject("SoloSummary", typeof(RectTransform), typeof(Image), typeof(Button));
             var rect = (RectTransform)panel.transform;
             rect.SetParent(parent, false);
-            rect.anchorMin = new Vector2(.175f, .33f);
-            rect.anchorMax = new Vector2(.535f, .67f);
+            rect.anchorMin = new Vector2(.265f, .25f);
+            rect.anchorMax = new Vector2(.735f, .75f);
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             var background = panel.GetComponent<Image>();
             background.color = new Color(1f, .954f, .81f, 1f);

@@ -46,6 +46,15 @@ namespace Kartografowie.Assets.Scripts.Shapes
             _placementRules = new ShapePlacementRules(_gridManager);
         }
 
+        public bool ManualConfirmation { get; set; }
+        private Vector3? pending;
+        public bool CanConfirm => !_shapeUsed && pending.HasValue && _currentGhostShape != null && CanPlaceShape();
+
+        public void ConfirmPending()
+        {
+            if (CanConfirm) ConfirmAt(pending.Value);
+        }
+
         private void Update()
         {
             if (_shapeUsed)
@@ -67,6 +76,16 @@ namespace Kartografowie.Assets.Scripts.Shapes
             if (Input.GetKeyUp(KeyCode.LeftAlt))
             {
                 _altPressed = false;
+            }
+            if (ManualConfirmation)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) pending = null;
+                var cursor = GetSnappedPosition();
+                bool overMap = _gridManager.IsWithinGridBounds(cursor);
+                if (Input.GetMouseButtonDown(0) && overMap) SelectPosition(cursor);
+                UpdateGhostShape(pending ?? cursor);
+                if (_currentGhostShape != null) _currentGhostShape.SetActive(pending.HasValue || overMap);
+                return;
             }
             if (Input.GetMouseButtonDown(0))
             {
@@ -106,6 +125,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         private void OnCardDrawn(DiscoveryCard newCard)
         {
+            pending = null;
             ForcedSquare = false;
             if (newCard.IsRuins)
             {
@@ -138,7 +158,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
             _shapeUsed = false;
         }
 
-        private void RotateShape()
+        public void RotateShape()
         {
             if (_currentGhostShape == null)
             {
@@ -154,7 +174,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
             }
         }
 
-        private void FlipShape()
+        public void FlipShape()
         {
             if (_currentGhostShape == null)
             {
@@ -166,6 +186,13 @@ namespace Kartografowie.Assets.Scripts.Shapes
             {
                 t.localPosition = new Vector3(-t.localPosition.x, t.localPosition.y);
             }
+        }
+
+        public void SelectPosition(Vector3 position)
+        {
+            if (_shapeUsed || !ManualConfirmation || !_gridManager.IsWithinGridBounds(position)) return;
+            pending = position;
+            UpdateGhostShape(position);
         }
 
         public void ConfirmAt(Vector3 position)
