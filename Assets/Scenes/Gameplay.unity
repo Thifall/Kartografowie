@@ -13068,7 +13068,6 @@ MonoBehaviour:
   terrainSelectedEvent: {fileID: 11400000, guid: 3db2a27be2e7fbc44b78c00b459326b5, type: 2}
   seasonEndEvent: {fileID: 11400000, guid: b87fd39ce65c24e4ca5bbbe00f0aeaa0, type: 2}
   shapeDrawnEvent: {fileID: 11400000, guid: c711704c96a817f4a807fde87f2339e6, type: 2}
-  GameMode: 0
   preview: {fileID: 416067532}
 --- !u!114 &900010001
 MonoBehaviour:

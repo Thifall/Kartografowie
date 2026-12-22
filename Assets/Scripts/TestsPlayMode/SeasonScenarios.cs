@@ -60,13 +60,11 @@ namespace Kartografowie.TestsPlayMode
                 var deck = Find<DeckManager>();
                 var cards = deck.deck.ToList();
                 var goblins = deck.ambushDeck.Single(c => c.CardId == "goblin_attack");
-                deck.ambushDeck.Clear();
-                // Only disable the shuffle. Use the existing card assets and the normal turn pipeline.
-                deck.GameMode = GameMode.Tutorial;
-                deck.deck = Order.Select(name => cards.Single(c => c.CardId == name)).ToList();
+                var ordered = Order.Select(id => cards.Single(c => c.CardId == id)).ToList();
                 if (!fallback)
-                    deck.deck.InsertRange(0, new DiscoveryCard[] { cards.First(c => c.IsRuins), goblins,
+                    ordered.InsertRange(0, new DiscoveryCard[] { cards.First(c => c.IsRuins), goblins,
                         cards.Single(c => c.CardId == "rift") });
+                deck.UseOrderedDeck(ordered);
             }
             SceneManager.sceneLoaded += Configure;
             try { yield return LoadGame(); }
@@ -98,6 +96,19 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator RepeatedPrimaryActionCannotSkipRuins()
+        {
+            yield return Scenario(false, false);
+            var desk = Find<CartographerDesk>();
+            var deck = Find<DeckManager>();
+            desk.PrimaryShortcut();
+            GameObject.Find("PrimaryActionButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.AreEqual(TurnPhase.AwaitingRuinsCard, deck.Phase);
+            Assert.AreEqual(1, deck.Drawn.Count);
+            Assert.IsTrue(deck.CurrentCard.IsRuins);
+        }
+
+        [UnityTest]
         public IEnumerator SoloCanResolveMovesAndScoreWithoutCanvas()
         {
             yield return Scenario(false, true);
@@ -120,8 +131,10 @@ namespace Kartografowie.TestsPlayMode
             {
                 Assert.AreEqual(season, deck.seasonManager.Progress.Current);
                 deck.seasonManager.ProgressSeason(8);
-                deck.DrawCard();
+                Assert.IsTrue(deck.EndSeason());
+                Assert.IsFalse(deck.EndSeason());
                 if (deck.Finished) break;
+                deck.DrawCard();
                 foreach (var cell in grid.GetAvailableEmptySquares())
                 {
                     preview.SelectPosition(cell.transform.position);
@@ -281,9 +294,11 @@ namespace Kartografowie.TestsPlayMode
                 Assert.IsNull(GameObject.Find("SoloSummary"));
                 deck.DrawCard();
                 Assert.IsTrue(preview.RequiresRuins);
+                Assert.AreEqual(TurnPhase.AwaitingRuinsCard, deck.Phase);
                 deck.DrawCard();
                 yield return WaitForTurn(deck);
                 Assert.IsTrue(preview.RequiresRuins);
+                Assert.AreEqual(TurnPhase.AwaitingRuinsCard, deck.Phase);
                 deck.DrawCard();
                 Place(variantB ? 2 : 1, 8);
                 yield return WaitForTurn(deck);
@@ -308,7 +323,9 @@ namespace Kartografowie.TestsPlayMode
                     }
                     Assert.AreEqual(expected.Board, Snapshot(grid), $"Variant B={variantB}, season {i}");
                     Find<SeasonView>().seasonProgressSlider.value = 0;
-                    deck.DrawCard();
+                    Assert.IsTrue(deck.EndSeason());
+                    Assert.IsFalse(deck.EndSeason());
+                    if (!deck.Finished) deck.DrawCard();
                     var keys = new[] { (Edicts)i, (Edicts)((i+1)%4), Edicts.Coins, Edicts.Monsters };
                     var panel = Object.FindObjectsByType<ScoreUpdater>().Single(p => p.season == (Seasons)i);
                     for (int j = 0; j < keys.Length; j++)

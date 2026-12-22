@@ -16,6 +16,23 @@ namespace Kartografowie.TestsEditorMode
         private const string ViewPath = "Assets/Prefabs/cards/CurrentCard.prefab";
 
         [Test]
+        public void IncorrectLessonCardReportsTheFailingStep()
+        {
+            var scenario = Object.Instantiate(AssetDatabase.LoadAssetAtPath<TutorialScenario>("Assets/Data/FirstDraw.asset"));
+            try
+            {
+                scenario.ValidateDraw();
+                var data = new SerializedObject(scenario);
+                data.FindProperty("_expectedFirstCard").stringValue = "wrong_id";
+                data.ApplyModifiedPropertiesWithoutUndo();
+                var error = Assert.Throws<System.InvalidOperationException>(scenario.ValidateDraw);
+                StringAssert.Contains("DrawFirstCard", error.Message);
+                StringAssert.Contains("wrong_id", error.Message);
+            }
+            finally { Object.DestroyImmediate(scenario); }
+        }
+
+        [Test]
         public void SoloDeskIsSavedAndBoundBeforePlay()
         {
             var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Gameplay.unity");
@@ -87,7 +104,6 @@ namespace Kartografowie.TestsEditorMode
         }
 
         [TestCase("Gameplay")]
-        [TestCase("TutorialScene")]
         public void SceneHasPreviewAndSingleSquare(string name)
         {
             var path = $"Assets/Scenes/{name}.unity";

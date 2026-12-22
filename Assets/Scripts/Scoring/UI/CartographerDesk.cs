@@ -111,7 +111,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             var b = r.gameObject.AddComponent<Button>();
             b.targetGraphic = r.GetComponent<Image>();
             b.image.raycastTarget = true;
-            b.onClick.AddListener(click);
+            if (click != null) b.onClick.AddListener(click);
             b.navigation = new Navigation { mode = Navigation.Mode.None };
             Label(r,title,.03f,.06f,.94f,.88f,32,Cream).fontStyle = FontStyles.Bold;
             return b;
@@ -138,7 +138,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             while (scores.Context == null || !preview.Ready) yield return null;
             grid = FindAnyObjectByType<GridManager>();
             mapPreview.SetActive(false);
-            menu.onClick.AddListener(()=>SceneManager.LoadScene("MainMenu"));
+            menu.onClick.AddListener(ExitSession);
             action.onClick.AddListener(Act);
             stack.onClick.AddListener(Act);
             rotate.onClick.AddListener(preview.RotateShape);
@@ -157,6 +157,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             }
             RefreshSeason();
             ShowCard();
+            if (deck.Tutorial != null) CreateTutorialOverlay();
         }
 
         void FitMap()
@@ -208,7 +209,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             heading.text=title;
             heading.color=Tint(Ambush?Red:Ink);
             drawPanel.SetActive(!Progress.Finished && !Ambush && !Selecting);
-            choicePanel.SetActive(!Progress.Finished && Selecting);
+            choicePanel.SetActive(!Progress.Finished && Selecting && deck.Tutorial == null);
             endPanel.SetActive(Progress.Finished);
             ambushPanel.SetActive(!Progress.Finished && Ambush);
             ruinsNotice.SetActive(Ruins);
@@ -219,7 +220,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 rating.text=GameText.Format("game.rating", scores.Result.Rating);
             }
             else if (Ambush) ambushName.text=deck.CurrentCard.CardName;
-            else if (Selecting) ShowChoices();
+            else if (Selecting && deck.Tutorial == null) ShowChoices();
         }
 
         static void Icon(Transform parent, CellType type, float x,float y,float w,float h)
@@ -283,18 +284,59 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 Box(area,"Cell",(p.x-bounds.min.x+.25f)*w,(bounds.max.y-p.y+.25f)*h,.9f*w,.9f*h,Cream);
         }
 
+        TutorialOverlay tutorial;
+        bool leaving;
+        int lastDrawFrame = -1;
+
+        void CreateTutorialOverlay()
+        {
+            var panel = Box(root, "TutorialOverlay", .26f, .32f, .48f, .35f, Wood);
+            var title = Label(panel, "", .05f, .06f, .9f, .2f, 38, Gold);
+            var body = Label(panel, "", .06f, .28f, .88f, .38f, 27, Cream);
+            var next = Control(panel, GameText.Get("actions.continue"), .24f, .72f, .52f, .21f, null);
+            next.name = "ContinueButton";
+            tutorial = new TutorialOverlay(deck, panel.gameObject, title, body, next, action, ExitSession);
+        }
+
+        void ExitSession()
+        {
+            if (leaving) return;
+            leaving = true;
+            SceneManager.LoadScene("MainMenu");
+        }
+
+        void Update()
+        {
+            if (!ready || leaving) return;
+            if (Input.GetKeyDown(KeyCode.Space)) PrimaryShortcut();
+        }
+
+        public void PrimaryShortcut()
+        {
+            if (ready && !leaving) Act();
+        }
+
         void Act()
         {
+            if (leaving) return;
+            if (deck.Tutorial != null)
+            {
+                if (!deck.Allows(GameCommand.Draw)) return;
+                deck.DrawCard();
+                ShowCard();
+                tutorial.Refresh();
+                return;
+            }
             if (reviewing) { reviewing=false; summary.SetActive(true); return; }
             if (summary.activeSelf) return;
             if (!action.interactable) return;
-            if (Progress.Finished) { SceneManager.LoadScene("Gameplay"); return; }
+            if (Progress.Finished) { leaving = true; SessionConfig.Launch(); return; }
             if (Selecting) { preview.ConfirmPending(); return; }
             if (Ambush) { dismissed = true; ShowCard(); return; }
             if (Progress.AtLimit)
             {
                 int ended = season;
-                deck.seasonManager.NextSeason();
+                if (!deck.EndSeason()) return;
                 history.Clear();
                 RefreshSeason();
                 if (!Progress.Finished) SeasonSummary(ended);
@@ -302,6 +344,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 ShowCard();
                 return;
             }
+            if (!deck.Allows(GameCommand.Draw) || lastDrawFrame == Time.frameCount) return;
+            lastDrawFrame = Time.frameCount;
             dismissed = false;
             deck.DrawCard();
             if (deckView.CurrentView != lastView) history.Insert(0,deck.CurrentCard.CardName);
@@ -354,6 +398,13 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 (preview.ForcedSquare?GameText.Get("game.forced"):GameText.Get("game.click")) :
                 Progress.AtLimit?GameText.Get("game.limit"):"";
             action.interactable = !deck.Resolving || (Selecting && preview.CanConfirm);
+            stack.interactable = action.interactable;
+            if (deck.Tutorial != null)
+            {
+                action.interactable = stack.interactable = deck.Allows(GameCommand.Draw);
+                actionText.text = GameText.Get("tutorial.next");
+                return;
+            }
             actionText.text = reviewing?GameText.Get("actions.return_to_summary"):Progress.Finished?GameText.Get("actions.new_game"):Ambush?GameText.Get("actions.continue"):
                 Selecting?GameText.Get("actions.confirm"):Progress.AtLimit?GameText.Get("actions.show_score"):Ruins?GameText.Get("actions.draw_next"):GameText.Get("actions.draw_card");
         }
