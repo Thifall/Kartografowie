@@ -1,13 +1,10 @@
 using Kartografowie.Assets.Scripts.Shapes;
-using Kartografowie.Cards.UI;
 using Kartografowie.General;
 using Kartografowie.Shapes;
 using Kartografowie.Terrains;
 using System.Collections.Generic;
 using System.Linq;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Kartografowie.Cards
 {
@@ -21,28 +18,30 @@ namespace Kartografowie.Cards
         public TerrainSelectedEventSO terrainSelectedEvent;
         public SeasonEndEventSO seasonEndEvent;
         public ShapeDrawnEventSO shapeDrawnEvent;
-        public GameObject NormalCardPrefab;
-        public GameObject RuinsCardPrefab;
-        public Transform CardStackParent;
         [SerializeField]
         public GameMode GameMode;
 
         private List<DiscoveryCard> seasonDeck = new();
-        private readonly List<GameObject> activeCards = new();
+        private readonly List<DiscoveryCard> _drawn = new();
+        public IReadOnlyList<DiscoveryCard> Drawn => _drawn;
+        public event System.Action Changed;
+        public bool Finished => gameOver;
+        public int SeasonVersion { get; private set; }
+        public bool Empty => seasonDeck.Count == 0;
+        public GameObject ForcedChoice => preview.ForcedSquare ? preview.ForcedPrefab : null;
         private bool gameOver = false;
         private DiscoveryCard currentCard;
         [SerializeField] private ShapePreview preview;
         private bool resolving;
         public bool Resolving => resolving;
         public DiscoveryCard CurrentCard => currentCard;
-        public CardUI CurrentView { get; private set; }
 
         void Start()
         {
             if (preview == null)
             {
                 Debug.LogError($"DeckManager on {name}: missing ShapePreview reference.", this);
-                SetDrawButtonInteractable(false);
+                enabled = false;
                 return;
             }
             PrepareDeckForNewSeason();
@@ -64,8 +63,7 @@ namespace Kartografowie.Cards
         private void OnShapeDrawn(Shape shape)
         {
             resolving = false;
-            if (CurrentView != null) CurrentView.DisableChoices();
-            SetDrawButtonInteractable(!gameOver);
+            Changed?.Invoke();
         }
 
         void PrepareDeckForNewSeason()
@@ -98,15 +96,6 @@ namespace Kartografowie.Cards
             seasonDeck = seasonDeck.OrderBy(c => Random.value).ToList();
         }
 
-        private void ClearCardStack()
-        {
-            foreach (var card in activeCards)
-            {
-                Destroy(card);
-            }
-            activeCards.Clear();
-        }
-
         public void DrawCard()
         {
 
@@ -114,19 +103,17 @@ namespace Kartografowie.Cards
             if (seasonManager.IsSeasonOver()) seasonManager.NextSeason();
             if (gameOver || seasonDeck.Count == 0) return;
 
-            if (CurrentView != null) CurrentView.DisableChoices();
             currentCard = seasonDeck[0];
             resolving = !currentCard.IsRuins;
-            SetDrawButtonInteractable(!resolving);
             seasonDeck.RemoveAt(0);
-            ApplyCardEffects(currentCard);
-            CreateNewCardUI();
+            _drawn.Add(currentCard);
+            seasonManager.ProgressSeason(currentCard.TimeValue);
             cardDrawEvent.RaiseEvent(currentCard);
+            Changed?.Invoke();
             if (!resolving || currentCard is AmbushCard) return;
 
             if (preview.ForcedSquare)
             {
-                CurrentView.ShowForcedSquare(preview.ForcedPrefab);
                 terrainSelectedEvent.RaiseEvent(CellType.Forest);
             }
             else
@@ -136,54 +123,14 @@ namespace Kartografowie.Cards
             }
         }
 
-        private void CreateNewCardUI()
-        {
-            GameObject cardUI = Instantiate(currentCard.IsRuins ? RuinsCardPrefab : NormalCardPrefab, CardStackParent);
-            cardUI.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -40 * activeCards.Count);
-            CurrentView = cardUI.GetComponent<CardUI>();
-            CurrentView.SetupCardUI(currentCard);
-            activeCards.Add(cardUI);
-        }
-
-        void ApplyCardEffects(DiscoveryCard card)
-        {
-            if (seasonDeck.Count < 1)
-            {
-                SetDrawButtonInteractable(false);
-                SetDrawButtonColor(Color.gray);
-                SetDrawButtonText(GameText.Get("game.empty"));
-            }
-            //season manager update -> should react to event
-            seasonManager.ProgressSeason(card.TimeValue);
-        }
-
-        private void SetDrawButtonInteractable(bool interactable)
-        {
-            gameObject.GetComponent<Button>().interactable = interactable;
-        }
-
-        private void SetDrawButtonColor(Color color)
-        {
-            gameObject.GetComponent<Image>().color = color;
-        }
-
-        private void SetDrawButtonText(string text)
-        {
-            gameObject.GetComponentInChildren<TextMeshProUGUI>().text = text;
-        }
-
         public void OnSeasonEnd(Seasons endingSeason, bool gameEnded)
         {
-            ClearCardStack();
+            SeasonVersion++;
+            _drawn.Clear();
+            currentCard = null;
             gameOver = gameEnded;
-            if (gameOver)
-            {
-                SetDrawButtonInteractable(false);
-                SetDrawButtonColor(Color.red);
-                SetDrawButtonText(GameText.Get("game.end"));
-                return;
-            }
-            PrepareDeckForNewSeason();
+            if (!gameOver) PrepareDeckForNewSeason();
+            Changed?.Invoke();
         }
     }
 }

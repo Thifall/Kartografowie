@@ -76,7 +76,7 @@ namespace Kartografowie.TestsPlayMode
             {
                 card.ShapeIcons = icons;
                 foreach (var icon in icons) icon.name = "same-test-name";
-                deck.CurrentView.SetupCardUI(card);
+                Find<DeckView>().CurrentView.SetupCardUI(card);
                 yield return null;
                 yield return null;
                 var selector = Find<ShapeSelector>();
@@ -97,12 +97,13 @@ namespace Kartografowie.TestsPlayMode
         [UnityTest]
         public IEnumerator MissingPreviewBlocksDrawing()
         {
-            var obj = new GameObject("DisconnectedDeck", typeof(RectTransform), typeof(Button));
+            var obj = new GameObject("DisconnectedDeck");
             var deck = obj.AddComponent<DeckManager>();
             LogAssert.Expect(LogType.Error, "DeckManager on DisconnectedDeck: missing ShapePreview reference.");
             yield return null;
             deck.DrawCard();
-            Assert.IsFalse(obj.GetComponent<Button>().interactable);
+            Assert.IsFalse(deck.enabled);
+            Assert.IsEmpty(deck.Drawn);
             Assert.IsNull(deck.CurrentCard);
             Object.Destroy(obj);
         }
@@ -114,7 +115,7 @@ namespace Kartografowie.TestsPlayMode
             var deck = Find<DeckManager>();
             Time.timeScale = 1;
             deck.DrawCard();
-            var card = deck.CurrentView.bonusShapeCoin.GetComponent<Animator>();
+            var card = Find<DeckView>().CurrentView.bonusShapeCoin.GetComponent<Animator>();
             Assert.IsTrue(card.gameObject.activeInHierarchy);
             var tracker = Find<CoinTrackerUI>();
             var channel = Find<ScoreManager>().OnCoinAddedEvent;
@@ -155,7 +156,7 @@ namespace Kartografowie.TestsPlayMode
             yield return new WaitForSeconds(1.8f);
             Assert.IsTrue(card.GetCurrentAnimatorStateInfo(0).IsName("GoldCoinRotation"));
             Assert.IsTrue(first.GetCurrentAnimatorStateInfo(0).IsName("Idle"));
-            deck.CurrentView.SetupCardUI(deck.deck.First(c => !c.bonusShape));
+            Find<DeckView>().CurrentView.SetupCardUI(deck.deck.First(c => !c.bonusShape));
             Assert.IsFalse(card.gameObject.activeSelf);
         }
     }
