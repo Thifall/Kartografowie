@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c33526cfc12443a44aa0c8d697406175, type: 3}
   m_Name: Miasto
   m_EditorClassIdentifier: 
-  CardName: Miasto
+  _cardId: city
   TimeValue: 1
   availableShapes:
   - {fileID: 6010614872694177905, guid: 51bfb71fa1919474f9a82483ce9af467, type: 3}

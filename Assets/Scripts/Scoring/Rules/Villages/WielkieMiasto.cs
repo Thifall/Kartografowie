@@ -7,8 +7,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Villages
 {
     public class WielkieMiasto : VillageScoringRule
     {
-        private const string RULE_NAME = "Wielkie Miasto";
-        private const string RULE_DESCRIPTION = "Zdobądź 1 punkt za każdy obszar wioski w największym klastrze wiosek, który nie sąsiaduje z obszarem gór";
+        private const string RULE_NAME = "scoring.great_city";
+        private const string RULE_DESCRIPTION = "scoring.great_city.description";
         public WielkieMiasto() : base(RULE_NAME, RULE_DESCRIPTION)
         {
         }

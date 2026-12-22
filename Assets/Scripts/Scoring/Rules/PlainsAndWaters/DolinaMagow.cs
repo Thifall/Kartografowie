@@ -7,9 +7,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
 {
     public class DolinaMagow : PlainsAndWatersScoringRule
     {
-        private const string RULE_NAME = "Dolina Magów";
-        private const string RULE_DESCRIPTION = @"Zdobądź 2 punkty za każdy obszar wody sąsiadujący z obszarem gór.
-                                                  Zdobądź 1 punkt za każdy obszar pola sąsiadujący z obszarem gór.";
+        private const string RULE_NAME = "scoring.mage_valley";
+        private const string RULE_DESCRIPTION = @"scoring.mage_valley.description";
         public DolinaMagow() : base(RULE_NAME, RULE_DESCRIPTION)
         {
         }

@@ -6,7 +6,9 @@ namespace Kartografowie.Cards
     [CreateAssetMenu(fileName = "NewCard", menuName = "Cards/New Card")]
     public class DiscoveryCard : ScriptableObject
     {
-        public string CardName;
+        [SerializeField] private string _cardId;
+        public string CardId => _cardId;
+        public string CardName => GameText.Get("cards." + _cardId);
         public int TimeValue;
         public GameObject[] availableShapes; // Prefaby dostêpnych kszta³tów
         public Sprite[] ShapeIcons;

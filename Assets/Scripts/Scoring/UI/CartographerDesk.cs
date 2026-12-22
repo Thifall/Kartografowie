@@ -20,9 +20,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
     {
         const string Ink = "37271C", Cream = "FFF0D0", Paper = "F3DCB3", Gold = "DAB36B",
             Pine = "264933", Wood = "40291F", Red = "823C32";
-        static readonly string[] Names = { "Wiosna", "Lato", "Jesień", "Zima" };
+
         static readonly string[] Hues = { "ACCA68", "F0C354", "E18D51", "87C6DD" };
-        static readonly string[] Terrain = { "", "Las", "Pole", "Wioska", "Woda", "", "", "Potwory" };
+        static readonly string[] Terrain = { "", "terrain.forest", "terrain.field", "terrain.village", "terrain.water", "", "", "scoring.monsters" };
         DeckManager deck;
         ScoreManager scores;
         ShapePreview preview;
@@ -185,9 +185,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 descriptions[i].text=System.Text.RegularExpressions.Regex.Replace(rule.GetDescription(), @"\s+", " ");
                 markers[i].gameObject.SetActive(active);
                 var scored = scores.Context.Scores.ContainsKey(((Seasons)i,Edicts.Coins));
-                totals[i].text=Names[i]+"     "+(scored?Total(i).ToString():"–");
+                totals[i].text=GameText.Season(i)+"     "+(scored?Total(i).ToString():"–");
             }
-            totals[4].text="Suma     "+scores.Context.TotalScore;
+            totals[4].text=GameText.Format("game.total", scores.Context.TotalScore);
             fill.color = Tint(Hues[season]);
         }
 
@@ -202,7 +202,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             choices.Clear();
             lastView = deck.CurrentView;
             lastResolving = deck.Resolving;
-            var title = Progress.Finished ? "KONIEC GRY" : Ambush ? "ZASADZKA" : Ruins ? "RUINY" : "EKSPLORACJA";
+            var title = Progress.Finished ? GameText.Get("game.end") : Ambush ? GameText.Get("game.ambush") : Ruins ? GameText.Get("game.ruins") : GameText.Get("game.explore");
             heading.text=title;
             heading.color=Tint(Ambush?Red:Ink);
             drawPanel.SetActive(!Progress.Finished && !Ambush && !Selecting);
@@ -214,7 +214,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             if (Progress.Finished)
             {
                 rank.text=scores.Result.Title;
-                rating.text="Wynik solo: "+scores.Result.Rating;
+                rating.text=GameText.Format("game.rating", scores.Result.Rating);
             }
             else if (Ambush) ambushName.text=deck.CurrentCard.CardName;
             else if (Selecting) ShowChoices();
@@ -231,7 +231,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             var card = deck.CurrentCard;
             cardName.text=card.CardName;
-            cost.text="Czas +"+card.TimeValue;
+            cost.text=GameText.Format("game.cost", card.TimeValue);
             var terrains = lastView.TerrainBindings.Where(b=>b.button.gameObject.activeSelf).ToArray();
             float width = Mathf.Min(.36f,.91f/terrains.Length);
             for (int i=0;i<terrains.Length;i++)
@@ -240,7 +240,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 var b = Control(terrainRow,"",.5f+(i-terrains.Length*.5f)*width,0,width-.012f,1,
                     ()=>binding.button.onClick.Invoke());
                 Icon(b.transform,binding.terrain,.18f,.06f,.64f,.57f);
-                Label(b.transform,Terrain[(int)binding.terrain],.02f,.65f,.96f,.31f,21,Cream);
+                Label(b.transform,GameText.Get(Terrain[(int)binding.terrain]),.02f,.65f,.96f,.31f,21,Cream);
                 choices.Add((b.image,()=>preview.SelectedTerrain==binding.terrain));
             }
             var shapes = preview.ForcedSquare ? new[]{preview.ForcedPrefab} : card.availableShapes;
@@ -308,17 +308,17 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         void SeasonSummary(int ended)
         {
             summary.SetActive(true);
-            summaryTitle.text=Names[ended]+"   /   Podsumowanie";
+            summaryTitle.text=GameText.Format("game.summary", GameText.Season(ended));
             var s = (Seasons)ended;
             int row = 0;
             foreach (var key in scores.Context.ActiveEdicts(s).Concat(new[]{Edicts.Coins,Edicts.Monsters}))
             {
-                string name = key==Edicts.Coins?"Monety":key==Edicts.Monsters?"Potwory":scores.Context.Cards[key].GetName();
+                string name = key==Edicts.Coins?GameText.Get("scoring.coins"):key==Edicts.Monsters?GameText.Get("scoring.monsters"):scores.Context.Cards[key].GetName();
                 rowNames[row].text=name;
-                rowValues[row++].text=scores.Context.GetScore(s,key)+" pkt";
+                rowValues[row++].text=GameText.Format("game.points", scores.Context.GetScore(s,key));
             }
-            summaryTotal.text="Razem   "+Total(ended)+" pkt";
-            nextText.text="Rozpocznij "+(season==3?"zimę":Names[season].ToLowerInvariant());
+            summaryTotal.text=GameText.Format("game.sum", Total(ended));
+            nextText.text=GameText.Format("actions.start_season", GameText.Season(season, true));
         }
 
         void LateUpdate()
@@ -336,7 +336,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 if (lastCoins>=0) coin.SetTrigger(CardUI.SpinTrigger);
                 coins.text = (lastCoins=scores.Coins).ToString();
             }
-            var status = Names[season]+"    "+Progress.Elapsed+"/"+Progress.Limit;
+            var status = GameText.Season(season)+"    "+Progress.Elapsed+"/"+Progress.Limit;
             if (time.text!=status)
             {
                 time.text=status;
@@ -347,12 +347,12 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             foreach (var tile in ruins)
                 if (tile.GetComponent<GridCell>().CurrentCellType==CellType.Default)
                     tile.color = Tint(preview.RequiresRuins?"F6BA46":"F4DEB8");
-            hint.text = preview.RequiresRuins ? "Zakryj pole ruin" : Selecting ?
-                (preview.ForcedSquare?"Brak miejsca • wybierz teren 1×1":"Kliknij pole mapy • Esc anuluje wybór") :
-                Progress.AtLimit?"Koniec pory roku":"";
+            hint.text = preview.RequiresRuins ? GameText.Get("game.cover") : Selecting ?
+                (preview.ForcedSquare?GameText.Get("game.forced"):GameText.Get("game.click")) :
+                Progress.AtLimit?GameText.Get("game.limit"):"";
             action.interactable = !deck.Resolving || (Selecting && preview.CanConfirm);
-            actionText.text = reviewing?"Wróć do wyniku":Progress.Finished?"Nowa gra":Ambush?"Kontynuuj":
-                Selecting?"Zatwierdź":Progress.AtLimit?"Zobacz punktację":Ruins?"Dobierz kolejną kartę":"Dobierz kartę";
+            actionText.text = reviewing?GameText.Get("actions.return_to_summary"):Progress.Finished?GameText.Get("actions.new_game"):Ambush?GameText.Get("actions.continue"):
+                Selecting?GameText.Get("actions.confirm"):Progress.AtLimit?GameText.Get("actions.show_score"):Ruins?GameText.Get("actions.draw_next"):GameText.Get("actions.draw_card");
         }
     }
 }

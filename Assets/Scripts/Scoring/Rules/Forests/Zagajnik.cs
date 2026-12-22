@@ -1,4 +1,4 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using System.Linq;
 using UnityEngine;
 
@@ -6,9 +6,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Forests
 {
     public class Zagajnik : ForestsScoringRule
     {
-        const string RULE_NAME = "Zagajnik";
-        const string RULE_DESCRIPTION = @"Zdobądź 1 punkt za każdy rząd i każdą kolumnę z co najmniej jednym obszarem lasu.
-                                    Ten sam obszar lasu może punktować zarówno w rzędzie, jak i kolumnie";
+        const string RULE_NAME = "scoring.grove";
+        const string RULE_DESCRIPTION = @"scoring.grove.description";
 
         public Zagajnik() : base(RULE_NAME, RULE_DESCRIPTION)
         {

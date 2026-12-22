@@ -1,0 +1,172 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Scoring Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Scoring
+  m_TableCollectionNameGuidString: 14008c85c11e0a945b731c9b470a3e5d
+  m_Entries:
+  - m_Id: 247238656
+    m_Key: scoring.forest_watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627264
+    m_Key: scoring.forest_tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627265
+    m_Key: scoring.grove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627266
+    m_Key: scoring.mountain_wilds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627267
+    m_Key: scoring.field_pond
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627268
+    m_Key: scoring.golden_granary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627269
+    m_Key: scoring.mage_valley
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627270
+    m_Key: scoring.wide_shore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627271
+    m_Key: scoring.colony
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627272
+    m_Key: scoring.fertile_plains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627273
+    m_Key: scoring.great_city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627274
+    m_Key: scoring.fortifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627275
+    m_Key: scoring.borderlands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627276
+    m_Key: scoring.trade_route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627277
+    m_Key: scoring.lost_lands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627278
+    m_Key: scoring.hideouts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627279
+    m_Key: scoring.coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627280
+    m_Key: scoring.monsters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627281
+    m_Key: scoring.coins.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627282
+    m_Key: scoring.mountain_wilds.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627283
+    m_Key: scoring.forest_watch.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627284
+    m_Key: scoring.forest_tower.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627285
+    m_Key: scoring.grove.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627286
+    m_Key: scoring.hideouts.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627287
+    m_Key: scoring.borderlands.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627288
+    m_Key: scoring.trade_route.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627289
+    m_Key: scoring.lost_lands.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627290
+    m_Key: scoring.monsters.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627291
+    m_Key: scoring.mage_valley.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627292
+    m_Key: scoring.field_pond.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627293
+    m_Key: scoring.wide_shore.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627294
+    m_Key: scoring.golden_granary.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627295
+    m_Key: scoring.colony.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627296
+    m_Key: scoring.fortifications.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627297
+    m_Key: scoring.great_city.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627298
+    m_Key: scoring.fertile_plains.description
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 2616402775130243175
+  references:
+    version: 2
+    RefIds:
+    - rid: 2616402775130243175
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797959694005

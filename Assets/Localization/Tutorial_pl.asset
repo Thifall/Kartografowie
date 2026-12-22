@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tutorial_pl
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pl
+  m_SharedData: {fileID: 11400000, guid: 2b2da113b4cb8f24794761bb51fbaafb, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 234655744
+    m_Localized: "Nast\u0119pna karta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 243044352
+    m_Localized: Witaj w grze!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 243044353
+    m_Localized: "Naucz si\u0119 dobiera\u0107 karty. Wybierz \u201EKontynuuj\u201D,
+      aby zacz\u0105\u0107."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 243044354
+    m_Localized: "Dobierz pierwsz\u0105 kart\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 243044355
+    m_Localized: "Wybierz \u201EKontynuuj\u201D, a nast\u0119pnie u\u017Cyj pod\u015Bwietlonego
+      przycisku \u201ENast\u0119pna karta\u201D."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 243044356
+    m_Localized: Gotowe!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 243044357
+    m_Localized: "Pierwsza karta dobrana. Wybierz \u201EKontynuuj\u201D, aby wr\xF3ci\u0107
+      do menu g\u0142\xF3wnego."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -9,8 +9,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Monsters
 {
     public class MonsterPenaltyRule : ScoringRule
     {
-        private const string _ruleName = "Monster Penalty";
-        private const string _ruleDescription = "Deducts 1 point from score, for each empty square that surrounds square of monster type";
+        private const string _ruleName = "scoring.monsters";
+        private const string _ruleDescription = "scoring.monsters.description";
 
         public MonsterPenaltyRule() : base(_ruleName, _ruleDescription)
         {

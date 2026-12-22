@@ -10,9 +10,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
 {
     public class RozlegleNabrzeze : PlainsAndWatersScoringRule
     {
-        private const string RULE_NAME = "Rozległe Nabrzeże";
-        private const string RULE_DESCRIPTION = @"Zdobądź 3 punkty za każdy klaster pola nie sąsiadujący z obszrem wody lub krawędzią mapy.
-                                                  Zdobądź 3 punkt za każdy klaster wody nie sąsiadujący z obszarem pola lub krawędzią mapy.";
+        private const string RULE_NAME = "scoring.wide_shore";
+        private const string RULE_DESCRIPTION = @"scoring.wide_shore.description";
 
         public RozlegleNabrzeze() : base(RULE_NAME, RULE_DESCRIPTION)
         {

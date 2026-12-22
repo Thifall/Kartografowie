@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c33526cfc12443a44aa0c8d697406175, type: 3}
   m_Name: Wiejski strumien
   m_EditorClassIdentifier: 
-  CardName: Wiejski strumien
+  _cardId: village_stream
   TimeValue: 2
   availableShapes:
   - {fileID: 6010614872694177905, guid: 0d297bb890800754ba635a72b6c2945f, type: 3}

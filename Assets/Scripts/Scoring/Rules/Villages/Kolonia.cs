@@ -7,8 +7,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Villages
 {
     public class Kolonia : VillageScoringRule
     {
-        private const string RULE_NAME = "Kolonia";
-        private const string RULE_DESCRIPTION = @"Zdobądź 8 punktów za każdy klaster składający się z 6 lub więcej obszarów wioski";
+        private const string RULE_NAME = "scoring.colony";
+        private const string RULE_DESCRIPTION = @"scoring.colony.description";
 
         public Kolonia() : base(RULE_NAME, RULE_DESCRIPTION)
         {

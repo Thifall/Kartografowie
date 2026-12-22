@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c33526cfc12443a44aa0c8d697406175, type: 3}
   m_Name: Nadrzewna osada
   m_EditorClassIdentifier: 
-  CardName: Nadrzewna osada
+  _cardId: treetop_settlement
   TimeValue: 2
   availableShapes:
   - {fileID: 7717274111496671683, guid: 5e6eb5a3b92d5284eb9621683db78aaa, type: 3}

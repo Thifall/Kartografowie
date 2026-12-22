@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c33526cfc12443a44aa0c8d697406175, type: 3}
   m_Name: Wielka rzeka
   m_EditorClassIdentifier: 
-  CardName: Wielka Rzeka
+  _cardId: great_river
   TimeValue: 1
   availableShapes:
   - {fileID: 6010614872694177905, guid: c02b52f8499c23b4d99bdf940fcaa1b2, type: 3}
