@@ -9,7 +9,6 @@ using Kartografowie.Assets.Scripts.Scoring.Rules.Villages;
 using Kartografowie.General;
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 namespace Kartografowie.Assets.Scripts.Scoring.Core
@@ -21,7 +20,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         public OnScoreUpdatedEventSO OnScoreUpdated;
         public ShapeDrawnEventSO ShapeDrawnEvent;
         public OnCoinAddedEventSO OnCoinAddedEvent;
-        public TextMeshProUGUI TotalScore;
+        public event System.Action Changed;
 
         private ScoringContext _scoringContext;
         private GridManager _gridManager;
@@ -102,11 +101,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
                 Record(slot, Context.Cards[slot].CalculateScore(_gridManager));
             Record(Edicts.Monsters, monsters.CalculateScore(_gridManager));
             Record(Edicts.Coins, _coinTracker.CoinsCount);
-            TotalScore.text = GameText.Format("game.score", Context.TotalScore);
-            if (!isGameOver) return;
-            Result = SoloResult.From(Context);
-            TotalScore.text = GameText.Format("game.solo", Result.Rating);
-            UI.SoloSummary.Show(TotalScore, Result);
+            if (isGameOver) Result = SoloResult.From(Context);
+            Changed?.Invoke();
         }
     }
 }

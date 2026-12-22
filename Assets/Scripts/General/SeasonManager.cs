@@ -1,6 +1,4 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Kartografowie.General
 {
@@ -34,34 +32,15 @@ namespace Kartografowie.General
 
     public class SeasonManager : MonoBehaviour
     {
-        public TextMeshProUGUI ProgressText;
-        public TextMeshProUGUI SeasonText;
         public SeasonEndEventSO seasonEndEvent;
-        public Image seasonProgressFill;
-        public Slider seasonProgressSlider;
         public SeasonProgress Progress { get; } = new();
 
-        private void Start() => Refresh();
+        public event System.Action Changed;
 
         public void ProgressSeason(int cardProgress)
         {
             Progress.Add(cardProgress);
-            Refresh();
-        }
-
-        private void Refresh()
-        {
-            seasonProgressSlider.maxValue = Progress.Limit;
-            seasonProgressSlider.value = Progress.Elapsed;
-            ProgressText.text = GameText.Format("game.progress", Progress.Elapsed, Progress.Limit);
-            SeasonText.text = GameText.Season((int)Progress.Current);
-            switch (Progress.Current)
-            {
-                case Seasons.Spring: seasonProgressFill.color = Color.green; break;
-                case Seasons.Summer: seasonProgressFill.color = Color.yellow; break;
-                case Seasons.Autumn: seasonProgressFill.color = new Color(1f, 0.5f, 0f); break;
-                case Seasons.Winter: seasonProgressFill.color = Color.cyan; break;
-            }
+            Changed?.Invoke();
         }
 
         internal bool IsSeasonOver() => Progress.AtLimit;
@@ -70,7 +49,7 @@ namespace Kartografowie.General
         {
             var ending = Progress.Current;
             if (!Progress.Advance()) return;
-            Refresh();
+            Changed?.Invoke();
             seasonEndEvent.RaiseEvent(ending, Progress.Finished);
         }
     }

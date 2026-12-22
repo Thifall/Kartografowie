@@ -2131,6 +2131,7 @@ GameObject:
   - component: {fileID: 920973495}
   - component: {fileID: 920973497}
   - component: {fileID: 920973498}
+  - component: {fileID: 900010002}
   m_Layer: 5
   m_Name: EdictsPanel
   m_TagString: Untagged
@@ -2240,7 +2241,20 @@ MonoBehaviour:
   OnScoreUpdated: {fileID: 11400000, guid: 9ff0e671dba18664fa212fcdeaf8886a, type: 2}
   ShapeDrawnEvent: {fileID: 11400000, guid: c711704c96a817f4a807fde87f2339e6, type: 2}
   OnCoinAddedEvent: {fileID: 11400000, guid: 202e5efea4640a8419173ab4ed77d478, type: 2}
+--- !u!114 &900010002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920973493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6fb42ac4d844eceb5e2ed32af9c713a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
   TotalScore: {fileID: 1570149004}
+  _manager: {fileID: 920973498}
 --- !u!224 &949267984 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6203100730302465691, guid: 61c848b5b19b0d64da33b1a197bd602c, type: 3}
@@ -3689,6 +3703,7 @@ GameObject:
   - component: {fileID: 1670439091}
   - component: {fileID: 1670439090}
   - component: {fileID: 1670439089}
+  - component: {fileID: 900010001}
   m_Layer: 5
   m_Name: DeckManager
   m_TagString: Untagged
@@ -3752,11 +3767,24 @@ MonoBehaviour:
   terrainSelectedEvent: {fileID: 11400000, guid: 3db2a27be2e7fbc44b78c00b459326b5, type: 2}
   seasonEndEvent: {fileID: 11400000, guid: b87fd39ce65c24e4ca5bbbe00f0aeaa0, type: 2}
   shapeDrawnEvent: {fileID: 11400000, guid: c711704c96a817f4a807fde87f2339e6, type: 2}
+  GameMode: 1
+  preview: {fileID: 416067532}
+--- !u!114 &900010001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1670439087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2db40923eec4eaf84118778d277816e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
   NormalCardPrefab: {fileID: 1963302243120212476, guid: 3918c3a6c7ae53546bcc0b882351ab5b, type: 3}
   RuinsCardPrefab: {fileID: 6229218458967722961, guid: 491463035a7f9174aa6e4c388842255d, type: 3}
   CardStackParent: {fileID: 659013464}
-  GameMode: 1
-  preview: {fileID: 416067532}
+  _deck: {fileID: 1670439089}
 --- !u!114 &1670439090
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3802,7 +3830,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1670439089}
-        m_TargetAssemblyTypeName: DiscoveryDeckManager, Assembly-CSharp
+        m_TargetAssemblyTypeName: Kartografowie.Cards.DeckManager, Kartografowie
         m_MethodName: DrawCard
         m_Mode: 1
         m_Arguments:
@@ -4729,6 +4757,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1926959782}
   - component: {fileID: 1926959781}
+  - component: {fileID: 900010000}
   m_Layer: 0
   m_Name: SeasonManager
   m_TagString: Untagged
@@ -4748,11 +4777,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8171258466ae339408c9f9ded895ddad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  seasonEndEvent: {fileID: 11400000, guid: b87fd39ce65c24e4ca5bbbe00f0aeaa0, type: 2}
+--- !u!114 &900010000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1926959780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b0041cb52094fa6871895323eba52e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
   ProgressText: {fileID: 1875277699}
   SeasonText: {fileID: 332819109}
-  seasonEndEvent: {fileID: 11400000, guid: b87fd39ce65c24e4ca5bbbe00f0aeaa0, type: 2}
   seasonProgressFill: {fileID: 696438385}
   seasonProgressSlider: {fileID: 1690708497}
+  _manager: {fileID: 1926959781}
 --- !u!4 &1926959782
 Transform:
   m_ObjectHideFlags: 0

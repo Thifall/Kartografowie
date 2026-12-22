@@ -39,7 +39,7 @@ namespace Kartografowie.TestsEditorMode
                 while (field.Next(true))
                 {
                     if (field.propertyType == SerializedPropertyType.ObjectReference &&
-                        field.objectReferenceInstanceIDValue != 0)
+                        !field.objectReferenceEntityIdValue.Equals(default(EntityId)))
                         Assert.IsTrue(field.objectReferenceValue, location + " " + field.propertyPath);
 
                     if (field.name != "m_MethodName" || !field.propertyPath.Contains("m_PersistentCalls")) continue;

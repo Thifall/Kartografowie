@@ -12,14 +12,14 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         public GameObject InactiveCoinPrefab;
         public GameObject ActiveCoinPrefab;
 
-        void Start()
-        {
-            InitializeCoins();
-        }
 
         private void OnEnable()
         {
             onCoinAddedEvent.OnCoinAdded += OnCoinAdded;
+            InitializeCoins();
+            var manager = FindAnyObjectByType<Core.ScoreManager>();
+            var count = manager ? Mathf.Min(manager.Coins, _maxCoins) : 0;
+            while (_coinsFilled < count) Fill(false);
         }
 
         private void OnDisable()
@@ -27,7 +27,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             onCoinAddedEvent.OnCoinAdded -= OnCoinAdded;
         }
 
-        private void OnCoinAdded()
+        private void OnCoinAdded() => Fill(true);
+
+        private void Fill(bool animate)
         {
             if (_coinsFilled >= _maxCoins)
             {
@@ -42,14 +44,17 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             }
             var newCoin = Instantiate(ActiveCoinPrefab, gameObject.transform);
             newCoin.transform.SetSiblingIndex(_coinsFilled);
-            newCoin.GetComponent<Animator>().SetTrigger(CardUI.SpinTrigger);
+            if (animate) newCoin.GetComponent<Animator>().SetTrigger(CardUI.SpinTrigger);
             _coinsFilled++;
         }
 
         private void InitializeCoins()
         {
-            foreach (Transform child in gameObject.transform)
+            _coinsFilled = 0;
+            while (transform.childCount > 0)
             {
+                var child = transform.GetChild(0);
+                child.SetParent(null);
                 Destroy(child.gameObject);
             }
             for (int i = 0; i < _maxCoins; i++)
