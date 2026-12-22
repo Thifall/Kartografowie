@@ -23,11 +23,11 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules
 
         public string GetDescription()
         {
-            return RuleDescription;
+            return GameText.Get(RuleDescription);
         }
         public string GetName()
         {
-            return RuleName;
+            return GameText.Get(RuleName);
         }
 
         protected List<List<GridCell>> GetClusters(GridManager gridManager, CellType cellType)

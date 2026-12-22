@@ -8,8 +8,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Forests
 {
     public class GorskieOstepy : ForestsScoringRule
     {
-        private const string _ruleName = "Górskie Ostępy";
-        private const string _ruleDescription = "Zdobądź 3 punkty za każdy obszar gór, połączony z innym obszarem gór przez klaster lasu";
+        private const string _ruleName = "scoring.mountain_wilds";
+        private const string _ruleDescription = "scoring.mountain_wilds.description";
 
         public GorskieOstepy() : base(_ruleName, _ruleDescription)
         {

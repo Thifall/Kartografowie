@@ -151,7 +151,7 @@ namespace Kartografowie.Cards
             {
                 SetDrawButtonInteractable(false);
                 SetDrawButtonColor(Color.gray);
-                SetDrawButtonText("No More Cards");
+                SetDrawButtonText(GameText.Get("game.empty"));
             }
             //season manager update -> should react to event
             seasonManager.ProgressSeason(card.TimeValue);
@@ -180,7 +180,7 @@ namespace Kartografowie.Cards
             {
                 SetDrawButtonInteractable(false);
                 SetDrawButtonColor(Color.red);
-                SetDrawButtonText("Game Over");
+                SetDrawButtonText(GameText.Get("game.end"));
                 return;
             }
             PrepareDeckForNewSeason();

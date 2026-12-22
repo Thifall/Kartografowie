@@ -6,9 +6,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
 {
     public class PolnyStaw : PlainsAndWatersScoringRule
     {
-        private const string RULE_NAME = "Polny Staw";
-        private const string RULE_DESCRIPTION = @"Zdobądź 1 punkt za każdy obszar wody sąsiadujący z przynajmniej jednym obszerem pola.
-                                                  Zdobądź 1 punkt za każdy obszar pola sąsiadujący z przynajmniej jednym obszarem wody.";
+        private const string RULE_NAME = "scoring.field_pond";
+        private const string RULE_DESCRIPTION = @"scoring.field_pond.description";
 
         public PolnyStaw() : base(RULE_NAME, RULE_DESCRIPTION)
         {

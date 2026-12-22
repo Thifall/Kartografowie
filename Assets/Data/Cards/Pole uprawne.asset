@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c33526cfc12443a44aa0c8d697406175, type: 3}
   m_Name: Pole uprawne
   m_EditorClassIdentifier: 
-  CardName: Pole uprawne
+  _cardId: farmland
   TimeValue: 1
   availableShapes:
   - {fileID: 6010614872694177905, guid: ddfec18402bc21c4e9df0484c05569f0, type: 3}

@@ -1,0 +1,193 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Scoring_pl
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pl
+  m_SharedData: {fileID: 11400000, guid: 14008c85c11e0a945b731c9b470a3e5d, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 247238656
+    m_Localized: "Le\u015Bna warta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627264
+    m_Localized: "Le\u015Bna wie\u017Ca"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627265
+    m_Localized: Zagajnik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627266
+    m_Localized: "G\xF3rskie ost\u0119py"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627267
+    m_Localized: Polny staw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627268
+    m_Localized: "Z\u0142oty spichlerz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627269
+    m_Localized: "Dolina mag\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627270
+    m_Localized: "Rozleg\u0142e nabrze\u017Ce"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627271
+    m_Localized: Kolonia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627272
+    m_Localized: "\u017Byzne r\xF3wniny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627273
+    m_Localized: Wielkie miasto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627274
+    m_Localized: Umocnienia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627275
+    m_Localized: Pogranicze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627276
+    m_Localized: Trakt handlowy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627277
+    m_Localized: "Utracone w\u0142o\u015Bci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627278
+    m_Localized: "Kryj\xF3wki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627279
+    m_Localized: Monety
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627280
+    m_Localized: Potwory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627281
+    m_Localized: "Zdob\u0105d\u017A 1 punkt za ka\u017Cd\u0105 monet\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627282
+    m_Localized: "Zdob\u0105d\u017A 3 punkty za ka\u017Cdy obszar g\xF3r, po\u0142\u0105czony
+      z innym obszarem g\xF3r przez klaster lasu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627283
+    m_Localized: "Zdob\u0105d\u017A 1 punkt za ka\u017Cdy obszar lasu s\u0105siaduj\u0105cy
+      z kraw\u0119dzi\u0105 mapy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627284
+    m_Localized: "Zdob\u0105d\u017A 1 punkt za ka\u017Cdy obszar lasu otoczony ze
+      wszystkich czterech stron wype\u0142nionymi obszarami lub kraw\u0119dzi\u0105
+      mapy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627285
+    m_Localized: "Zdob\u0105d\u017A 1 punkt za ka\u017Cdy rz\u0105d i ka\u017Cd\u0105
+      kolumn\u0119 z co najmniej jednym obszarem lasu. Ten sam obszar lasu mo\u017Ce
+      punktowa\u0107 zar\xF3wno w rz\u0119dzie, jak i kolumnie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627286
+    m_Localized: "Zdob\u0105d\u017A 1 punkt za ka\u017Cdy pusty obszar otoczony ze
+      wszystkich 4 stron wype\u0142nionymi obszarami lub kraw\u0119dzi\u0105 mapy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627287
+    m_Localized: "Zdob\u0105d\u017A 6 punkt\xF3w za ka\u017Cdy kompletny rz\u0105d
+      lub kolumn\u0119 wype\u0142nionych obszar\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627288
+    m_Localized: "Zdob\u0105d\u017A 3 punkty za ka\u017Cd\u0105 kompletn\u0105 uko\u015Bn\u0105
+      lini\u0119 z wype\u0142nionych obszar\xF3w, kt\xF3ra \u0142\u0105czy lew\u0105
+      i doln\u0105 kraw\u0119d\u017A mapy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627289
+    m_Localized: "Zdob\u0105d\u017A 3 punkty za ka\u017Cdy obszar wzd\u0142u\u017C
+      jednej kraw\u0119dzi najwi\u0119kszego kwadratu z\u0142o\u017Conego z wype\u0142nionych
+      obszar\xF3w"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627290
+    m_Localized: "Stra\u0107 1 punkt za ka\u017Cde puste pole s\u0105siaduj\u0105ce
+      z potworem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627291
+    m_Localized: "Zdob\u0105d\u017A 2 punkty za ka\u017Cdy obszar wody s\u0105siaduj\u0105cy
+      z obszarem g\xF3r. Zdob\u0105d\u017A 1 punkt za ka\u017Cdy obszar pola s\u0105siaduj\u0105cy
+      z obszarem g\xF3r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627292
+    m_Localized: "Zdob\u0105d\u017A 1 punkt za ka\u017Cdy obszar wody s\u0105siaduj\u0105cy
+      z przynajmniej jednym obszarem pola. Zdob\u0105d\u017A 1 punkt za ka\u017Cdy
+      obszar pola s\u0105siaduj\u0105cy z przynajmniej jednym obszarem wody."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627293
+    m_Localized: "Zdob\u0105d\u017A 3 punkty za ka\u017Cdy klaster pola nie s\u0105siaduj\u0105cy
+      z obszarem wody lub kraw\u0119dzi\u0105 mapy. Zdob\u0105d\u017A 3 punkty za ka\u017Cdy
+      klaster wody nie s\u0105siaduj\u0105cy z obszarem pola lub kraw\u0119dzi\u0105
+      mapy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627294
+    m_Localized: "Zdob\u0105d\u017A 1 punkt za ka\u017Cdy obszar wody s\u0105siaduj\u0105cy
+      z obszarem ruin. Zdob\u0105d\u017A 3 punkty za ka\u017Cdy obszar pola na obszarze
+      ruin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627295
+    m_Localized: "Zdob\u0105d\u017A 8 punkt\xF3w za ka\u017Cdy klaster sk\u0142adaj\u0105cy
+      si\u0119 z 6 lub wi\u0119cej obszar\xF3w wioski"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627296
+    m_Localized: "Zdob\u0105d\u017A 2 punkty za ka\u017Cdy obszar wioski w drugim
+      co do wielko\u015Bci klastrze obszar\xF3w wioski."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627297
+    m_Localized: "Zdob\u0105d\u017A 1 punkt za ka\u017Cdy obszar wioski w najwi\u0119kszym
+      klastrze wiosek, kt\xF3ry nie s\u0105siaduje z obszarem g\xF3r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255627298
+    m_Localized: "Zdob\u0105d\u017A 3 punkty za ka\u017Cdy klaster obszar\xF3w wioski,
+      kt\xF3ry s\u0105siaduje z 3 lub wi\u0119cej r\xF3\u017Cnymi rodzajami terenu"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

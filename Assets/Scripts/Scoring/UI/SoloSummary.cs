@@ -36,8 +36,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             text.color = new Color(.12f, .16f, .21f);
             text.lineSpacing = 10;
             text.raycastTarget = false;
-            text.text = $"<b>{result.Title}</b>\n<size=75%>Suma sezonów: {result.Total}    Korekta: -{result.Deduction}</size>\n" +
-                        $"<color=#855312><b>Wynik solo: {result.Rating}</b></color>\n<size=55%>Kliknij, aby wrócić do mapy</size>";
+            text.text = GameText.Format("game.result", result.Title, result.Total, result.Deduction, result.Rating);
         }
     }
 }

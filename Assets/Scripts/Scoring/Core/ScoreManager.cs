@@ -102,10 +102,10 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
                 Record(slot, Context.Cards[slot].CalculateScore(_gridManager));
             Record(Edicts.Monsters, monsters.CalculateScore(_gridManager));
             Record(Edicts.Coins, _coinTracker.CoinsCount);
-            TotalScore.text = $"Suma: {Context.TotalScore}";
+            TotalScore.text = GameText.Format("game.score", Context.TotalScore);
             if (!isGameOver) return;
             Result = SoloResult.From(Context);
-            TotalScore.text = $"Solo: {Result.Rating}";
+            TotalScore.text = GameText.Format("game.solo", Result.Rating);
             UI.SoloSummary.Show(TotalScore, Result);
         }
     }

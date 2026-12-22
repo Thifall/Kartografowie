@@ -5,8 +5,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Forests
 {
     public class LesnaWieza : ForestsScoringRule
     {
-        private const string RULE_NAME = "Leśna Wieża";
-        private const string RULE_DESCRIPTION = "Zdobądź 1 punkt za każdy obszar lasu otoczony ze wszytskich czterech stron wypełnionymi obszarami lub krawędzią mapy";
+        private const string RULE_NAME = "scoring.forest_tower";
+        private const string RULE_DESCRIPTION = "scoring.forest_tower.description";
 
         public LesnaWieza() : base(RULE_NAME, RULE_DESCRIPTION)
         {

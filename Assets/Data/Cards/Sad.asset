@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c33526cfc12443a44aa0c8d697406175, type: 3}
   m_Name: Sad
   m_EditorClassIdentifier: 
-  CardName: Sad
+  _cardId: orchard
   TimeValue: 2
   availableShapes:
   - {fileID: 6010614872694177905, guid: ac27f1b06b795d643999103605244f53, type: 3}

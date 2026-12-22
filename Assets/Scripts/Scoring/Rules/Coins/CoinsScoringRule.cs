@@ -6,8 +6,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Coins
 {
     public class CoinsScoringRule : ScoringRule
     {
-        private const string _ruleName = "Tor Monet";
-        private const string _ruleDescription = "Zdobądź 1 punkty za złotą monetę na torze monet";
+        private const string _ruleName = "scoring.coins";
+        private const string _ruleDescription = "scoring.coins.description";
         private readonly CoinTracker _coinTracker;
 
         public CoinsScoringRule(CoinTracker coinTracker) : base(_ruleName, _ruleDescription)

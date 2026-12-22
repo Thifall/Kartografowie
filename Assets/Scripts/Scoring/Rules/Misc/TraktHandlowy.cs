@@ -6,8 +6,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Misc
 {
     public class TraktHandlowy : MiscScoringRule
     {
-        private const string RULE_NAME = "Trakt Handlowy";
-        private const string RULE_DESCRIPTION = "Zdobądź 3 punkty za każdą kompletnąukośną linię z wypełnionych obszarów, która łączy lewą i dolną krawędź mapy";
+        private const string RULE_NAME = "scoring.trade_route";
+        private const string RULE_DESCRIPTION = "scoring.trade_route.description";
 
         public TraktHandlowy() : base(RULE_NAME, RULE_DESCRIPTION)
         {

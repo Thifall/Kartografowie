@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Common_pl
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pl
+  m_SharedData: {fileID: 11400000, guid: 73b70c40b203b2e4f9d1c691067aed79, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 251432960
+    m_Localized: "Dobierz kart\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821568
+    m_Localized: "Dobierz kolejn\u0105 kart\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821569
+    m_Localized: "Obr\xF3\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821570
+    m_Localized: Odbij
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821571
+    m_Localized: "Zatwierd\u017A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821572
+    m_Localized: Anuluj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821573
+    m_Localized: Kontynuuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821574
+    m_Localized: Mapa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821575
+    m_Localized: "Wr\xF3\u0107 do wyniku"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821576
+    m_Localized: "Zobacz punktacj\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821577
+    m_Localized: Rozpocznij {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821578
+    m_Localized: Graj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821579
+    m_Localized: Samouczek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821580
+    m_Localized: Ustawienia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821581
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821582
+    m_Localized: "Wyjd\u017A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821583
+    m_Localized: Nowa gra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821584
+    m_Localized: "Wr\xF3\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821585
+    m_Localized: "Wybierz kszta\u0142t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821586
+    m_Localized: Wybierz teren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821587
+    m_Localized: "Obr\xF3\u0107  R"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259821588
+    m_Localized: Odbij  F
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

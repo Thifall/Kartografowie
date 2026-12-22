@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c33526cfc12443a44aa0c8d697406175, type: 3}
   m_Name: Gospodarstwo
   m_EditorClassIdentifier: 
-  CardName: Gospodarstwo
+  _cardId: farmstead
   TimeValue: 2
   availableShapes:
   - {fileID: 6010614872694177905, guid: 7355ec3801188b74a969ff9eceb0b27c, type: 3}

@@ -75,15 +75,15 @@ Zachowujemy nazwę Kartografowie, GUID, API Unity, nazwy pakietów i zasobów do
 | Id | Polski | Klucz | Dotychczasowa nazwa pliku |
 |---|---|---|---|
 | DrawCard | Dobierz kartę | `actions.draw_card` | — |
-| DrawNext | Następna karta | `actions.draw_next` | — |
+| DrawNext | Dobierz kolejną kartę | `actions.draw_next` | — |
 | Rotate | Obróć | `actions.rotate` | — |
 | Flip | Odbij | `actions.flip` | — |
 | Confirm | Zatwierdź | `actions.confirm` | — |
 | Cancel | Anuluj | `actions.cancel` | — |
 | Continue | Kontynuuj | `actions.continue` | — |
 | ReviewMap | Mapa | `actions.review_map` | — |
-| ReturnToSummary | Wróć do podsumowania | `actions.return_to_summary` | — |
-| ShowScore | Podsumowanie | `actions.show_score` | — |
+| ReturnToSummary | Wróć do wyniku | `actions.return_to_summary` | — |
+| ShowScore | Zobacz punktację | `actions.show_score` | — |
 | StartSeason | Rozpocznij {0} | `actions.start_season` | — |
 | Play | Graj | `actions.play` | — |
 | Tutorial | Samouczek | `actions.tutorial` | — |

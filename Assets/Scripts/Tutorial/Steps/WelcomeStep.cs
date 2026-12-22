@@ -13,8 +13,8 @@ namespace Kartografowie.Assets.Scripts.Tutorial
         {
             _tutorialController.LockUIExceptContinue();
             _tutorialController.SetTutorialPanelDetails(
-               "Welcome to the Game!",
-               "Learn how to draw your first card. Select Continue to begin.",
+               GameText.Get("tutorial.welcome"),
+               GameText.Get("tutorial.intro"),
                true);
         }
 

@@ -6,8 +6,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Misc
 {
     public class Pogranicze : MiscScoringRule
     {
-        private const string RULE_NAME = "Pogranicze";
-        private const string RULE_DESCRIPTION = "Zdobądź 6 punktów za każdy kompletny rząd lub kolumnę wypełnionych obszarów";
+        private const string RULE_NAME = "scoring.borderlands";
+        private const string RULE_DESCRIPTION = "scoring.borderlands.description";
 
         public Pogranicze() : base(RULE_NAME, RULE_DESCRIPTION)
         {
