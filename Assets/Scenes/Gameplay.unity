@@ -13633,35 +13633,39 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   style: {fileID: 11400000, guid: ed45275182bf96845b6504a32e59b108, type: 2}
-  optionPrefab: {fileID: 3423767837454818640, guid: b4baa0ed53232ea45b24ffbede92fe2f, type: 3}
+  exploration:
+    drawPanel: {fileID: 489141509}
+    choicePanel: {fileID: 1459630847}
+    ambushPanel: {fileID: 1156648331}
+    ruinsNotice: {fileID: 1064218746}
+    heading: {fileID: 1250635072}
+    historyText: {fileID: 1306973231}
+    cardName: {fileID: 1731189659}
+    cost: {fileID: 1198509519}
+    ambushName: {fileID: 1429472401}
+    options:
+      optionPrefab: {fileID: 3423767837454818640, guid: b4baa0ed53232ea45b24ffbede92fe2f, type: 3}
+      terrainRow: {fileID: 96971061}
+      shapeRow: {fileID: 744255985}
+      bonusCoin: {fileID: 5558372497114924670, guid: d7b8e78f4e6346f47a99ae5e42482666, type: 3}
+  actions:
+    action: {fileID: 2056667254}
+    stack: {fileID: 1952343751}
+    rotate: {fileID: 1886448299}
+    flip: {fileID: 1841696182}
+    actionText: {fileID: 2056667256}
+    hint: {fileID: 1259775456}
   root: {fileID: 339524388}
   mapArea: {fileID: 1528861255}
   content: {fileID: 1551582414}
-  terrainRow: {fileID: 96971061}
-  shapeRow: {fileID: 744255985}
   mapPreview: {fileID: 1671675315}
-  drawPanel: {fileID: 489141509}
-  choicePanel: {fileID: 1459630847}
-  ambushPanel: {fileID: 1156648331}
   endPanel: {fileID: 1429567987}
-  ruinsNotice: {fileID: 1064218746}
   time: {fileID: 940914457}
   coins: {fileID: 1681760182}
-  hint: {fileID: 1259775456}
-  actionText: {fileID: 2056667256}
-  heading: {fileID: 1250635072}
-  historyText: {fileID: 1306973231}
-  cardName: {fileID: 1731189659}
-  cost: {fileID: 1198509519}
-  ambushName: {fileID: 1429472401}
   rank: {fileID: 1600820242}
   rating: {fileID: 556594619}
   fill: {fileID: 1529073224}
-  action: {fileID: 2056667254}
   menu: {fileID: 1950117746}
-  stack: {fileID: 1952343751}
-  rotate: {fileID: 1886448299}
-  flip: {fileID: 1841696182}
   coin: {fileID: 232065539}
   frames:
   - {fileID: 436613071}

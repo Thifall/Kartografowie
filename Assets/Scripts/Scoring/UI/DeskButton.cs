@@ -12,6 +12,15 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         public TextMeshProUGUI Label => _label;
         public Button Button => GetComponent<Button>();
 
+        public void SetOption(bool selected)
+        {
+            var colors = Button.colors;
+            var target = selected ? _style.normal : _style.option;
+            if (colors.normalColor == target) return;
+            colors.normalColor = colors.selectedColor = target;
+            Button.colors = colors;
+        }
+
         private void OnEnable() => Apply();
 #if UNITY_EDITOR
         private void Update()

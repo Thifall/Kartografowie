@@ -28,6 +28,8 @@ namespace Kartografowie.Assets.Scripts.Shapes
         public bool RequiresRuins => _requiresRuins;
         public bool Ready => _shapeValidator != null;
         public CellType SelectedTerrain => _currentCellType;
+        public float CellSize => _gridManager.GetSquareSize();
+        public GameObject SelectedShape => _shapeSelector.GetSelectedShape();
         public GameObject ForcedPrefab => _shapeSelector.GetSelectedShape();
         private bool _requiresRuins = false;
         private bool _altPressed = false;
