@@ -16,6 +16,30 @@ namespace Kartografowie.TestsEditorMode
         private const string ViewPath = "Assets/Prefabs/cards/CurrentCard.prefab";
 
         [Test]
+        public void DeskControlsShareTheirPrefabSources()
+        {
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Gameplay.unity");
+            try
+            {
+                var desk = scene.GetRootGameObjects().SelectMany(r =>
+                    r.GetComponentsInChildren<Kartografowie.Assets.Scripts.Scoring.UI.CartographerDesk>(true)).Single();
+                var data = new SerializedObject(desk);
+                void Source(SerializedProperty field, string name)
+                {
+                    var item = (Component)field.objectReferenceValue;
+                    Assert.AreEqual($"Assets/Prefabs/Desk/{name}.prefab",
+                        PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(item), field.propertyPath);
+                }
+                foreach (var key in new[] { "action", "rotate", "flip", "advance", "menu", "review" })
+                    Source(data.FindProperty(key), "DeskButton");
+                for (int i = 0; i < 4; i++)
+                    Source(data.FindProperty("frames").GetArrayElementAtIndex(i), "DeskFrame");
+                Source(data.FindProperty("fill"), "SeasonProgress");
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        [Test]
         public void IncorrectLessonCardReportsTheFailingStep()
         {
             var scenario = Object.Instantiate(AssetDatabase.LoadAssetAtPath<TutorialScenario>("Assets/Data/FirstDraw.asset"));
