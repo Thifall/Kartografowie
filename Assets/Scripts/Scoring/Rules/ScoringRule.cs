@@ -8,12 +8,12 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules
 {
     public abstract class ScoringRule
     {
-        private readonly string RuleName;
+        public string Key { get; }
         private readonly string RuleDescription;
 
         public ScoringRule(string ruleName, string ruleDescription)
         {
-            RuleName = ruleName;
+            Key = ruleName;
             RuleDescription = ruleDescription;
         }
 
@@ -27,7 +27,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules
         }
         public string GetName()
         {
-            return GameText.Get(RuleName);
+            return GameText.Get(Key);
         }
 
         protected List<List<GridCell>> GetClusters(GridManager gridManager, CellType cellType)
@@ -50,7 +50,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules
                     if (visited.Contains(currentSquare)) continue;
                     cluster.Add(typedSquares[currentSquare]);
                     visited.Add(currentSquare);
-                    // Sprawdzamy sąsiednie kwadraty
+
                     foreach (var direction in new Vector2Int[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
                     {
                         var neighbor = currentSquare + direction;

@@ -24,6 +24,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         static readonly string[] Hues = { "ACCA68", "F0C354", "E18D51", "87C6DD" };
         static readonly string[] Terrain = { "", "terrain.forest", "terrain.field", "terrain.village", "terrain.water", "", "", "scoring.monsters" };
         DeckManager deck;
+        DeckView deckView;
         ScoreManager scores;
         ShapePreview preview;
         ShapeSelector selector;
@@ -91,7 +92,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             float max = 30, string color = Ink, bool alignLeft = false)
         {
             var t = Box(parent,"Label",x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
-            t.font = scores.TotalScore.font;
+            t.font = actionText.font;
             t.fontSharedMaterial = typeMaterial;
             t.color = Tint(color);
             t.alignment = alignLeft ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center;
@@ -110,7 +111,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             var b = r.gameObject.AddComponent<Button>();
             b.targetGraphic = r.GetComponent<Image>();
             b.image.raycastTarget = true;
-            b.onClick.AddListener(click);
+            if (click != null) b.onClick.AddListener(click);
             b.navigation = new Navigation { mode = Navigation.Mode.None };
             Label(r,title,.03f,.06f,.94f,.88f,32,Cream).fontStyle = FontStyles.Bold;
             return b;
@@ -128,6 +129,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         IEnumerator Start()
         {
             deck = FindAnyObjectByType<DeckManager>();
+            deckView = FindAnyObjectByType<DeckView>();
             preview = FindAnyObjectByType<ShapePreview>();
             scores = FindAnyObjectByType<ScoreManager>();
             selector = FindAnyObjectByType<ShapeSelector>();
@@ -136,7 +138,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             while (scores.Context == null || !preview.Ready) yield return null;
             grid = FindAnyObjectByType<GridManager>();
             mapPreview.SetActive(false);
-            menu.onClick.AddListener(()=>SceneManager.LoadScene("Main"));
+            menu.onClick.AddListener(ExitSession);
             action.onClick.AddListener(Act);
             stack.onClick.AddListener(Act);
             rotate.onClick.AddListener(preview.RotateShape);
@@ -144,7 +146,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             review.onClick.AddListener(()=>{ reviewing=true; summary.SetActive(false); });
             advance.onClick.AddListener(()=>{ reviewing=false; summary.SetActive(false); });
             ready = true;
-            typeMaterial = new Material(scores.TotalScore.font.material);
+            typeMaterial = new Material(actionText.font.material);
             typeMaterial.SetColor("_FaceColor",Color.white);
 
             foreach (var cell in grid.GetAvailableEmptySquares())
@@ -155,6 +157,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             }
             RefreshSeason();
             ShowCard();
+            if (deck.Tutorial != null) CreateTutorialOverlay();
         }
 
         void FitMap()
@@ -191,8 +194,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             fill.color = Tint(Hues[season]);
         }
 
-        bool Ambush => !dismissed && deck.CurrentView != null && deck.CurrentCard is AmbushCard;
-        bool Ruins => deck.CurrentView != null && deck.CurrentCard.IsRuins;
+        bool Ambush => !dismissed && deck.CurrentCard != null && deck.CurrentCard is AmbushCard;
+        bool Ruins => deck.CurrentCard != null && deck.CurrentCard.IsRuins;
         bool Selecting => deck.Resolving && !Ambush;
 
         void ShowCard()
@@ -200,13 +203,13 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             Clear(terrainRow);
             Clear(shapeRow);
             choices.Clear();
-            lastView = deck.CurrentView;
+            lastView = deckView.CurrentView;
             lastResolving = deck.Resolving;
             var title = Progress.Finished ? GameText.Get("game.end") : Ambush ? GameText.Get("game.ambush") : Ruins ? GameText.Get("game.ruins") : GameText.Get("game.explore");
             heading.text=title;
             heading.color=Tint(Ambush?Red:Ink);
             drawPanel.SetActive(!Progress.Finished && !Ambush && !Selecting);
-            choicePanel.SetActive(!Progress.Finished && Selecting);
+            choicePanel.SetActive(!Progress.Finished && Selecting && deck.Tutorial == null);
             endPanel.SetActive(Progress.Finished);
             ambushPanel.SetActive(!Progress.Finished && Ambush);
             ruinsNotice.SetActive(Ruins);
@@ -217,7 +220,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 rating.text=GameText.Format("game.rating", scores.Result.Rating);
             }
             else if (Ambush) ambushName.text=deck.CurrentCard.CardName;
-            else if (Selecting) ShowChoices();
+            else if (Selecting && deck.Tutorial == null) ShowChoices();
         }
 
         static void Icon(Transform parent, CellType type, float x,float y,float w,float h)
@@ -232,29 +235,30 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             var card = deck.CurrentCard;
             cardName.text=card.CardName;
             cost.text=GameText.Format("game.cost", card.TimeValue);
-            var terrains = lastView.TerrainBindings.Where(b=>b.button.gameObject.activeSelf).ToArray();
+            var terrains = preview.ForcedSquare
+                ? new[] { CellType.Forest, CellType.Field, CellType.Village, CellType.Water, CellType.Monster }
+                : card.availableTerrains;
             float width = Mathf.Min(.36f,.91f/terrains.Length);
             for (int i=0;i<terrains.Length;i++)
             {
-                var binding = terrains[i];
+                var terrain = terrains[i];
                 var b = Control(terrainRow,"",.5f+(i-terrains.Length*.5f)*width,0,width-.012f,1,
-                    ()=>binding.button.onClick.Invoke());
-                Icon(b.transform,binding.terrain,.18f,.06f,.64f,.57f);
-                Label(b.transform,GameText.Get(Terrain[(int)binding.terrain]),.02f,.65f,.96f,.31f,21,Cream);
-                choices.Add((b.image,()=>preview.SelectedTerrain==binding.terrain));
+                    ()=>deck.terrainSelectedEvent.RaiseEvent(terrain));
+                Icon(b.transform,terrain,.18f,.06f,.64f,.57f);
+                Label(b.transform,GameText.Get(Terrain[(int)terrain]),.02f,.65f,.96f,.31f,21,Cream);
+                choices.Add((b.image,()=>preview.SelectedTerrain==terrain));
             }
             var shapes = preview.ForcedSquare ? new[]{preview.ForcedPrefab} : card.availableShapes;
             for (int i=0;i<shapes.Length;i++)
             {
                 var prefab = shapes[i];
-                var original = lastView.shapeButtons[i];
                 var button = Control(shapeRow,"",.5f+(i-shapes.Length*.5f)*.45f,0,.43f,1,
-                    ()=>original.onClick.Invoke());
-                button.name = "Kształt " + (i+1);
+                    ()=>deck.shapeSelectedEvent.RaiseEvent(prefab));
+                button.name = "Shape " + (i+1);
                 choices.Add((button.image,()=>selector.GetSelectedShape()==prefab));
                 var shape = prefab.GetComponent<Shape>();
                 ShapeIcon(button.transform,prefab.transform,shape.IsBonusShape);
-                if (shape.IsBonusShape && lastView.bonusShapeCoin != null)
+                if (shape.IsBonusShape && lastView && lastView.bonusShapeCoin != null)
                 {
                     var bonus = (RectTransform)lastView.bonusShapeCoin.transform;
                     bonus.SetParent(button.transform,false);
@@ -270,28 +274,69 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             if (points.Length==0) return;
             var bounds = new Bounds(points[0],Vector3.zero);
             foreach (var point in points) bounds.Encapsulate(point);
-            var space = Box(parent,"Ikona",.04f,.08f,bonus?.69f:.92f,.84f);
-            var area = Box(space,"Kształt",0,0,1,1);
+            var space = Box(parent,"Icon",.04f,.08f,bonus?.69f:.92f,.84f);
+            var area = Box(space,"Shape",0,0,1,1);
             var fit = area.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fit.aspectRatio = (bounds.size.x+1.4f)/(bounds.size.y+1.4f);
             float w = 1/(bounds.size.x+1.4f), h = 1/(bounds.size.y+1.4f);
             foreach (var p in points)
-                Box(area,"Pole",(p.x-bounds.min.x+.25f)*w,(bounds.max.y-p.y+.25f)*h,.9f*w,.9f*h,Cream);
+                Box(area,"Cell",(p.x-bounds.min.x+.25f)*w,(bounds.max.y-p.y+.25f)*h,.9f*w,.9f*h,Cream);
+        }
+
+        TutorialOverlay tutorial;
+        bool leaving;
+        int lastDrawFrame = -1;
+
+        void CreateTutorialOverlay()
+        {
+            var panel = Box(root, "TutorialOverlay", .26f, .32f, .48f, .35f, Wood);
+            var title = Label(panel, "", .05f, .06f, .9f, .2f, 38, Gold);
+            var body = Label(panel, "", .06f, .28f, .88f, .38f, 27, Cream);
+            var next = Control(panel, GameText.Get("actions.continue"), .24f, .72f, .52f, .21f, null);
+            next.name = "ContinueButton";
+            tutorial = new TutorialOverlay(deck, panel.gameObject, title, body, next, action, ExitSession);
+        }
+
+        void ExitSession()
+        {
+            if (leaving) return;
+            leaving = true;
+            SceneManager.LoadScene("MainMenu");
+        }
+
+        void Update()
+        {
+            if (!ready || leaving) return;
+            if (Input.GetKeyDown(KeyCode.Space)) PrimaryShortcut();
+        }
+
+        public void PrimaryShortcut()
+        {
+            if (ready && !leaving) Act();
         }
 
         void Act()
         {
+            if (leaving) return;
+            if (deck.Tutorial != null)
+            {
+                if (!deck.Allows(GameCommand.Draw)) return;
+                deck.DrawCard();
+                ShowCard();
+                tutorial.Refresh();
+                return;
+            }
             if (reviewing) { reviewing=false; summary.SetActive(true); return; }
             if (summary.activeSelf) return;
             if (!action.interactable) return;
-            if (Progress.Finished) { SceneManager.LoadScene("Basic Single Player"); return; }
+            if (Progress.Finished) { leaving = true; SessionConfig.Launch(); return; }
             if (Selecting) { preview.ConfirmPending(); return; }
             if (Ambush) { dismissed = true; ShowCard(); return; }
             if (Progress.AtLimit)
             {
                 int ended = season;
-                deck.seasonManager.NextSeason();
+                if (!deck.EndSeason()) return;
                 history.Clear();
                 RefreshSeason();
                 if (!Progress.Finished) SeasonSummary(ended);
@@ -299,9 +344,11 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 ShowCard();
                 return;
             }
+            if (!deck.Allows(GameCommand.Draw) || lastDrawFrame == Time.frameCount) return;
+            lastDrawFrame = Time.frameCount;
             dismissed = false;
             deck.DrawCard();
-            if (deck.CurrentView != lastView) history.Insert(0,deck.CurrentCard.CardName);
+            if (deckView.CurrentView != lastView) history.Insert(0,deck.CurrentCard.CardName);
             ShowCard();
         }
 
@@ -326,9 +373,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             if (!ready) return;
             if (size!=root.rect.size) FitMap();
             if (season!=(int)Progress.Current) RefreshSeason();
-            if (deck.CurrentView!=lastView || deck.Resolving!=lastResolving)
+            if (deckView.CurrentView!=lastView || deck.Resolving!=lastResolving)
             {
-                if (deck.CurrentView!=lastView) dismissed=false;
+                if (deckView.CurrentView!=lastView) dismissed=false;
                 ShowCard();
             }
             if (scores.Coins!=lastCoins)
@@ -351,6 +398,13 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 (preview.ForcedSquare?GameText.Get("game.forced"):GameText.Get("game.click")) :
                 Progress.AtLimit?GameText.Get("game.limit"):"";
             action.interactable = !deck.Resolving || (Selecting && preview.CanConfirm);
+            stack.interactable = action.interactable;
+            if (deck.Tutorial != null)
+            {
+                action.interactable = stack.interactable = deck.Allows(GameCommand.Draw);
+                actionText.text = GameText.Get("tutorial.next");
+                return;
+            }
             actionText.text = reviewing?GameText.Get("actions.return_to_summary"):Progress.Finished?GameText.Get("actions.new_game"):Ambush?GameText.Get("actions.continue"):
                 Selecting?GameText.Get("actions.confirm"):Progress.AtLimit?GameText.Get("actions.show_score"):Ruins?GameText.Get("actions.draw_next"):GameText.Get("actions.draw_card");
         }

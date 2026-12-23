@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 3413919995410070662}
   - component: {fileID: 880504512232708020}
   m_Layer: 5
-  m_Name: TerainsPanel
+  m_Name: TerrainsPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

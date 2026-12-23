@@ -56,17 +56,15 @@ namespace Kartografowie.TestsPlayMode
                 var layout = Find<LayoutSetup>();
                 layout.mapVariants = new[] { layout.mapVariants[variantB ? 1 : 0] };
                 Find<ScoreManager>().InitialDeal = new ScoringRule[]
-                    { new LesnaWarta(), new PolnyStaw(), new Kolonia(), new Pogranicze() };
+                    { new ForestWatchRule(), new FieldPondRule(), new ColonyRule(), new BorderlandsRule() };
                 var deck = Find<DeckManager>();
                 var cards = deck.deck.ToList();
                 var goblins = deck.ambushDeck.Single(c => c.CardId == "goblin_attack");
-                deck.ambushDeck.Clear();
-                // Only disable the shuffle. Use the existing card assets and the normal turn pipeline.
-                deck.GameMode = GameMode.Tutorial;
-                deck.deck = Order.Select(name => cards.Single(c => c.CardId == name)).ToList();
+                var ordered = Order.Select(id => cards.Single(c => c.CardId == id)).ToList();
                 if (!fallback)
-                    deck.deck.InsertRange(0, new DiscoveryCard[] { cards.First(c => c.IsRuins), goblins,
+                    ordered.InsertRange(0, new DiscoveryCard[] { cards.First(c => c.IsRuins), goblins,
                         cards.Single(c => c.CardId == "rift") });
+                deck.UseOrderedDeck(ordered);
             }
             SceneManager.sceneLoaded += Configure;
             try { yield return LoadGame(); }
@@ -95,6 +93,78 @@ namespace Kartografowie.TestsPlayMode
             return string.Join("/", Enumerable.Range(0,11).Select(y =>
                 new string(Enumerable.Range(0,11).Select(x =>
                     ".LPVWGXM"[(int)grid.GetSquareByPosition(new Vector2Int(x,y)).CurrentCellType]).ToArray())));
+        }
+
+        [UnityTest]
+        public IEnumerator RepeatedPrimaryActionCannotSkipRuins()
+        {
+            yield return Scenario(false, false);
+            var desk = Find<CartographerDesk>();
+            var deck = Find<DeckManager>();
+            desk.PrimaryShortcut();
+            GameObject.Find("PrimaryActionButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.AreEqual(TurnPhase.AwaitingRuinsCard, deck.Phase);
+            Assert.AreEqual(1, deck.Drawn.Count);
+            Assert.IsTrue(deck.CurrentCard.IsRuins);
+        }
+
+        [UnityTest]
+        public IEnumerator SoloCanResolveMovesAndScoreWithoutCanvas()
+        {
+            yield return Scenario(false, true);
+            foreach (var canvas in Object.FindObjectsByType<Canvas>())
+                Object.Destroy(canvas.rootCanvas.gameObject);
+            yield return null;
+            Assert.IsNull(Object.FindAnyObjectByType<Canvas>());
+            var deck = Find<DeckManager>();
+            var score = Find<ScoreManager>();
+            var grid = Find<GridManager>();
+            var preview = Find<ShapePreview>();
+            deck.DrawCard();
+            Assert.AreEqual("farmland", deck.CurrentCard.CardId);
+            preview.ConfirmAt(new Vector3(-999, -999));
+            Assert.IsFalse(preview.WasShapePlaced());
+            Place(0, 0);
+            yield return WaitForTurn(deck);
+            Assert.AreEqual(1, score.Coins);
+            foreach (var season in System.Enum.GetValues(typeof(Seasons)))
+            {
+                Assert.AreEqual(season, deck.seasonManager.Progress.Current);
+                deck.seasonManager.ProgressSeason(8);
+                Assert.IsTrue(deck.EndSeason());
+                Assert.IsFalse(deck.EndSeason());
+                if (deck.Finished) break;
+                deck.DrawCard();
+                foreach (var cell in grid.GetAvailableEmptySquares())
+                {
+                    preview.SelectPosition(cell.transform.position);
+                    if (preview.CanConfirm) break;
+                }
+                preview.ConfirmPending();
+                yield return WaitForTurn(deck);
+            }
+            Assert.IsTrue(deck.Finished);
+            Assert.AreEqual(score.Context.TotalScore - 89, score.Result.Rating);
+        }
+
+        [UnityTest]
+        public IEnumerator ReconnectingViewsDoesNotAwardAnotherCoin()
+        {
+            yield return Scenario(false, true);
+            var view = Find<DeckView>();
+            var coins = Find<CoinTrackerUI>();
+            var deck = Find<DeckManager>();
+            view.enabled = coins.enabled = false;
+            deck.DrawCard();
+            Place(0, 0);
+            yield return WaitForTurn(deck);
+            var score = Find<ScoreManager>();
+            Assert.AreEqual(1, score.Coins);
+            view.enabled = coins.enabled = true;
+            yield return null;
+            Assert.NotNull(view.CurrentView);
+            Assert.AreEqual(1, score.Coins);
+            Assert.NotNull(coins.transform.GetChild(0).GetComponent<Animator>());
         }
 
         [UnityTest]
@@ -137,7 +207,7 @@ namespace Kartografowie.TestsPlayMode
             var eventChannel = Find<ScoreManager>().ShapeDrawnEvent;
             bool noBonus = false;
             void Observe(Shapes.Shape shape) => noBonus = shape == null || !shape.IsBonusShape;
-            var buttons = deck.CurrentView.TerrainBindings.Where(b => b.button.gameObject.activeSelf).ToList();
+            var buttons = Find<DeckView>().CurrentView.TerrainBindings.Where(b => b.button.gameObject.activeSelf).ToList();
             Assert.AreEqual(5, buttons.Count);
             foreach (var binding in buttons)
             {
@@ -145,7 +215,7 @@ namespace Kartografowie.TestsPlayMode
                 binding.button.onClick.Invoke();
                 Assert.AreEqual(binding.terrain, preview.SelectedTerrain);
             }
-            deck.CurrentView.TerrainButton(CellType.Water).onClick.Invoke();
+            Find<DeckView>().CurrentView.TerrainButton(CellType.Water).onClick.Invoke();
             eventChannel.OnShapeDrawn += Observe;
             try
             {
@@ -160,7 +230,7 @@ namespace Kartografowie.TestsPlayMode
                 grid.GetSquareByPosition(new Vector2Int(x,0)).CellState.SetCellType(CellType.Default);
             deck.DrawCard();
             Assert.IsFalse(preview.ForcedSquare);
-            Assert.AreEqual(2, deck.CurrentView.TerrainBindings.Count(b => b.button.gameObject.activeSelf));
+            Assert.AreEqual(2, Find<DeckView>().CurrentView.TerrainBindings.Count(b => b.button.gameObject.activeSelf));
         }
 
         [UnityTest]
@@ -170,7 +240,7 @@ namespace Kartografowie.TestsPlayMode
             var deck = Find<DeckManager>();
             var preview = Find<ShapePreview>();
             var grid = Find<GridManager>();
-            var action = GameObject.Find("Akcja").GetComponent<UnityEngine.UI.Button>();
+            var action = GameObject.Find("PrimaryActionButton").GetComponent<UnityEngine.UI.Button>();
             var label = action.GetComponentInChildren<TMPro.TextMeshProUGUI>();
             Assert.AreEqual("Dobierz kartę",label.text);
             action.onClick.Invoke();
@@ -195,11 +265,11 @@ namespace Kartografowie.TestsPlayMode
             Assert.AreEqual("Zobacz punktację",label.text);
             action.onClick.Invoke();
             yield return null;
-            Assert.NotNull(GameObject.Find("Podsumowanie"));
-            GameObject.Find("Rozpocznij lato").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.NotNull(GameObject.Find("SeasonSummary"));
+            GameObject.Find("StartSeasonButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return null;
-            Assert.IsNull(GameObject.Find("Podsumowanie"));
-            Assert.AreEqual(Seasons.Lato,deck.seasonManager.Progress.Current);
+            Assert.IsNull(GameObject.Find("SeasonSummary"));
+            Assert.AreEqual(Seasons.Summer,deck.seasonManager.Progress.Current);
             Assert.AreEqual(0,deck.seasonManager.Progress.Elapsed);
         }
 
@@ -208,7 +278,7 @@ namespace Kartografowie.TestsPlayMode
         {
             foreach (bool variantB in new[] { false, false, true, true })
             {
-                yield return SceneManager.LoadSceneAsync("Main");
+                yield return SceneManager.LoadSceneAsync("MainMenu");
                 yield return Scenario(variantB, false);
                 var deck = Find<DeckManager>();
                 var score = Find<ScoreManager>();
@@ -224,9 +294,11 @@ namespace Kartografowie.TestsPlayMode
                 Assert.IsNull(GameObject.Find("SoloSummary"));
                 deck.DrawCard();
                 Assert.IsTrue(preview.RequiresRuins);
+                Assert.AreEqual(TurnPhase.AwaitingRuinsCard, deck.Phase);
                 deck.DrawCard();
                 yield return WaitForTurn(deck);
                 Assert.IsTrue(preview.RequiresRuins);
+                Assert.AreEqual(TurnPhase.AwaitingRuinsCard, deck.Phase);
                 deck.DrawCard();
                 Place(variantB ? 2 : 1, 8);
                 yield return WaitForTurn(deck);
@@ -241,7 +313,7 @@ namespace Kartografowie.TestsPlayMode
                     {
                         if (turn > 0) deck.DrawCard();
                         Assert.AreEqual(Order[turn], deck.CurrentCard.CardId);
-                        if (turn == 1) deck.CurrentView.TerrainButton(CellType.Water).onClick.Invoke();
+                        if (turn == 1) Find<DeckView>().CurrentView.TerrainButton(CellType.Water).onClick.Invoke();
                         var xy = move.Split(',').Select(int.Parse).ToArray();
                         Place(xy[0], xy[1]);
                         deck.DrawCard();
@@ -250,8 +322,10 @@ namespace Kartografowie.TestsPlayMode
                         turn++;
                     }
                     Assert.AreEqual(expected.Board, Snapshot(grid), $"Variant B={variantB}, season {i}");
-                    deck.seasonManager.seasonProgressSlider.value = 0;
-                    deck.DrawCard();
+                    Find<SeasonView>().seasonProgressSlider.value = 0;
+                    Assert.IsTrue(deck.EndSeason());
+                    Assert.IsFalse(deck.EndSeason());
+                    if (!deck.Finished) deck.DrawCard();
                     var keys = new[] { (Edicts)i, (Edicts)((i+1)%4), Edicts.Coins, Edicts.Monsters };
                     var panel = Object.FindObjectsByType<ScoreUpdater>().Single(p => p.season == (Seasons)i);
                     for (int j = 0; j < keys.Length; j++)

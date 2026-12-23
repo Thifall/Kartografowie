@@ -1,0 +1,68 @@
+using System;
+using System.Linq;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
+using Kartografowie.Cards;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Kartografowie.General
+{
+    // Only the menu request crosses a scene boundary. Consume it before any Start runs.
+    public static class SessionConfig
+    {
+        private static TutorialScenario _pending;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Reset() => _pending = null;
+
+        public static void Launch(TutorialScenario tutorial = null)
+        {
+            _pending = tutorial;
+            SceneManager.LoadScene("Gameplay");
+        }
+
+        internal static TutorialScenario Consume()
+        {
+            var scenario = _pending;
+            _pending = null;
+            return scenario;
+        }
+    }
+
+    [CreateAssetMenu(menuName = "Gameplay/Tutorial Scenario")]
+    public sealed class TutorialScenario : ScriptableObject
+    {
+        [SerializeField] private int _mapIndex;
+        [SerializeField] private string[] _edictKeys;
+        [SerializeField] private DiscoveryCard[] _cards;
+        [SerializeField] private string _expectedFirstCard;
+
+        public void ValidateDraw()
+        {
+            if (_cards == null || _cards.Length == 0 || _cards.Any(c => !c) ||
+                _cards[0].CardId != _expectedFirstCard || _cards[0].IsRuins || _cards[0] is AmbushCard ||
+                _cards[0].availableShapes == null || _cards[0].availableShapes.Length == 0 ||
+                _cards[0].availableShapes.Any(shape => !shape) ||
+                _cards[0].availableTerrains == null || _cards[0].availableTerrains.Length == 0)
+                throw new InvalidOperationException($"DrawFirstCard: invalid card sequence for {_expectedFirstCard}.");
+        }
+
+        internal TutorialController Configure(DeckManager deck, LayoutSetup layout, ScoreManager score)
+        {
+            if (!layout || !score || layout.mapVariants == null || _mapIndex < 0 || _mapIndex >= layout.mapVariants.Length || !layout.mapVariants[_mapIndex])
+                throw new InvalidOperationException("Welcome: invalid map index.");
+            var groups = ScoreManager.RuleGroups();
+            var rules = groups.SelectMany(group => group).ToDictionary(rule => rule.Key);
+            if (_edictKeys == null || _edictKeys.Length != 4 || _edictKeys.Any(k => string.IsNullOrEmpty(k) || !rules.ContainsKey(k)) ||
+                groups.Any(group => group.Count(rule => _edictKeys.Contains(rule.Key)) != 1))
+                throw new InvalidOperationException("Welcome: expected one edict per family.");
+            ValidateDraw();
+
+            layout.mapVariants = new[] { layout.mapVariants[_mapIndex] };
+            score.InitialDeal = _edictKeys.Select(key => rules[key]).ToArray();
+            deck.UseOrderedDeck(_cards);
+            return new TutorialController(_expectedFirstCard);
+        }
+    }
+}

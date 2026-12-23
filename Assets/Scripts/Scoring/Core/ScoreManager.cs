@@ -9,7 +9,6 @@ using Kartografowie.Assets.Scripts.Scoring.Rules.Villages;
 using Kartografowie.General;
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 namespace Kartografowie.Assets.Scripts.Scoring.Core
@@ -21,7 +20,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         public OnScoreUpdatedEventSO OnScoreUpdated;
         public ShapeDrawnEventSO ShapeDrawnEvent;
         public OnCoinAddedEventSO OnCoinAddedEvent;
-        public TextMeshProUGUI TotalScore;
+        public event System.Action Changed;
 
         private ScoringContext _scoringContext;
         private GridManager _gridManager;
@@ -63,15 +62,17 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         public IReadOnlyList<ScoringRule> InitialDeal { private get; set; }
         private readonly MonsterPenaltyRule monsters = new();
 
+        internal static ScoringRule[][] RuleGroups() => new ScoringRule[][]
+            {
+                new ScoringRule[] { new MountainWildsRule(), new ForestWatchRule(), new ForestTowerRule(), new GroveRule() },
+                new ScoringRule[] { new MageValleyRule(), new FieldPondRule(), new WideShoreRule(), new GoldenGranaryRule() },
+                new ScoringRule[] { new ColonyRule(), new FortificationsRule(), new GreatCityRule(), new FertilePlainsRule() },
+                new ScoringRule[] { new HideoutsRule(), new BorderlandsRule(), new TradeRouteRule(), new LostLandsRule() }
+            };
+
         private static ScoringRule[] Deal()
         {
-            var groups = new ScoringRule[][]
-            {
-                new ScoringRule[] { new GorskieOstepy(), new LesnaWarta(), new LesnaWieza(), new Zagajnik() },
-                new ScoringRule[] { new DolinaMagow(), new PolnyStaw(), new RozlegleNabrzeze(), new ZlotySpichlerz() },
-                new ScoringRule[] { new Kolonia(), new Umocnienia(), new WielkieMiasto(), new ZyzneRowniny() },
-                new ScoringRule[] { new Kryjowki(), new Pogranicze(), new TraktHandlowy(), new UtraconeWlosci() }
-            };
+            var groups = RuleGroups();
             var cards = new ScoringRule[groups.Length];
             for (int i = 0; i < groups.Length; i++)
             {
@@ -91,7 +92,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
 
         private void OnSeasonEnd(Seasons endingSeason, bool isGameOver)
         {
-            if (Result != null) return;
+            if (Result != null || Context.Scores.ContainsKey((endingSeason, Edicts.Coins))) return;
             void Record(Edicts key, int points)
             {
                 Context.SetScore(endingSeason, key, points);
@@ -102,11 +103,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
                 Record(slot, Context.Cards[slot].CalculateScore(_gridManager));
             Record(Edicts.Monsters, monsters.CalculateScore(_gridManager));
             Record(Edicts.Coins, _coinTracker.CoinsCount);
-            TotalScore.text = GameText.Format("game.score", Context.TotalScore);
-            if (!isGameOver) return;
-            Result = SoloResult.From(Context);
-            TotalScore.text = GameText.Format("game.solo", Result.Rating);
-            UI.SoloSummary.Show(TotalScore, Result);
+            if (isGameOver) Result = SoloResult.From(Context);
+            Changed?.Invoke();
         }
     }
 }

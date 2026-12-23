@@ -1,5 +1,7 @@
 # Zależności prezentacji rozgrywki
 
+Poniższy audyt opisuje stan historyczny. Obecnie `MainMenu` otwiera `Gameplay` w obu trybach. Obiekt `GameplaySession` zawiera DeckManager, SeasonManager i ScoreManager. DeckView, SeasonView i ScoreView łączą te komponenty ze starszymi kontrolkami. Test `SoloCanResolveMovesAndScoreWithoutCanvas` sprawdza niezależność rozgrywki od Canvas.
+
 Stan odniesienia z `0630780`. W scenie `Basic Single Player` obiekt `UI` zawiera widoczny stół i grupę „Powiązania logiki”. Grupa ma przezroczysty CanvasGroup, ale jej skrypty nadal obsługują zdarzenia. W `TutorialScene` analogiczne kontrolki są widoczne.
 
 ## Mapa zależności

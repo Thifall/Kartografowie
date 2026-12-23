@@ -35,7 +35,7 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
             if (spriteRenderer == null)
                 spriteRenderer = GetComponent<SpriteRenderer>();
 
-            UpdateVisualFromState(); // Aktualizuje kolor po zmianie wartoœci w Inspectorze
+            UpdateVisualFromState();
         }
 
         private void UpdateVisualFromState()
@@ -92,14 +92,14 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
                 t += Time.deltaTime;
                 float normalized = t / _animationRevealDuration;
 
-                // Lerp przezroczystoœci i skali
+
                 spriteRenderer.color = Color.Lerp(startColor, endColor, normalized);
-                transform.localScale = Vector3.Lerp(originalScale, targetScale, Mathf.Sin(normalized * Mathf.PI)); // pulsuj¹cy efekt
+                transform.localScale = Vector3.Lerp(originalScale, targetScale, Mathf.Sin(normalized * Mathf.PI));
 
                 yield return null;
             }
 
-            // Upewnij siê, ¿e wartoœci koñcowe s¹ dok³adne
+
             spriteRenderer.color = endColor;
             transform.localScale = originalScale;
 

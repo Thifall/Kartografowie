@@ -29,7 +29,7 @@ namespace Kartografowie.TestsEditorMode
                 Assert.IsTrue(progress.Advance());
             }
             Assert.IsTrue(progress.Finished);
-            Assert.AreEqual(Seasons.Zima, progress.Current);
+            Assert.AreEqual(Seasons.Winter, progress.Current);
             Assert.IsFalse(progress.Advance());
             Assert.IsFalse(progress.Advance());
         }
@@ -38,7 +38,7 @@ namespace Kartografowie.TestsEditorMode
         [TestCase(true, 10, 6, 5, 9)]
         public void EdictPairs(bool swap, int spring, int summer, int autumn, int winter)
         {
-            ScoringRule[] cards = { new Zagajnik(), new PolnyStaw(), new Kolonia(), new Kryjowki() };
+            ScoringRule[] cards = { new GroveRule(), new FieldPondRule(), new ColonyRule(), new HideoutsRule() };
             var deal = cards.ToArray();
             if (swap) (deal[0], deal[3]) = (deal[3], deal[0]);
             var context = new ScoringContext(deal);

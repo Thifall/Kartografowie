@@ -4,6 +4,9 @@ using System.Linq;
 using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.Assets.Scripts.Scoring.UI;
 using Kartografowie.Cards;
+using Kartografowie.General;
+using Kartografowie.Assets.Scripts.Shapes;
+using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.Shapes;
 using NUnit.Framework;
 using UnityEngine;
@@ -30,37 +33,80 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator ExitingMidLessonDoesNotLockSolo()
+        {
+            yield return SceneManager.LoadSceneAsync("MainMenu");
+            Click(GameObject.Find("TutorialButton").GetComponent<Button>());
+            yield return ExpectScene("Gameplay");
+            Click(GameObject.Find("ContinueButton").GetComponent<Button>());
+            Click(GameObject.Find("Menu").GetComponent<Button>());
+            yield return ExpectScene("MainMenu");
+            Click(GameObject.Find("PlayButton").GetComponent<Button>());
+            yield return ExpectScene("Gameplay");
+            Assert.IsNull(Find<DeckManager>().Tutorial);
+            Assert.IsNull(GameObject.Find("TutorialOverlay"));
+            Click(GameObject.Find("PrimaryActionButton").GetComponent<Button>());
+            Assert.AreEqual(1, Find<DeckManager>().Drawn.Count);
+        }
+
+        [UnityTest]
         public IEnumerator TutorialReturnsToMenuTwice()
         {
-            yield return SceneManager.LoadSceneAsync("Main");
+            yield return SceneManager.LoadSceneAsync("MainMenu");
+            string initial = null;
             for (int i = 0; i < 2; i++)
             {
                 Click(GameObject.Find("TutorialButton").GetComponent<Button>());
-                yield return ExpectScene("TutorialScene");
+                yield return ExpectScene("Gameplay");
                 var deck = Find<DeckManager>();
-                Assert.AreEqual(General.GameMode.Tutorial, deck.GameMode);
-                var draw = deck.GetComponent<Button>();
+                Assert.AreEqual(GameMode.Tutorial, deck.GameMode);
+                var state = Snapshot(Find<GridManager>()) + string.Join("|",
+                    Find<ScoreManager>().Context.Cards.OrderBy(p => p.Key).Select(p => p.Value.Key));
+                if (initial == null) initial = state;
+                Assert.AreEqual(initial, state);
+                var desk = Find<CartographerDesk>();
+                var draw = GameObject.Find("PrimaryActionButton").GetComponent<Button>();
                 var next = GameObject.Find("ContinueButton").GetComponent<Button>();
                 Assert.IsFalse(draw.IsInteractable());
+                draw.onClick.Invoke();
+                desk.PrimaryShortcut();
+                deck.DrawCard();
+                Assert.AreEqual(0, deck.seasonManager.Progress.Elapsed);
+                Assert.IsEmpty(deck.Drawn);
                 Click(next);
-                Assert.IsFalse(draw.IsInteractable());
+                Click(next);
+                Assert.AreEqual(TutorialStep.ExplainDraw, deck.Tutorial.Step);
+                yield return new WaitForSecondsRealtime(.35f);
                 Click(next);
                 Assert.IsFalse(next.isActiveAndEnabled);
-                Click(draw);
-                Assert.AreSame(deck.deck[0], deck.CurrentCard);
-                Assert.IsFalse(draw.IsInteractable());
+                Assert.IsFalse(deck.Tutorial.CardDrawn("unexpected"));
+                Assert.AreEqual(TutorialStep.DrawFirstCard, deck.Tutorial.Step);
+                if (i == 0) Click(draw);
+                else desk.PrimaryShortcut();
+                draw.onClick.Invoke();
+                desk.PrimaryShortcut();
+                Assert.AreEqual(1, deck.Drawn.Count);
+                Assert.AreEqual("farmland", deck.CurrentCard.CardId);
+                Assert.AreEqual(TutorialStep.Complete, deck.Tutorial.Step);
+                Assert.IsFalse(deck.Allows(GameCommand.Place));
+                Assert.IsFalse(deck.EndSeason());
+                Find<ShapePreview>().ConfirmAt(Vector3.zero);
+                Assert.IsFalse(Find<ShapePreview>().WasShapePlaced());
+                yield return new WaitForSecondsRealtime(.35f);
                 Click(next);
-                yield return ExpectScene("Main");
+                yield return ExpectScene("MainMenu");
             }
             Click(GameObject.Find("SettingsButton").GetComponent<Button>());
             yield return ExpectScene("Settings");
             Click(Object.FindObjectsByType<Button>().Single(b => b.onClick.GetPersistentEventCount()>0 &&
                 b.onClick.GetPersistentMethodName(0) == "LoadScene"));
-            yield return ExpectScene("Main");
+            yield return ExpectScene("MainMenu");
             Click(GameObject.Find("PlayButton").GetComponent<Button>());
-            yield return ExpectScene("Basic Single Player");
+            yield return ExpectScene("Gameplay");
             var manager = Find<DeckManager>();
-            Click(GameObject.Find("Akcja").GetComponent<Button>());
+            Assert.IsNull(manager.Tutorial);
+            Assert.IsNull(GameObject.Find("TutorialOverlay"));
+            Click(GameObject.Find("PrimaryActionButton").GetComponent<Button>());
             Assert.NotNull(manager.CurrentCard);
         }
 
@@ -76,14 +122,14 @@ namespace Kartografowie.TestsPlayMode
             {
                 card.ShapeIcons = icons;
                 foreach (var icon in icons) icon.name = "same-test-name";
-                deck.CurrentView.SetupCardUI(card);
+                Find<DeckView>().CurrentView.SetupCardUI(card);
                 yield return null;
                 yield return null;
                 var selector = Find<ShapeSelector>();
                 Assert.AreEqual(2, icons.Length);
                 for (int i = icons.Length - 1; i >= 0; i--)
                 {
-                    Click(GameObject.Find("Kształt " + (i+1)).GetComponent<Button>());
+                    Click(GameObject.Find("Shape " + (i+1)).GetComponent<Button>());
                     Assert.AreSame(card.availableShapes[i], selector.GetSelectedShape());
                 }
             }
@@ -97,12 +143,13 @@ namespace Kartografowie.TestsPlayMode
         [UnityTest]
         public IEnumerator MissingPreviewBlocksDrawing()
         {
-            var obj = new GameObject("DisconnectedDeck", typeof(RectTransform), typeof(Button));
+            var obj = new GameObject("DisconnectedDeck");
             var deck = obj.AddComponent<DeckManager>();
             LogAssert.Expect(LogType.Error, "DeckManager on DisconnectedDeck: missing ShapePreview reference.");
             yield return null;
             deck.DrawCard();
-            Assert.IsFalse(obj.GetComponent<Button>().interactable);
+            Assert.IsFalse(deck.enabled);
+            Assert.IsEmpty(deck.Drawn);
             Assert.IsNull(deck.CurrentCard);
             Object.Destroy(obj);
         }
@@ -114,7 +161,7 @@ namespace Kartografowie.TestsPlayMode
             var deck = Find<DeckManager>();
             Time.timeScale = 1;
             deck.DrawCard();
-            var card = deck.CurrentView.bonusShapeCoin.GetComponent<Animator>();
+            var card = Find<DeckView>().CurrentView.bonusShapeCoin.GetComponent<Animator>();
             Assert.IsTrue(card.gameObject.activeInHierarchy);
             var tracker = Find<CoinTrackerUI>();
             var channel = Find<ScoreManager>().OnCoinAddedEvent;
@@ -155,7 +202,7 @@ namespace Kartografowie.TestsPlayMode
             yield return new WaitForSeconds(1.8f);
             Assert.IsTrue(card.GetCurrentAnimatorStateInfo(0).IsName("GoldCoinRotation"));
             Assert.IsTrue(first.GetCurrentAnimatorStateInfo(0).IsName("Idle"));
-            deck.CurrentView.SetupCardUI(deck.deck.First(c => !c.bonusShape));
+            Find<DeckView>().CurrentView.SetupCardUI(deck.deck.First(c => !c.bonusShape));
             Assert.IsFalse(card.gameObject.activeSelf);
         }
     }
