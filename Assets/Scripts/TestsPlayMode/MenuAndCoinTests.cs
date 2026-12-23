@@ -161,7 +161,10 @@ namespace Kartografowie.TestsPlayMode
             var deck = Find<DeckManager>();
             Time.timeScale = 1;
             deck.DrawCard();
-            var card = Find<DeckView>().CurrentView.bonusShapeCoin.GetComponent<Animator>();
+            yield return null;
+            var card = Find<BonusCoinSpin>().GetComponent<Animator>();
+            Assert.AreEqual("Shape 1", card.transform.parent.name);
+            Assert.IsNull(GameObject.Find("Shape 2").GetComponentInChildren<BonusCoinSpin>());
             Assert.IsTrue(card.gameObject.activeInHierarchy);
             var tracker = Find<CoinTrackerUI>();
             var channel = Find<ScoreManager>().OnCoinAddedEvent;
@@ -202,8 +205,8 @@ namespace Kartografowie.TestsPlayMode
             yield return new WaitForSeconds(1.8f);
             Assert.IsTrue(card.GetCurrentAnimatorStateInfo(0).IsName("GoldCoinRotation"));
             Assert.IsTrue(first.GetCurrentAnimatorStateInfo(0).IsName("Idle"));
-            Find<DeckView>().CurrentView.SetupCardUI(deck.deck.First(c => !c.bonusShape));
-            Assert.IsFalse(card.gameObject.activeSelf);
+            Assert.IsTrue(deck.SelectShape(deck.ShapeOptions[1]));
+            Assert.AreEqual("Shape 1", card.transform.parent.name);
         }
     }
 }

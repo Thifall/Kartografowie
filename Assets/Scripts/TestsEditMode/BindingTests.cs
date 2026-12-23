@@ -16,6 +16,30 @@ namespace Kartografowie.TestsEditorMode
         private const string ViewPath = "Assets/Prefabs/cards/CurrentCard.prefab";
 
         [Test]
+        public void DeskControlsShareTheirPrefabSources()
+        {
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Gameplay.unity");
+            try
+            {
+                var desk = scene.GetRootGameObjects().SelectMany(r =>
+                    r.GetComponentsInChildren<Kartografowie.Assets.Scripts.Scoring.UI.CartographerDesk>(true)).Single();
+                var data = new SerializedObject(desk);
+                void Source(SerializedProperty field, string name)
+                {
+                    var item = (Component)field.objectReferenceValue;
+                    Assert.AreEqual($"Assets/Prefabs/Desk/{name}.prefab",
+                        PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(item), field.propertyPath);
+                }
+                foreach (var key in new[] { "action", "rotate", "flip", "advance", "menu", "review" })
+                    Source(data.FindProperty(key is "action" or "rotate" or "flip" ? "actions." + key : key), "DeskButton");
+                for (int i = 0; i < 4; i++)
+                    Source(data.FindProperty("frames").GetArrayElementAtIndex(i), "DeskFrame");
+                Source(data.FindProperty("fill"), "SeasonProgress");
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        [Test]
         public void IncorrectLessonCardReportsTheFailingStep()
         {
             var scenario = Object.Instantiate(AssetDatabase.LoadAssetAtPath<TutorialScenario>("Assets/Data/FirstDraw.asset"));
@@ -45,7 +69,7 @@ namespace Kartografowie.TestsEditorMode
                 Assert.IsTrue(root.gameObject.activeSelf);
                 Assert.AreEqual(scene, root.gameObject.scene);
                 Assert.IsTrue(((GameObject)data.FindProperty("mapPreview").objectReferenceValue).activeSelf);
-                Assert.IsTrue(((GameObject)data.FindProperty("drawPanel").objectReferenceValue).activeSelf);
+                Assert.IsTrue(((GameObject)data.FindProperty("exploration.drawPanel").objectReferenceValue).activeSelf);
                 Assert.IsFalse(((GameObject)data.FindProperty("summary").objectReferenceValue).activeSelf);
                 Assert.AreEqual(4, data.FindProperty("titles").arraySize);
                 Assert.AreEqual(5, data.FindProperty("totals").arraySize);

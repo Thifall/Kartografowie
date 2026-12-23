@@ -28,9 +28,10 @@ namespace Kartografowie.Assets.Scripts.Shapes
         public bool RequiresRuins => _requiresRuins;
         public bool Ready => _shapeValidator != null;
         public CellType SelectedTerrain => _currentCellType;
+        public float CellSize => _gridManager.GetSquareSize();
+        public GameObject SelectedShape => _shapeSelector.GetSelectedShape();
         public GameObject ForcedPrefab => _shapeSelector.GetSelectedShape();
         private bool _requiresRuins = false;
-        private bool _altPressed = false;
 
         private IEnumerator Start()
         {
@@ -49,7 +50,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
         internal System.Func<bool> PlacementAllowed { get; set; }
         private bool Locked => PlacementAllowed != null && !PlacementAllowed();
 
-        public bool ManualConfirmation { get; set; }
+        public Vector3? SelectedPosition => pending;
         private Vector3? pending;
         public bool CanConfirm => !_shapeUsed && pending.HasValue && _currentGhostShape != null && CanPlaceShape();
 
@@ -58,44 +59,14 @@ namespace Kartografowie.Assets.Scripts.Shapes
             if (CanConfirm) ConfirmAt(pending.Value);
         }
 
-        private void Update()
+        public void CancelSelection() => pending = null;
+
+        public void Hover(Vector3? cursor)
         {
-            if (_shapeUsed || Locked)
-            {
-                return;
-            }
-            if (Input.GetKeyDown(KeyCode.R))
-            {
-                RotateShape();
-            }
-            if (Input.GetKeyDown(KeyCode.F))
-            {
-                FlipShape();
-            }
-            if (Input.GetKeyDown(KeyCode.LeftAlt))
-            {
-                _altPressed = true;
-            }
-            if (Input.GetKeyUp(KeyCode.LeftAlt))
-            {
-                _altPressed = false;
-            }
-            if (ManualConfirmation)
-            {
-                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) pending = null;
-                var cursor = GetSnappedPosition();
-                bool overMap = _gridManager.IsWithinGridBounds(cursor);
-                if (Input.GetMouseButtonDown(0) && overMap) SelectPosition(cursor);
-                UpdateGhostShape(pending ?? cursor);
-                if (_currentGhostShape != null) _currentGhostShape.SetActive(pending.HasValue || overMap);
-                return;
-            }
-            if (Input.GetMouseButtonDown(0))
-            {
-                ConfirmAt(GetSnappedPosition());
-                return;
-            }
-            UpdateGhostShape(GetSnappedPosition());
+            if (_shapeUsed || Locked) return;
+            var target = pending ?? cursor;
+            UpdateGhostShape(target ?? _gridManager.GetGridOriginTraverse());
+            if (_currentGhostShape) _currentGhostShape.SetActive(target.HasValue);
         }
 
         private void OnEnable()
@@ -161,7 +132,9 @@ namespace Kartografowie.Assets.Scripts.Shapes
             _shapeUsed = false;
         }
 
-        public void RotateShape()
+        public void RotateShape() => RotateShape(false);
+
+        public void RotateShape(bool clockwise)
         {
             if (Locked || _shapeUsed) return;
             if (_currentGhostShape == null)
@@ -172,7 +145,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
                 .Where(t => t != _currentGhostShape.transform).ToArray();
             foreach (Transform t in transforms)
             {
-                t.localPosition = _altPressed ?
+                t.localPosition = clockwise ?
                     new Vector3(t.localPosition.y, -t.localPosition.x) :
                     new Vector3(-t.localPosition.y, t.localPosition.x);
             }
@@ -195,7 +168,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         public void SelectPosition(Vector3 position)
         {
-            if (Locked || _shapeUsed || !ManualConfirmation || !_gridManager.IsWithinGridBounds(position)) return;
+            if (Locked || _shapeUsed || !_gridManager.IsWithinGridBounds(position)) return;
             pending = position;
             UpdateGhostShape(position);
         }
@@ -266,11 +239,6 @@ namespace Kartografowie.Assets.Scripts.Shapes
             Destroy(_currentGhostShape);
             _currentGhostShape = null;
             ShapeDrawnEvent.RaiseOnShapeDrawnEvent(placed);
-        }
-
-        private Vector3 GetSnappedPosition()
-        {
-            return _gridManager.GetSquarePositionFromCursorPosition();
         }
 
         private void SetGhostTransparency(float alpha)

@@ -20,6 +20,28 @@ namespace Kartografowie.Cards
         public TerrainSelectedEventSO terrainSelectedEvent;
         public SeasonEndEventSO seasonEndEvent;
         public ShapeDrawnEventSO shapeDrawnEvent;
+        private static readonly CellType[] FallbackTerrains =
+            { CellType.Forest, CellType.Field, CellType.Village, CellType.Water, CellType.Monster };
+
+        public IReadOnlyList<CellType> TerrainOptions => preview.ForcedSquare
+            ? FallbackTerrains : currentCard.availableTerrains;
+        public IReadOnlyList<GameObject> ShapeOptions => preview.ForcedSquare
+            ? new[] { preview.ForcedPrefab } : currentCard.availableShapes;
+
+        public bool SelectTerrain(CellType terrain)
+        {
+            if (!Allows(GameCommand.Place) || !TerrainOptions.Contains(terrain)) return false;
+            terrainSelectedEvent.RaiseEvent(terrain);
+            return true;
+        }
+
+        public bool SelectShape(GameObject shape)
+        {
+            if (!Allows(GameCommand.Place) || !shape || !ShapeOptions.Contains(shape)) return false;
+            if (preview.SelectedShape != shape) shapeSelectedEvent.RaiseEvent(shape);
+            return true;
+        }
+
         private bool _ordered;
         public TutorialController Tutorial { get; private set; }
         public GameMode GameMode => Tutorial == null ? GameMode.Normal : GameMode.Tutorial;

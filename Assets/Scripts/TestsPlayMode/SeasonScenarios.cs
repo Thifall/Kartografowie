@@ -207,15 +207,19 @@ namespace Kartografowie.TestsPlayMode
             var eventChannel = Find<ScoreManager>().ShapeDrawnEvent;
             bool noBonus = false;
             void Observe(Shapes.Shape shape) => noBonus = shape == null || !shape.IsBonusShape;
-            var buttons = Find<DeckView>().CurrentView.TerrainBindings.Where(b => b.button.gameObject.activeSelf).ToList();
-            Assert.AreEqual(5, buttons.Count);
-            foreach (var binding in buttons)
+            yield return null;
+            Assert.AreEqual(5, deck.TerrainOptions.Count);
+            Assert.AreEqual(1, deck.ShapeOptions.Count);
+            Assert.IsFalse(deck.SelectTerrain(CellType.Mountain));
+            Assert.IsFalse(deck.SelectShape(deck.CurrentCard.availableShapes[0]));
+            Assert.IsNull(GameObject.Find("BonusCoin"));
+            foreach (var terrain in deck.TerrainOptions)
             {
-                binding.button.name = "renamed";
-                binding.button.onClick.Invoke();
-                Assert.AreEqual(binding.terrain, preview.SelectedTerrain);
+                var button = GameObject.Find("Terrain " + terrain).GetComponent<UnityEngine.UI.Button>();
+                button.onClick.Invoke();
+                Assert.AreEqual(terrain, preview.SelectedTerrain);
             }
-            Find<DeckView>().CurrentView.TerrainButton(CellType.Water).onClick.Invoke();
+            Assert.IsTrue(deck.SelectTerrain(CellType.Water));
             eventChannel.OnShapeDrawn += Observe;
             try
             {
@@ -230,7 +234,7 @@ namespace Kartografowie.TestsPlayMode
                 grid.GetSquareByPosition(new Vector2Int(x,0)).CellState.SetCellType(CellType.Default);
             deck.DrawCard();
             Assert.IsFalse(preview.ForcedSquare);
-            Assert.AreEqual(2, Find<DeckView>().CurrentView.TerrainBindings.Count(b => b.button.gameObject.activeSelf));
+            Assert.AreEqual(2, deck.TerrainOptions.Count);
         }
 
         [UnityTest]
@@ -313,7 +317,7 @@ namespace Kartografowie.TestsPlayMode
                     {
                         if (turn > 0) deck.DrawCard();
                         Assert.AreEqual(Order[turn], deck.CurrentCard.CardId);
-                        if (turn == 1) Find<DeckView>().CurrentView.TerrainButton(CellType.Water).onClick.Invoke();
+                        if (turn == 1) Assert.IsTrue(deck.SelectTerrain(CellType.Water));
                         var xy = move.Split(',').Select(int.Parse).ToArray();
                         Place(xy[0], xy[1]);
                         deck.DrawCard();

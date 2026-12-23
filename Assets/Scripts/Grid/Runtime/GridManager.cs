@@ -140,10 +140,8 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
             return new Vector2Int(x, y);
         }
 
-        public Vector3 GetSquarePositionFromCursorPosition()
+        public Vector3 SnapToCell(Vector3 mousePos)
         {
-            Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-
             var adjustedTraverse = gridOriginTraverse - new Vector3(GRID_CELL_SIZE / 2f, GRID_CELL_SIZE / 2f, 0f);
 
             float localX = mousePos.x - adjustedTraverse.x;
