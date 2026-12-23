@@ -21,7 +21,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         const string Ink = "37271C", Cream = "FFF0D0", Paper = "F3DCB3", Gold = "DAB36B",
             Pine = "264933", Wood = "40291F", Red = "823C32";
 
-        [SerializeField] DeskStyle style;
+        [SerializeField] SeasonHeader header;
+        [SerializeField] CoinCounter counter;
+        [SerializeField] ScoreBar scoreBar;
         [SerializeField] ExplorationView exploration;
         [SerializeField] TurnActionsView actions;
         DeckManager deck;
@@ -38,19 +40,16 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         }
         [SerializeField] RectTransform root, mapArea, content;
         [SerializeField] GameObject mapPreview, endPanel;
-        [SerializeField] TextMeshProUGUI time, coins, rank, rating;
-        [SerializeField] Image fill;
+        [SerializeField] TextMeshProUGUI rank, rating;
         [SerializeField] Button menu;
-        [SerializeField] Animator coin;
         [SerializeField] EdictCard[] edicts;
-        [SerializeField] TextMeshProUGUI[] totals;
         [SerializeField] GameObject summary;
         [SerializeField] Button review, advance;
         [SerializeField] TextMeshProUGUI summaryTitle, summaryTotal, nextText;
         [SerializeField] TextMeshProUGUI[] rowNames, rowValues;
         bool ready;
         SeasonProgress Progress => deck.seasonManager.Progress;
-        int season = -1, lastCoins = -1;
+        int season => (int)Progress.Current;
         bool reviewing;
         readonly List<SpriteRenderer> ruins = new();
 
@@ -126,6 +125,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             foreach (var card in edicts) card.Bind(scores, deck.seasonManager);
             review.onClick.AddListener(()=>{ reviewing=true; summary.SetActive(false); });
             advance.onClick.AddListener(()=>{ reviewing=false; summary.SetActive(false); });
+            header.Bind(deck.seasonManager);
+            counter.Bind(scores);
+            scoreBar.Bind(scores);
             ready = true;
             typeMaterial = new Material(actions.Font.material);
             typeMaterial.SetColor("_FaceColor",Color.white);
@@ -136,23 +138,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 sr.color = Tint("F4DEB8");
                 if (cell.HasRuins) ruins.Add(sr);
             }
-            RefreshSeason();
             ShowCard();
             if (deck.Tutorial != null) CreateTutorialOverlay();
-        }
-
-        int Total(int i) => scores.Context.Scores.Where(p=>(int)p.Key.Item1==i).Sum(p=>p.Value);
-
-        void RefreshSeason()
-        {
-            season = (int)Progress.Current;
-            for (int i=0;i<4;i++)
-            {
-                var scored = scores.Context.Scores.ContainsKey(((Seasons)i,Edicts.Coins));
-                totals[i].text=GameText.Season(i)+"     "+(scored?Total(i).ToString():"–");
-            }
-            totals[4].text=GameText.Format("game.total", scores.Context.TotalScore);
-            fill.color = style.SeasonColor(season);
         }
 
         void ShowCard()
@@ -219,7 +206,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             {
                 int ended = season;
                 if (!deck.EndSeason()) return;
-                RefreshSeason();
                 if (!Progress.Finished) SeasonSummary(ended);
                 ShowCard();
                 return;
@@ -242,7 +228,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 rowNames[row].text=name;
                 rowValues[row++].text=GameText.Format("game.points", scores.Context.GetScore(s,key));
             }
-            summaryTotal.text=GameText.Format("game.sum", Total(ended));
+            summaryTotal.text=GameText.Format("game.sum", scores.Context.SeasonTotal(s));
             nextText.text=GameText.Format("actions.start_season", GameText.Season(season, true));
         }
 
@@ -250,19 +236,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             if (!ready) return;
             Viewport.Refresh();
-            if (season!=(int)Progress.Current) RefreshSeason();
             exploration.Refresh(deck, preview);
-            if (scores.Coins!=lastCoins)
-            {
-                if (lastCoins>=0) coin.SetTrigger(CardUI.SpinTrigger);
-                coins.text = (lastCoins=scores.Coins).ToString();
-            }
-            var status = GameText.Season(season)+"    "+Progress.Elapsed+"/"+Progress.Limit;
-            if (time.text!=status)
-            {
-                time.text=status;
-                Place(fill.rectTransform,0,0,Mathf.Clamp01((float)Progress.Elapsed/Progress.Limit),1);
-            }
             exploration.UpdateSelection();
             foreach (var tile in ruins)
                 if (tile.GetComponent<GridCell>().CurrentCellType==CellType.Default)

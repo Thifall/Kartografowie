@@ -12,6 +12,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         private readonly Dictionary<Edicts, ScoringRule> cards = new();
         public IReadOnlyDictionary<(Seasons, Edicts), int> Scores => scores;
         public IReadOnlyDictionary<Edicts, ScoringRule> Cards => cards;
+        public int SeasonTotal(Seasons season) => scores.Where(p => p.Key.Item1 == season).Sum(p => p.Value);
         public int TotalScore => scores.Values.Sum();
 
         public ScoringContext(IReadOnlyList<ScoringRule> ordered)

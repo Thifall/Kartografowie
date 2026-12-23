@@ -34,7 +34,7 @@ namespace Kartografowie.TestsEditorMode
                     Source(data.FindProperty(key is "action" or "rotate" or "flip" ? "actions." + key : key), "DeskButton");
                 for (int i = 0; i < 4; i++)
                     Source(data.FindProperty("edicts").GetArrayElementAtIndex(i), "EdictCard");
-                Source(data.FindProperty("fill"), "SeasonProgress");
+                Source(new SerializedObject(data.FindProperty("header").objectReferenceValue).FindProperty("fill"), "SeasonProgress");
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }
@@ -72,7 +72,7 @@ namespace Kartografowie.TestsEditorMode
                 Assert.IsTrue(((GameObject)data.FindProperty("exploration.drawPanel").objectReferenceValue).activeSelf);
                 Assert.IsFalse(((GameObject)data.FindProperty("summary").objectReferenceValue).activeSelf);
                 Assert.AreEqual(4, data.FindProperty("edicts").arraySize);
-                Assert.AreEqual(5, data.FindProperty("totals").arraySize);
+                Assert.AreEqual(5, new SerializedObject(data.FindProperty("scoreBar").objectReferenceValue).FindProperty("totals").arraySize);
                 var field = data.GetIterator();
                 while (field.NextVisible(true))
                     if (field.propertyType == SerializedPropertyType.ObjectReference)

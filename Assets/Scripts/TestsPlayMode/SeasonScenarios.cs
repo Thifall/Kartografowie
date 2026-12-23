@@ -152,6 +152,8 @@ namespace Kartografowie.TestsPlayMode
         {
             yield return Scenario(false, true);
             var view = Find<DeckView>();
+            var counter = Find<CoinCounter>();
+            counter.enabled = false;
             var coins = Find<CoinTrackerUI>();
             var deck = Find<DeckManager>();
             view.enabled = coins.enabled = false;
@@ -161,6 +163,8 @@ namespace Kartografowie.TestsPlayMode
             var score = Find<ScoreManager>();
             Assert.AreEqual(1, score.Coins);
             view.enabled = coins.enabled = true;
+            counter.enabled = true;
+            Assert.AreEqual("1", counter.GetComponent<TMPro.TMP_Text>().text);
             yield return null;
             Assert.NotNull(view.CurrentView);
             Assert.AreEqual(1, score.Coins);
@@ -355,6 +359,11 @@ namespace Kartografowie.TestsPlayMode
                         turn++;
                     }
                     Assert.AreEqual(expected.Board, Snapshot(grid), $"Variant B={variantB}, season {i}");
+                    var header = Find<SeasonHeader>();
+                    int limit = new[] { 8, 8, 7, 6 }[i];
+                    deck.seasonManager.ProgressSeason(2);
+                    Assert.That(header.Caption, Does.EndWith($"{deck.seasonManager.Progress.Elapsed}/{limit}"));
+                    Assert.AreEqual(1f, header.Fraction);
                     Find<SeasonView>().seasonProgressSlider.value = 0;
                     Assert.IsTrue(deck.EndSeason());
                     Assert.IsFalse(deck.EndSeason());
@@ -370,6 +379,9 @@ namespace Kartografowie.TestsPlayMode
                     }
                     total += expected.Points.Sum();
                     Assert.AreEqual(total, score.Context.TotalScore);
+                    var bar = Find<ScoreBar>();
+                    Assert.AreEqual(GameText.Format("game.total", total), bar.Caption(4));
+                    Assert.AreEqual(GameText.Season(i) + "     " + expected.Points.Sum(), bar.Caption(i));
                 }
                 Assert.IsTrue(deck.seasonManager.Progress.Finished);
                 Assert.AreEqual(variantB ? 52 : 65, total);
