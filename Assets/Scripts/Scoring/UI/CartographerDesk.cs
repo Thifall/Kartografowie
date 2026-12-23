@@ -42,8 +42,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         [SerializeField] Image fill;
         [SerializeField] Button menu;
         [SerializeField] Animator coin;
-        [SerializeField] Image[] frames, papers, tags;
-        [SerializeField] TextMeshProUGUI[] titles, descriptions, markers, totals;
+        [SerializeField] EdictCard[] edicts;
+        [SerializeField] TextMeshProUGUI[] totals;
         [SerializeField] GameObject summary;
         [SerializeField] Button review, advance;
         [SerializeField] TextMeshProUGUI summaryTitle, summaryTotal, nextText;
@@ -123,6 +123,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || summary.activeSelf || reviewing);
             menu.onClick.AddListener(ExitSession);
             actions.Bind(preview, Act);
+            foreach (var card in edicts) card.Bind(scores, deck.seasonManager);
             review.onClick.AddListener(()=>{ reviewing=true; summary.SetActive(false); });
             advance.onClick.AddListener(()=>{ reviewing=false; summary.SetActive(false); });
             ready = true;
@@ -147,15 +148,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             season = (int)Progress.Current;
             for (int i=0;i<4;i++)
             {
-                var slot = (Edicts)i;
-                var rule = scores.Context.Cards[slot];
-                bool active = scores.Context.ActiveEdicts(Progress.Current).Contains(slot);
-                frames[i].color=active ? style.normal : style.inactiveFrame;
-                papers[i].color=Tint(active?Cream:"E5CBA4");
-                tags[i].color=Tint(active?Pine:"926D4A");
-                titles[i].text=rule.GetName();
-                descriptions[i].text=System.Text.RegularExpressions.Regex.Replace(rule.GetDescription(), @"\s+", " ");
-                markers[i].gameObject.SetActive(active);
                 var scored = scores.Context.Scores.ContainsKey(((Seasons)i,Edicts.Coins));
                 totals[i].text=GameText.Season(i)+"     "+(scored?Total(i).ToString():"–");
             }
