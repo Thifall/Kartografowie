@@ -28,7 +28,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         ScoreManager scores;
         ShapePreview preview;
         GridManager grid;
-        Camera cam;
+        public MapViewport Viewport { get; private set; }
+        public MapInput BoardInput { get; private set; }
         Material typeMaterial;
 
         void OnDestroy()
@@ -50,7 +51,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         bool ready;
         SeasonProgress Progress => deck.seasonManager.Progress;
         int season = -1, lastCoins = -1;
-        Vector2 size;
         bool reviewing;
         readonly List<SpriteRenderer> ruins = new();
 
@@ -117,11 +117,10 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             deck = FindAnyObjectByType<DeckManager>();
             preview = FindAnyObjectByType<ShapePreview>();
             scores = FindAnyObjectByType<ScoreManager>();
-            cam = Camera.main;
-            preview.ManualConfirmation = true;
             while (scores.Context == null || !preview.Ready) yield return null;
             grid = FindAnyObjectByType<GridManager>();
-            mapPreview.SetActive(false);
+            Viewport = new MapViewport(Camera.main, grid, (RectTransform)mapPreview.transform);
+            BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || summary.activeSelf || reviewing);
             menu.onClick.AddListener(ExitSession);
             actions.Bind(preview, Act);
             review.onClick.AddListener(()=>{ reviewing=true; summary.SetActive(false); });
@@ -139,17 +138,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             RefreshSeason();
             ShowCard();
             if (deck.Tutorial != null) CreateTutorialOverlay();
-        }
-
-        void FitMap()
-        {
-            size = root.rect.size;
-            var center = grid.GetSquareByPosition(new Vector2Int(5,5)).transform.position;
-            var rect = mapArea.rect;
-            var point = root.InverseTransformPoint(mapArea.TransformPoint(rect.center));
-            float units = 11 * grid.GetSquareSize() / Mathf.Min(rect.width,rect.height);
-            cam.orthographicSize = size.y * units * .5f;
-            cam.transform.position = new Vector3(center.x-point.x*units, center.y-point.y*units, cam.transform.position.z);
         }
 
         int Total(int i) => scores.Context.Scores.Where(p=>(int)p.Key.Item1==i).Sum(p=>p.Value);
@@ -208,6 +196,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         void Update()
         {
             if (!ready || leaving) return;
+            Viewport.Refresh();
+            BoardInput.Tick();
             if (Input.GetKeyDown(KeyCode.Space)) PrimaryShortcut();
         }
 
@@ -267,7 +257,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         void LateUpdate()
         {
             if (!ready) return;
-            if (size!=root.rect.size) FitMap();
+            Viewport.Refresh();
             if (season!=(int)Progress.Current) RefreshSeason();
             exploration.Refresh(deck, preview);
             if (scores.Coins!=lastCoins)
