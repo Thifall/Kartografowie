@@ -21,7 +21,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         const string Ink = "37271C", Cream = "FFF0D0", Paper = "F3DCB3", Gold = "DAB36B",
             Pine = "264933", Wood = "40291F", Red = "823C32";
 
-        static readonly string[] Hues = { "ACCA68", "F0C354", "E18D51", "87C6DD" };
+        [SerializeField] DeskStyle style;
+        [SerializeField] DeskButton optionPrefab;
         static readonly string[] Terrain = { "", "terrain.forest", "terrain.field", "terrain.village", "terrain.water", "", "", "scoring.monsters" };
         DeckManager deck;
         DeckView deckView;
@@ -181,7 +182,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 var slot = (Edicts)i;
                 var rule = scores.Context.Cards[slot];
                 bool active = scores.Context.ActiveEdicts(Progress.Current).Contains(slot);
-                frames[i].color=Tint(active?Pine:"BA9870");
+                frames[i].color=active ? style.normal : style.inactiveFrame;
                 papers[i].color=Tint(active?Cream:"E5CBA4");
                 tags[i].color=Tint(active?Pine:"926D4A");
                 titles[i].text=rule.GetName();
@@ -191,7 +192,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 totals[i].text=GameText.Season(i)+"     "+(scored?Total(i).ToString():"–");
             }
             totals[4].text=GameText.Format("game.total", scores.Context.TotalScore);
-            fill.color = Tint(Hues[season]);
+            fill.color = style.SeasonColor(season);
         }
 
         bool Ambush => !dismissed && deck.CurrentCard != null && deck.CurrentCard is AmbushCard;
