@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.Assets.Scripts.Shapes;
@@ -36,6 +35,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         void OnDestroy()
         {
+            if (scores) scores.Changed -= ShowResult;
             if (typeMaterial) Destroy(typeMaterial);
         }
         [SerializeField] RectTransform root, mapArea, content;
@@ -43,14 +43,13 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         [SerializeField] TextMeshProUGUI rank, rating;
         [SerializeField] Button menu;
         [SerializeField] EdictCard[] edicts;
-        [SerializeField] GameObject summary;
-        [SerializeField] Button review, advance;
-        [SerializeField] TextMeshProUGUI summaryTitle, summaryTotal, nextText;
-        [SerializeField] TextMeshProUGUI[] rowNames, rowValues;
+        [SerializeField] SeasonSummary seasonDialog;
+        [SerializeField] SoloSummary soloDialog;
+        bool DialogOpen => seasonDialog.gameObject.activeSelf || soloDialog.gameObject.activeSelf;
+        GameObject reviewedDialog;
+        bool reviewing => reviewedDialog != null;
         bool ready;
         SeasonProgress Progress => deck.seasonManager.Progress;
-        int season => (int)Progress.Current;
-        bool reviewing;
         readonly List<SpriteRenderer> ruins = new();
 
         internal static Color Tint(string hex)
@@ -119,12 +118,14 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             while (scores.Context == null || !preview.Ready) yield return null;
             grid = FindAnyObjectByType<GridManager>();
             Viewport = new MapViewport(Camera.main, grid, (RectTransform)mapPreview.transform);
-            BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || summary.activeSelf || reviewing);
+            BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || DialogOpen || reviewing);
             menu.onClick.AddListener(ExitSession);
             actions.Bind(preview, Act);
             foreach (var card in edicts) card.Bind(scores, deck.seasonManager);
-            review.onClick.AddListener(()=>{ reviewing=true; summary.SetActive(false); });
-            advance.onClick.AddListener(()=>{ reviewing=false; summary.SetActive(false); });
+            seasonDialog.Bind(() => ReviewMap(seasonDialog.gameObject));
+            soloDialog.Bind(() => ReviewMap(soloDialog.gameObject), NewGame, ExitSession);
+            scores.Changed += ShowResult;
+            ShowResult();
             header.Bind(deck.seasonManager);
             counter.Bind(scores);
             scoreBar.Bind(scores);
@@ -196,17 +197,22 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 tutorial.Refresh();
                 return;
             }
-            if (reviewing) { reviewing=false; summary.SetActive(true); return; }
-            if (summary.activeSelf) return;
+            if (reviewing)
+            {
+                reviewedDialog.SetActive(true);
+                reviewedDialog = null;
+                return;
+            }
+            if (DialogOpen) return;
             if (!actions.Primary.interactable) return;
-            if (Progress.Finished) { leaving = true; SessionConfig.Launch(); return; }
+            if (Progress.Finished) return;
             if (exploration.Selecting) { preview.ConfirmPending(); return; }
             if (exploration.Ambush) { exploration.DismissAmbush(); ShowCard(); return; }
             if (Progress.AtLimit)
             {
-                int ended = season;
+                var ended = Progress.Current;
                 if (!deck.EndSeason()) return;
-                if (!Progress.Finished) SeasonSummary(ended);
+                if (!Progress.Finished) seasonDialog.Show(scores.Context, ended, Progress.Current);
                 ShowCard();
                 return;
             }
@@ -216,20 +222,24 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             ShowCard();
         }
 
-        void SeasonSummary(int ended)
+        void ReviewMap(GameObject dialog)
         {
-            summary.SetActive(true);
-            summaryTitle.text=GameText.Format("game.summary", GameText.Season(ended));
-            var s = (Seasons)ended;
-            int row = 0;
-            foreach (var key in scores.Context.ActiveEdicts(s).Concat(new[]{Edicts.Coins,Edicts.Monsters}))
-            {
-                string name = key==Edicts.Coins?GameText.Get("scoring.coins"):key==Edicts.Monsters?GameText.Get("scoring.monsters"):scores.Context.Cards[key].GetName();
-                rowNames[row].text=name;
-                rowValues[row++].text=GameText.Format("game.points", scores.Context.GetScore(s,key));
-            }
-            summaryTotal.text=GameText.Format("game.sum", scores.Context.SeasonTotal(s));
-            nextText.text=GameText.Format("actions.start_season", GameText.Season(season, true));
+            reviewedDialog = dialog;
+            dialog.SetActive(false);
+        }
+
+        void ShowResult()
+        {
+            if (scores.Result == null) return;
+            ShowCard();
+            soloDialog.Show(scores.Result);
+        }
+
+        void NewGame()
+        {
+            if (leaving) return;
+            leaving = true;
+            SessionConfig.Launch();
         }
 
         void LateUpdate()

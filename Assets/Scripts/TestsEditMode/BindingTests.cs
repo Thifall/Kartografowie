@@ -30,10 +30,15 @@ namespace Kartografowie.TestsEditorMode
                     Assert.AreEqual($"Assets/Prefabs/Desk/{name}.prefab",
                         PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(item), field.propertyPath);
                 }
-                foreach (var key in new[] { "action", "rotate", "flip", "advance", "menu", "review" })
+                foreach (var key in new[] { "action", "rotate", "flip", "menu" })
                     Source(data.FindProperty(key is "action" or "rotate" or "flip" ? "actions." + key : key), "DeskButton");
                 for (int i = 0; i < 4; i++)
                     Source(data.FindProperty("edicts").GetArrayElementAtIndex(i), "EdictCard");
+                var season = new SerializedObject(data.FindProperty("seasonDialog").objectReferenceValue);
+                Source(season.FindProperty("advance"), "DeskButton");
+                Source(season.FindProperty("review"), "DeskButton");
+                for (int i = 0; i < 4; i++)
+                    Source(season.FindProperty("rows").GetArrayElementAtIndex(i), "ScoreRow");
                 Source(new SerializedObject(data.FindProperty("header").objectReferenceValue).FindProperty("fill"), "SeasonProgress");
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
@@ -70,7 +75,14 @@ namespace Kartografowie.TestsEditorMode
                 Assert.AreEqual(scene, root.gameObject.scene);
                 Assert.IsTrue(((GameObject)data.FindProperty("mapPreview").objectReferenceValue).activeSelf);
                 Assert.IsTrue(((GameObject)data.FindProperty("exploration.drawPanel").objectReferenceValue).activeSelf);
-                Assert.IsFalse(((GameObject)data.FindProperty("summary").objectReferenceValue).activeSelf);
+                foreach (var key in new[] { "seasonDialog", "soloDialog" })
+                {
+                    var dialog = (Component)data.FindProperty(key).objectReferenceValue;
+                    Assert.IsFalse(dialog.gameObject.activeSelf);
+                    Assert.IsTrue(dialog.GetComponent<UnityEngine.UI.Image>().raycastTarget);
+                    Assert.AreEqual($"Assets/Prefabs/Desk/{dialog.GetType().Name}.prefab",
+                        PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(dialog));
+                }
                 Assert.AreEqual(4, data.FindProperty("edicts").arraySize);
                 Assert.AreEqual(5, new SerializedObject(data.FindProperty("scoreBar").objectReferenceValue).FindProperty("totals").arraySize);
                 var field = data.GetIterator();
