@@ -501,6 +501,7 @@ GameObject:
   - component: {fileID: 124447916}
   - component: {fileID: 124447918}
   - component: {fileID: 124447917}
+  - component: {fileID: 124447919}
   m_Layer: 5
   m_Name: Season
   m_TagString: Untagged
@@ -572,6 +573,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 124447915}
   m_CullTransparentMesh: 1
+--- !u!114 &124447919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 124447915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d032acc82bd3cd3498250bb86448615d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kartografowie::Kartografowie.Assets.Scripts.Scoring.UI.SeasonHeader
+  style: {fileID: 11400000, guid: ed45275182bf96845b6504a32e59b108, type: 2}
+  time: {fileID: 940914457}
+  fill: {fileID: 1529073224}
 --- !u!1 &126728075
 GameObject:
   m_ObjectHideFlags: 0
@@ -1604,6 +1620,7 @@ GameObject:
   - component: {fileID: 395446381}
   - component: {fileID: 395446383}
   - component: {fileID: 395446382}
+  - component: {fileID: 395446384}
   m_Layer: 5
   m_Name: Scores
   m_TagString: Untagged
@@ -1673,6 +1690,24 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 395446380}
   m_CullTransparentMesh: 1
+--- !u!114 &395446384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395446380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e16093f6a46e50b45a4e91300bb5b124, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kartografowie::Kartografowie.Assets.Scripts.Scoring.UI.ScoreBar
+  totals:
+  - {fileID: 506988369}
+  - {fileID: 1709972684}
+  - {fileID: 1649991169}
+  - {fileID: 1658683341}
+  - {fileID: 652978307}
 --- !u!1 &416067531
 GameObject:
   m_ObjectHideFlags: 0
@@ -10626,6 +10661,7 @@ GameObject:
   - component: {fileID: 1681760180}
   - component: {fileID: 1681760181}
   - component: {fileID: 1681760182}
+  - component: {fileID: 1681760183}
   m_Layer: 5
   m_Name: 0
   m_TagString: Untagged
@@ -10752,6 +10788,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1681760183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1681760179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1eb686f0b269fad4eb6d5381f184e082, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Kartografowie::Kartografowie.Assets.Scripts.Scoring.UI.CoinCounter
+  coins: {fileID: 1681760182}
+  coin: {fileID: 232065539}
 --- !u!1 &1684087362
 GameObject:
   m_ObjectHideFlags: 0
@@ -11703,7 +11753,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 818430275fe441e0a21a9c62fa84bc81, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  style: {fileID: 11400000, guid: ed45275182bf96845b6504a32e59b108, type: 2}
+  header: {fileID: 124447919}
+  counter: {fileID: 1681760183}
+  scoreBar: {fileID: 395446384}
   exploration:
     drawPanel: {fileID: 489141509}
     choicePanel: {fileID: 1459630847}
@@ -11731,24 +11783,14 @@ MonoBehaviour:
   content: {fileID: 1551582414}
   mapPreview: {fileID: 1671675315}
   endPanel: {fileID: 1429567987}
-  time: {fileID: 940914457}
-  coins: {fileID: 1681760182}
   rank: {fileID: 1600820242}
   rating: {fileID: 556594619}
-  fill: {fileID: 1529073224}
   menu: {fileID: 1950117746}
-  coin: {fileID: 232065539}
   edicts:
   - {fileID: 1107482182}
   - {fileID: 1362277072}
   - {fileID: 1299774152}
   - {fileID: 767603396}
-  totals:
-  - {fileID: 506988369}
-  - {fileID: 1709972684}
-  - {fileID: 1649991169}
-  - {fileID: 1658683341}
-  - {fileID: 652978307}
   summary: {fileID: 482569730}
   review: {fileID: 1502774283}
   advance: {fileID: 1478765154}
