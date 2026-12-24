@@ -62,7 +62,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         public IReadOnlyList<ScoringRule> InitialDeal { private get; set; }
         private readonly MonsterPenaltyRule monsters = new();
 
-        internal static ScoringRule[][] RuleGroups() => new ScoringRule[][]
+        public static ScoringRule[][] RuleGroups() => new ScoringRule[][]
             {
                 new ScoringRule[] { new MountainWildsRule(), new ForestWatchRule(), new ForestTowerRule(), new GroveRule() },
                 new ScoringRule[] { new MageValleyRule(), new FieldPondRule(), new WideShoreRule(), new GoldenGranaryRule() },
