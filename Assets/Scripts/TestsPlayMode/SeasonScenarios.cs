@@ -278,6 +278,33 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator EveryRuleFitsEverySlotAndRestoresItsDeal()
+        {
+            yield return Scenario(false, false);
+            var context = Find<ScoreManager>().Context;
+            var cards = Object.FindObjectsByType<EdictCard>();
+            Assert.AreEqual(4, cards.Select(c => c.Slot).Distinct().Count());
+            Canvas.ForceUpdateCanvases();
+            foreach (var card in cards)
+            {
+                var title = card.transform.Find("Rule/Name").GetComponent<TMPro.TMP_Text>();
+                var description = card.transform.Find("Rule/Description").GetComponent<TMPro.TMP_Text>();
+                foreach (var rule in ScoreManager.RuleGroups().SelectMany(group => group))
+                {
+                    card.Present(rule, true);
+                    title.ForceMeshUpdate();
+                    description.ForceMeshUpdate();
+                    Assert.AreEqual(rule.GetName(), title.text);
+                    Assert.IsFalse(title.isTextOverflowing || description.isTextOverflowing, $"{card.Slot} {rule.Key}");
+                }
+                card.gameObject.SetActive(false);
+                card.gameObject.SetActive(true);
+                Assert.AreEqual(context.Cards[card.Slot].GetName(), title.text);
+            }
+            Assert.IsEmpty(context.Scores);
+        }
+
+        [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
             foreach (bool variantB in new[] { false, false, true, true })
@@ -312,6 +339,8 @@ namespace Kartografowie.TestsPlayMode
                 for (int i = 0; i < 4; i++)
                 {
                     var expected = Rounds[(variantB ? 4 : 0) + i];
+                    var active = Object.FindObjectsByType<EdictCard>().Where(c => c.Active).Select(c => c.Slot);
+                    CollectionAssert.AreEquivalent(new[] { (Edicts)i, (Edicts)((i + 1) % 4) }, active);
                     int turn = 0;
                     foreach (var move in expected.Moves.Split(' '))
                     {

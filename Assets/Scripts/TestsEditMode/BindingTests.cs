@@ -33,7 +33,7 @@ namespace Kartografowie.TestsEditorMode
                 foreach (var key in new[] { "action", "rotate", "flip", "advance", "menu", "review" })
                     Source(data.FindProperty(key is "action" or "rotate" or "flip" ? "actions." + key : key), "DeskButton");
                 for (int i = 0; i < 4; i++)
-                    Source(data.FindProperty("frames").GetArrayElementAtIndex(i), "DeskFrame");
+                    Source(data.FindProperty("edicts").GetArrayElementAtIndex(i), "EdictCard");
                 Source(data.FindProperty("fill"), "SeasonProgress");
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
@@ -71,7 +71,7 @@ namespace Kartografowie.TestsEditorMode
                 Assert.IsTrue(((GameObject)data.FindProperty("mapPreview").objectReferenceValue).activeSelf);
                 Assert.IsTrue(((GameObject)data.FindProperty("exploration.drawPanel").objectReferenceValue).activeSelf);
                 Assert.IsFalse(((GameObject)data.FindProperty("summary").objectReferenceValue).activeSelf);
-                Assert.AreEqual(4, data.FindProperty("titles").arraySize);
+                Assert.AreEqual(4, data.FindProperty("edicts").arraySize);
                 Assert.AreEqual(5, data.FindProperty("totals").arraySize);
                 var field = data.GetIterator();
                 while (field.NextVisible(true))
