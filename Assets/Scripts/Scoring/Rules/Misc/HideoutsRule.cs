@@ -1,4 +1,5 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
+using Kartografowie.General;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -15,27 +16,11 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Misc
         {
         }
 
-        public override int CalculateScore(GridManager gridManager)
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var points = 0;
-
-            Dictionary<Vector2Int, GridCell> emptySquares = gridManager.GetAvailableEmptySquares().ToDictionary(c => c.GridPosition);
-            foreach (var kv in emptySquares)
-            {
-                GridCell currentSquare = kv.Value;
-                var hasEmptyNeighbour = false;
-                foreach (var direction in new Vector2Int[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
-                {
-                    if (emptySquares.ContainsKey(currentSquare.GridPosition + direction))
-                    {
-                        hasEmptyNeighbour = true;
-                    }
-                }
-                points += hasEmptyNeighbour ? 0 : 1;
-            }
-
-            Debug.Log($"Points for rule \"{RULE_NAME}\": {points}");
-            return points;
+            foreach (var p in board.Positions)
+                if (!board[p].Occupied && board.Neighbors(p).All(n => board[n].Occupied))
+                    yield return At(1, p);
         }
     }
 }

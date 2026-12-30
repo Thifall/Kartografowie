@@ -1,6 +1,7 @@
-using System.Linq;
-using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
@@ -13,12 +14,15 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
         {
         }
 
-        public override int CalculateScore(GridManager gridManager)
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var mountains = gridManager.GetSquares(c => c.CurrentCellType == CellType.Mountain);
-            return gridManager.GetSquares(c => c.CurrentCellType == CellType.Field || c.CurrentCellType == CellType.Water)
-                .Where(pair => Generals.Directions.Any(d => mountains.ContainsKey(pair.Key + d)))
-                .Sum(pair => pair.Value.CurrentCellType == CellType.Water ? 2 : 1);
+            foreach (var p in board.Positions)
+            {
+                var terrain = board[p].Terrain;
+                if (terrain != CellType.Water && terrain != CellType.Field) continue;
+                if (board.Neighbors(p).Any(n => board[n].Terrain == CellType.Mountain))
+                    yield return At(terrain == CellType.Water ? 2 : 1, p);
+            }
         }
     }
 }

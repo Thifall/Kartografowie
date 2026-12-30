@@ -1,5 +1,6 @@
-using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -14,13 +15,16 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
         {
         }
 
-        public override int CalculateScore(GridManager gridManager)
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var ruins = gridManager.GetSquares(c => c.HasRuins);
-            int fields = ruins.Values.Count(c => c.CurrentCellType == CellType.Field);
-            int water = gridManager.GetSquares(c => c.CurrentCellType == CellType.Water)
-                .Count(pair => Generals.Directions.Any(d => ruins.ContainsKey(pair.Key + d)));
-            return 3 * fields + water;
+            foreach (var p in board.Positions)
+            {
+                var cell = board[p];
+                if (cell.Terrain == CellType.Field && cell.HasRuins)
+                    yield return At(3, p);
+                if (cell.Terrain == CellType.Water && board.Neighbors(p).Any(n => board[n].HasRuins))
+                    yield return At(1, p);
+            }
         }
     }
 }

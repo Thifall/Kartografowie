@@ -7,6 +7,8 @@ using Kartografowie.Assets.Scripts.Scoring.Rules.Monsters;
 using Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters;
 using Kartografowie.Assets.Scripts.Scoring.Rules.Villages;
 using Kartografowie.General;
+using Kartografowie.Cards;
+using Kartografowie.Assets.Scripts.Scoring.Rules.Coins;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,6 +27,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         private ScoringContext _scoringContext;
         private GridManager _gridManager;
         private CoinTracker _coinTracker;
+        private CoinsScoringRule coins;
 
         public SoloResult Result { get; private set; }
         public ScoringContext Context => _scoringContext;
@@ -52,7 +55,10 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
                 _gridManager = FindAnyObjectByType<GridManager>();
                 yield return null;
             }
-            _coinTracker = new CoinTracker(ShapeDrawnEvent, OnCoinAddedEvent, _gridManager);
+            var deck = FindAnyObjectByType<DeckManager>();
+            _coinTracker = new CoinTracker(ShapeDrawnEvent, OnCoinAddedEvent, _gridManager,
+                () => deck != null ? deck.CurrentCard?.CardId : null);
+            coins = new CoinsScoringRule(_coinTracker);
             InitializeScoringRules();
             if (isActiveAndEnabled) Subscribe();
             else _coinTracker.Dispose();
@@ -90,19 +96,26 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
                 OnScoringRuleAdded.RaiseEvent(pair.Value, pair.Key, this);
         }
 
+        public IReadOnlyDictionary<Edicts, ScoreBreakdown> EvaluateSeason(Seasons season)
+        {
+            var board = ScoringBoard.Capture(_gridManager);
+            var results = new Dictionary<Edicts, ScoreBreakdown>(4);
+            foreach (var slot in Context.ActiveEdicts(season))
+                results.Add(slot, Context.Cards[slot].Evaluate(board));
+            results.Add(Edicts.Monsters, monsters.Evaluate(board));
+            results.Add(Edicts.Coins, coins.Evaluate(board));
+            return results;
+        }
+
         private void OnSeasonEnd(Seasons endingSeason, bool isGameOver)
         {
             if (Result != null || Context.Scores.ContainsKey((endingSeason, Edicts.Coins))) return;
-            void Record(Edicts key, int points)
-            {
-                Context.SetScore(endingSeason, key, points);
-                OnScoreUpdated.RaiseEvent(endingSeason, key, points);
-            }
-
-            foreach (var slot in Context.ActiveEdicts(endingSeason))
-                Record(slot, Context.Cards[slot].CalculateScore(_gridManager));
-            Record(Edicts.Monsters, monsters.CalculateScore(_gridManager));
-            Record(Edicts.Coins, _coinTracker.CoinsCount);
+            var results = EvaluateSeason(endingSeason);
+            // Commit the entire season before callbacks can query or try to close it again.
+            foreach (var pair in results)
+                Context.Record(endingSeason, pair.Key, pair.Value);
+            foreach (var pair in results)
+                OnScoreUpdated.RaiseEvent(endingSeason, pair.Key, pair.Value.Total);
             if (isGameOver) Result = SoloResult.From(Context);
             Changed?.Invoke();
         }

@@ -1,4 +1,4 @@
-using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,17 +14,18 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Forests
         public MountainWildsRule() : base(_ruleName, _ruleDescription)
         {
         }
-        public override int CalculateScore(GridManager gridManager)
+
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var mountains = gridManager.GetSquares(c => c.CurrentCellType == CellType.Mountain);
-            var connected = new HashSet<Vector2Int>();
-            foreach (var forest in GetClusters(gridManager, CellType.Forest))
+            var awarded = new HashSet<Vector2Int>();
+            foreach (var forest in board.Groups(CellType.Forest))
             {
-                var adjacent = forest.SelectMany(cell => Generals.Directions.Select(d => cell.GridPosition + d))
-                    .Where(mountains.ContainsKey).Distinct().ToList();
-                if (adjacent.Count >= 2) connected.UnionWith(adjacent);
+                var mountains = forest.SelectMany(board.Neighbors)
+                    .Where(p => board[p].Terrain == CellType.Mountain).Distinct().ToList();
+                if (mountains.Count < 2) continue;
+                foreach (var p in mountains)
+                    if (awarded.Add(p)) yield return At(3, p);
             }
-            return 3 * connected.Count;
         }
     }
 }

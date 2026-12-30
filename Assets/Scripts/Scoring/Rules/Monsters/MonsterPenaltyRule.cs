@@ -1,6 +1,5 @@
-using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -19,23 +18,11 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Monsters
 
         public override RuleType RuleType => RuleType.Monsters;
 
-        public override int CalculateScore(GridManager gridManager)
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var monsterSquares = gridManager.GetSquares(c => c.CurrentCellType == CellType.Monster);
-            var visited = new HashSet<Vector2Int>();
-            foreach (var square in monsterSquares)
-            {
-                var cell = square.Value;
-                foreach (var neighbor in Generals.Directions.Select(d => cell.GridPosition + d))
-                {
-                    var neighborCell = gridManager.GetSquareByPosition(neighbor);
-                    if (neighborCell != null && neighborCell.CurrentCellType == CellType.Default)
-                    {
-                        visited.Add(neighbor);
-                    }
-                }
-            }
-            return -visited.Count;
+            foreach (var p in board.Positions)
+                if (!board[p].Occupied && board.Neighbors(p).Any(n => board[n].Terrain == CellType.Monster))
+                    yield return At(-1, p);
         }
     }
 }
