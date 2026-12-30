@@ -42,6 +42,7 @@ namespace Kartografowie.TestsPlayMode
             Click(GameObject.Find("Menu").GetComponent<Button>());
             yield return ExpectScene("MainMenu");
             Click(GameObject.Find("PlayButton").GetComponent<Button>());
+            Click(GameObject.Find("StartMode").GetComponent<Button>());
             yield return ExpectScene("Gameplay");
             Assert.IsNull(Find<DeckManager>().Tutorial);
             Assert.IsNull(GameObject.Find("TutorialOverlay"));
@@ -103,6 +104,7 @@ namespace Kartografowie.TestsPlayMode
                 b.onClick.GetPersistentMethodName(0) == "LoadScene"));
             yield return ExpectScene("MainMenu");
             Click(GameObject.Find("PlayButton").GetComponent<Button>());
+            Click(GameObject.Find("StartMode").GetComponent<Button>());
             yield return ExpectScene("Gameplay");
             var manager = Find<DeckManager>();
             Assert.IsNull(manager.Tutorial);

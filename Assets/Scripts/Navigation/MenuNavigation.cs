@@ -1,4 +1,5 @@
 using Kartografowie.General;
+using Kartografowie.Assets.Scripts.Scoring.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,7 +9,8 @@ namespace Kartografowie
     {
         [SerializeField] private TutorialScenario _tutorial;
 
-        public void StartSolo() => SessionConfig.Launch();
+        [SerializeField] private DeskStyle style;
+        public void StartSolo() => ModePicker.Show(FindAnyObjectByType<Canvas>(), style);
 
         public void StartTutorial()
         {

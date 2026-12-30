@@ -77,6 +77,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             scores.Changed += ShowResult;
             ShowResult();
             header.Bind(deck.seasonManager);
+            var mode = DeskElements.Label(header.transform, edicts[0].Style, "Mode", .42f, .66f, .31f, .29f,
+                GameText.Get(SessionConfig.Assisted ? "game.assisted" : "game.classic"));
+            mode.color = edicts[0].Style.text;
             counter.Bind(scores);
             counter.BindSources(edicts[0].Style, key =>
             {
@@ -114,7 +117,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         void Update()
         {
-            if (!ready || leaving) return;
+            if (!ready || leaving || ModePicker.Open) return;
             Viewport.Refresh();
             inspector.Tick(Progress.Current, deck.Tutorial?.Step, DialogOpen || reviewing);
             if (ExampleOpen)
@@ -191,8 +194,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         void NewGame()
         {
             if (leaving) return;
-            leaving = true;
-            SessionConfig.Launch();
+            ModePicker.Show(GetComponentInParent<Canvas>(), edicts[0].Style);
         }
 
         void LateUpdate()
