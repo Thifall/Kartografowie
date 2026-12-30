@@ -35,7 +35,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             Selecting = deck.Resolving && !Ambush;
             heading.text = GameText.Get(deck.Finished ? "game.end" : Ambush ? "game.ambush" :
                 Ruins ? "game.ruins" : "game.explore");
-            heading.color = CartographerDesk.Tint(Ambush ? "823C32" : "37271C");
+            heading.color = DeskStyle.Tint(Ambush ? "823C32" : "37271C");
             drawPanel.SetActive(!deck.Finished && !Ambush && !Selecting);
             choicePanel.SetActive(Selecting && deck.Tutorial == null);
             ambushPanel.SetActive(Ambush);

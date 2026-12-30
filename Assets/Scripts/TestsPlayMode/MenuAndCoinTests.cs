@@ -64,9 +64,10 @@ namespace Kartografowie.TestsPlayMode
                     Find<ScoreManager>().Context.Cards.OrderBy(p => p.Key).Select(p => p.Value.Key));
                 if (initial == null) initial = state;
                 Assert.AreEqual(initial, state);
-                var desk = Find<CartographerDesk>();
+                var desk = Find<GameplayCoordinator>();
                 var draw = GameObject.Find("PrimaryActionButton").GetComponent<Button>();
                 var next = GameObject.Find("ContinueButton").GetComponent<Button>();
+                CheckLayout("TutorialOverlay");
                 Assert.IsFalse(draw.IsInteractable());
                 draw.onClick.Invoke();
                 desk.PrimaryShortcut();
@@ -116,13 +117,14 @@ namespace Kartografowie.TestsPlayMode
             yield return Scenario(false, true);
             var deck = Find<DeckManager>();
             deck.DrawCard();
-            var card = Object.Instantiate(deck.CurrentCard);
+            var card = deck.CurrentCard;
+            var original = card.ShapeIcons;
             var icons = card.ShapeIcons.Select(icon => Object.Instantiate(icon)).ToArray();
             try
             {
                 card.ShapeIcons = icons;
                 foreach (var icon in icons) icon.name = "same-test-name";
-                Find<DeckView>().CurrentView.SetupCardUI(card);
+
                 yield return null;
                 yield return null;
                 var selector = Find<ShapeSelector>();
@@ -136,7 +138,7 @@ namespace Kartografowie.TestsPlayMode
             finally
             {
                 foreach (var icon in icons) Object.Destroy(icon);
-                Object.Destroy(card);
+                card.ShapeIcons = original;
             }
         }
 
@@ -160,40 +162,40 @@ namespace Kartografowie.TestsPlayMode
             yield return Scenario(false, true);
             var deck = Find<DeckManager>();
             Time.timeScale = 1;
+            var manager = Find<ScoreManager>();
+            var bonus = new GameObject("Bonus").AddComponent<Shape>();
+            bonus.IsBonusShape = true;
+            manager.ShapeDrawnEvent.RaiseOnShapeDrawnEvent(bonus);
+            manager.ShapeDrawnEvent.RaiseOnShapeDrawnEvent(bonus);
+            Object.Destroy(bonus.gameObject);
+            Assert.AreEqual(2, manager.Coins);
             deck.DrawCard();
             yield return null;
             var card = Find<BonusCoinSpin>().GetComponent<Animator>();
             Assert.AreEqual("Shape 1", card.transform.parent.name);
             Assert.IsNull(GameObject.Find("Shape 2").GetComponentInChildren<BonusCoinSpin>());
             Assert.IsTrue(card.gameObject.activeInHierarchy);
-            var tracker = Find<CoinTrackerUI>();
-            var channel = Find<ScoreManager>().OnCoinAddedEvent;
-            channel.RaiseOnCoinAddedEvent();
-            channel.RaiseOnCoinAddedEvent();
-            var first = tracker.transform.GetChild(0).GetComponent<Animator>();
-            var second = tracker.transform.GetChild(1).GetComponent<Animator>();
-            var animators = new[] {card, first, second};
+            var first = Find<SeasonHeader>().GetComponentInChildren<Animator>();
+            var animators = new[] {card, first};
             var starts = animators.Select(_ => new List<float>()).ToArray();
-            var rotating = new bool[3];
+            var rotating = new bool[animators.Length];
             Time.timeScale = 1;
             float started = Time.time;
             while (Time.time - started < 7.2f)
             {
                 yield return null;
-                for (int i=0; i<3; i++)
+                for (int i=0; i<animators.Length; i++)
                 {
                     bool spin = animators[i].GetCurrentAnimatorStateInfo(0).IsName("GoldCoinRotation");
                     if (spin && !rotating[i]) starts[i].Add(Time.time - started);
                     rotating[i] = spin;
                 }
             }
-            for (int i=0; i<3; i++) Debug.Log($"KART18 {i}: " + string.Join(", ", starts[i]));
             Assert.AreEqual(3, starts[0].Count);
             for (int i=0; i<3; i++) Assert.AreEqual(2*(i+1), starts[0][i], .35f);
-            Assert.AreEqual(1, starts[1].Count);
-            Assert.AreEqual(1, starts[2].Count);
+            Assert.AreEqual(2, starts[1].Count);
             Assert.IsFalse(rotating.Any(value => value));
-            Assert.AreEqual(tracker._maxCoins, tracker.transform.childCount);
+            Assert.AreEqual("2", Find<CoinCounter>().GetComponent<TMPro.TMP_Text>().text);
             card.gameObject.SetActive(false);
             first.gameObject.SetActive(false);
             yield return null;

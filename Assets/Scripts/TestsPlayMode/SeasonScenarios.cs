@@ -99,7 +99,7 @@ namespace Kartografowie.TestsPlayMode
         public IEnumerator RepeatedPrimaryActionCannotSkipRuins()
         {
             yield return Scenario(false, false);
-            var desk = Find<CartographerDesk>();
+            var desk = Find<GameplayCoordinator>();
             var deck = Find<DeckManager>();
             desk.PrimaryShortcut();
             GameObject.Find("PrimaryActionButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
@@ -179,24 +179,23 @@ namespace Kartografowie.TestsPlayMode
         public IEnumerator ReconnectingViewsDoesNotAwardAnotherCoin()
         {
             yield return Scenario(false, true);
-            var view = Find<DeckView>();
+            var view = Find<GameplayCoordinator>();
             var counter = Find<CoinCounter>();
             counter.enabled = false;
-            var coins = Find<CoinTrackerUI>();
             var deck = Find<DeckManager>();
-            view.enabled = coins.enabled = false;
+            view.enabled = false;
             deck.DrawCard();
             Place(0, 0);
             yield return WaitForTurn(deck);
             var score = Find<ScoreManager>();
             Assert.AreEqual(1, score.Coins);
-            view.enabled = coins.enabled = true;
+            view.enabled = true;
             counter.enabled = true;
             Assert.AreEqual("1", counter.GetComponent<TMPro.TMP_Text>().text);
             yield return null;
-            Assert.NotNull(view.CurrentView);
+            Assert.That(GameObject.Find("CardHistory").GetComponent<TMPro.TMP_Text>().text, Does.Contain(deck.Drawn.Last().CardName));
             Assert.AreEqual(1, score.Coins);
-            Assert.NotNull(coins.transform.GetChild(0).GetComponent<Animator>());
+            Assert.NotNull(Find<SeasonHeader>().GetComponentInChildren<Animator>());
         }
 
         [UnityTest]
@@ -303,11 +302,12 @@ namespace Kartografowie.TestsPlayMode
             yield return null;
             Assert.NotNull(GameObject.Find("SeasonSummary"));
             var dialog = GameObject.Find("SeasonSummary");
-            Find<CartographerDesk>().PrimaryShortcut();
+            CheckLayout("SeasonSummary");
+            Find<GameplayCoordinator>().PrimaryShortcut();
             Assert.IsTrue(dialog.activeSelf);
             dialog.transform.Find("Score/Map").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             Assert.IsFalse(dialog.activeSelf);
-            Find<CartographerDesk>().PrimaryShortcut();
+            Find<GameplayCoordinator>().PrimaryShortcut();
             Assert.IsTrue(dialog.activeSelf);
             GameObject.Find("StartSeasonButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return null;
@@ -352,10 +352,11 @@ namespace Kartografowie.TestsPlayMode
                 yield return Scenario(variantB, false);
                 var deck = Find<DeckManager>();
                 var score = Find<ScoreManager>();
-                foreach (var panel in Object.FindObjectsByType<EdictUI>())
+                foreach (var panel in Object.FindObjectsByType<EdictCard>())
                 {
-                    Assert.AreEqual(score.Context.Cards[panel.EdictType].GetName(), panel.RuleName.text);
-                    Assert.AreEqual(score.Context.Cards[panel.EdictType].GetDescription(), panel.RuleDescription.text);
+                    Assert.AreEqual(score.Context.Cards[panel.Slot].GetName(), panel.transform.Find("Rule/Name").GetComponent<TMPro.TMP_Text>().text);
+                    Assert.AreEqual(System.Text.RegularExpressions.Regex.Replace(score.Context.Cards[panel.Slot].GetDescription(), @"\s+", " "),
+                        panel.transform.Find("Rule/Description").GetComponent<TMPro.TMP_Text>().text);
                 }
                 var grid = Find<GridManager>();
                 var preview = Find<ShapePreview>();
@@ -399,18 +400,14 @@ namespace Kartografowie.TestsPlayMode
                     deck.seasonManager.ProgressSeason(2);
                     Assert.That(header.Caption, Does.EndWith($"{deck.seasonManager.Progress.Elapsed}/{limit}"));
                     Assert.AreEqual(1f, header.Fraction);
-                    Find<SeasonView>().seasonProgressSlider.value = 0;
                     Assert.IsTrue(deck.EndSeason());
                     Assert.IsFalse(deck.EndSeason());
                     if (!deck.Finished) deck.DrawCard();
                     var keys = new[] { (Edicts)i, (Edicts)((i+1)%4), Edicts.Coins, Edicts.Monsters };
-                    var panel = Object.FindObjectsByType<ScoreUpdater>().Single(p => p.season == (Seasons)i);
                     for (int j = 0; j < keys.Length; j++)
                     {
                         int points = expected.Points[j];
                         Assert.AreEqual(points, score.Context.GetScore((Seasons)i, keys[j]), $"{i} {keys[j]}");
-                        int index = panel.edictsHandled.IndexOf(keys[j]);
-                        Assert.AreEqual($"{keys[j].EdictName()}: {points}", panel.edictPointsTexts[index].text);
                     }
                     total += expected.Points.Sum();
                     Assert.AreEqual(total, score.Context.TotalScore);
@@ -426,15 +423,16 @@ namespace Kartografowie.TestsPlayMode
                 Assert.AreEqual(total, score.Result.Total);
                 var summary = GameObject.Find("SoloSummary");
                 Assert.NotNull(summary);
+                CheckLayout("SoloSummary");
                 var label = summary.GetComponentInChildren<TMPro.TextMeshProUGUI>();
                 Assert.That(label.text, Does.Contain(score.Result.Title));
                 Assert.That(label.text, Does.Contain($"Wynik solo: {total - 89}"));
-                Find<CartographerDesk>().PrimaryShortcut();
+                Find<GameplayCoordinator>().PrimaryShortcut();
                 Assert.IsTrue(summary.activeSelf);
                 summary.transform.Find("Score/ReviewMap").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
                 yield return null;
                 Assert.IsNull(GameObject.Find("SoloSummary"));
-                Find<CartographerDesk>().PrimaryShortcut();
+                Find<GameplayCoordinator>().PrimaryShortcut();
                 Assert.IsTrue(summary.activeSelf);
                 deck.DrawCard();
                 deck.DrawCard();

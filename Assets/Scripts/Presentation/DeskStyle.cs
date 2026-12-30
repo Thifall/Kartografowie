@@ -6,6 +6,12 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
     [CreateAssetMenu(menuName = "Gameplay/Desk Style")]
     public sealed class DeskStyle : ScriptableObject
     {
+        internal static Color Tint(string hex)
+        {
+            ColorUtility.TryParseHtmlString("#" + hex, out var c);
+            return c;
+        }
+
         public TMP_FontAsset font;
         [Min(10)] public float labelSize = 30;
         public Color text = new Color32(255, 240, 208, 255);

@@ -53,8 +53,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             _description.text = System.Text.RegularExpressions.Regex.Replace(rule.GetDescription(), @"\s+", " ");
             _marker.gameObject.SetActive(active);
             _frame.color = active ? _style.normal : _style.inactiveFrame;
-            _tag.color = active ? CartographerDesk.Tint("264933") : CartographerDesk.Tint("926D4A");
-            _paper.color = CartographerDesk.Tint(active ? "FFF0D0" : "E5CBA4");
+            _tag.color = active ? DeskStyle.Tint("264933") : DeskStyle.Tint("926D4A");
+            _paper.color = DeskStyle.Tint(active ? "FFF0D0" : "E5CBA4");
         }
     }
 }

@@ -1,6 +1,30 @@
 # Zależności prezentacji rozgrywki
 
-Poniższy audyt opisuje stan historyczny. Obecnie `MainMenu` otwiera `Gameplay` w obu trybach. Obiekt `GameplaySession` zawiera DeckManager, SeasonManager i ScoreManager. DeckView, SeasonView i ScoreView łączą te komponenty ze starszymi kontrolkami. Test `SoloCanResolveMovesAndScoreWithoutCanvas` sprawdza niezależność rozgrywki od Canvas.
+## Aktualny podział odpowiedzialności
+
+Solo i samouczek korzystają z jednej sceny Gameplay. Menu przekazuje opcjonalny scenariusz. GameplaySession utrzymuje DeckManager, SeasonManager i ScoreManager. Sesja działa też bez Canvas, co sprawdza SoloCanResolveMovesAndScoreWithoutCanvas.
+
+| Dawny obowiązek CartographerDesk lub ukrytego panelu | Właściciel |
+|---|---|
+| Uruchomienie widoków, nawigacja, przycisk główny i przełączanie okien | GameplayCoordinator |
+| Karta, historia, ruiny, zasadzka i wybór kształtu | ExplorationView i CardOptionsView |
+| Akcje i stan przycisków | TurnActionsView |
+| Dopasowanie kamery, wejście i wyróżnienie ruin | MapViewport, MapInput i BoardAppearance |
+| Zegar, postęp i monety | SeasonHeader, CoinCounter i BonusCoinSpin |
+| Edykty, wyniki i podsumowania | EdictCard, ScoreBar, SeasonSummary, ScoreRow i SoloSummary |
+| Lekcja i jej wskazówki | TutorialScenario i TutorialOverlay |
+| Kolory i układ | DeskStyle i DeskLayout |
+
+Usunięto GameplayBindings i adaptery starej prezentacji. Testy używają widocznych kontrolek i stanu sesji. Osobnej sceny samouczka nie było już w profilach ani w katalogu scen przed tym etapem.
+
+## Hierarchia i zależności
+
+- GameplaySession utrzymuje stan sesji. Board zawiera MapLayout, ShapePreview i ShapeSelector. Mapa powstaje po wyborze wariantu, więc koordynator pobiera GridManager dopiero po inicjalizacji planszy.
+- GameplayCanvas zawiera GameplayDesk. GameplayCoordinator ma przypisane w Inspectorze referencje do talii, punktacji i podglądu. Jedyny Canvas obsługuje także domyślnie wyłączony TutorialOverlay. Osobne korzenie kamery, światła i EventSystem pozostają usługami sceny.
+- W Assets/Prefabs/Desk prefab edyktu przechowuje układ. Instancje różnią się slotem, tekstem podglądu i pozycją. Przyciski dzielą styl DeskButton, a ich instancje przechowują pozycje i etykiety. Okna oraz nakładka mają wyłączone instancje w scenie i aktywne wzorce do edycji. Zmiany wspólne wprowadza się w Prefab Mode.
+- Assets/Scripts/Presentation zawiera widoki. Zachowano przestrzeń nazw Scoring.UI ze względu na zgodność typów Unity. Kartografowie jest wspólnym zestawem uruchomieniowym. Widoki odczytują stan sesji, a kod reguł nie odwołuje się do widoków. TestsEditorMode korzysta z UnityEditor wyłącznie w edytorze. TestsPlayMode jest dołączany do kompilacji testowych przez UNITY_INCLUDE_TESTS. Oba zestawy zależą od Kartografowie.
+
+## Archiwalna inwentaryzacja
 
 Stan odniesienia z `0630780`. W scenie `Basic Single Player` obiekt `UI` zawiera widoczny stół i grupę „Powiązania logiki”. Grupa ma przezroczysty CanvasGroup, ale jej skrypty nadal obsługują zdarzenia. W `TutorialScene` analogiczne kontrolki są widoczne.
 

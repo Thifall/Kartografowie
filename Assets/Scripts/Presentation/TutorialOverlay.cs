@@ -6,26 +6,22 @@ using UnityEngine.UI;
 
 namespace Kartografowie.Assets.Scripts.Scoring.UI
 {
-    internal sealed class TutorialOverlay
+    public sealed class TutorialOverlay : MonoBehaviour
     {
-        private readonly DeckManager _deck;
-        private readonly GameObject _panel;
-        private readonly TMP_Text _title;
-        private readonly TMP_Text _body;
-        private readonly Button _target;
-        private readonly System.Action _exit;
+        [SerializeField] private TMP_Text _title, _body, _caption;
+        [SerializeField] private Button _next;
+        private DeckManager _deck;
+        private Button _target;
+        private System.Action _exit;
         private float _continueAfter;
 
-        public TutorialOverlay(DeckManager deck, GameObject panel, TMP_Text title, TMP_Text body,
-            Button next, Button target, System.Action exit)
+        public void Bind(DeckManager deck, Button target, System.Action exit)
         {
             _deck = deck;
-            _panel = panel;
-            _title = title;
-            _body = body;
             _target = target;
             _exit = exit;
-            next.onClick.AddListener(Continue);
+            _caption.text = GameText.Get("actions.continue");
+            _next.onClick.AddListener(Continue);
             Refresh();
         }
 
@@ -43,7 +39,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             var step = _deck.Tutorial.Step;
             bool drawing = step == TutorialStep.DrawFirstCard;
-            _panel.SetActive(!drawing);
+            gameObject.SetActive(!drawing);
             _target.transform.localScale = drawing ? Vector3.one * 1.05f : Vector3.one;
             _target.interactable = drawing;
             if (drawing) return;

@@ -18,7 +18,7 @@ namespace Kartografowie.TestsPlayMode
             foreach (var variant in new[] { false, true })
             {
                 yield return Scenario(variant, true);
-                var view = Find<CartographerDesk>().Viewport;
+                var view = Find<GameplayCoordinator>().Viewport;
                 var grid = Find<GridManager>();
                 var camera = Camera.main;
                 var original = camera.rect;
@@ -61,7 +61,7 @@ namespace Kartografowie.TestsPlayMode
         public IEnumerator PointerRejectsPanelsAndOverlaysAndAllowsCancellation()
         {
             yield return Scenario(false, true);
-            var desk = Find<CartographerDesk>();
+            var desk = Find<GameplayCoordinator>();
             var preview = Find<ShapePreview>();
             var deck = Find<DeckManager>();
             var grid = Find<GridManager>();
