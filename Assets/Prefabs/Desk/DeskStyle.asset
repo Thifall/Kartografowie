@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DeskStyle
   m_EditorClassIdentifier: Kartografowie::Kartografowie.Assets.Scripts.Scoring.UI.DeskStyle
   font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  labelMaterial: {fileID: 2100000, guid: 79459efec17a4d00a321bdcc27bbc385, type: 2}
   labelSize: 30
   text: {r: 1, g: 0.9411765, b: 0.8156863, a: 1}
   normal: {r: 0.14901961, g: 0.28627452, b: 0.2, a: 1}

@@ -24,13 +24,26 @@ namespace Kartografowie.TestsPlayMode
             return samples[Mathf.CeilToInt(.95f * samples.Count) - 1] * 1000;
         }
 
-        [UnityTest, Timeout(180000)]
-        public IEnumerator MeasureDenseScoreViews()
+        [UnityTest, Timeout(240000)]
+        public IEnumerator MeasureDenseScoreViewsA1() => MeasureDenseScoreViews(false, 1);
+        [UnityTest, Timeout(240000)]
+        public IEnumerator MeasureDenseScoreViewsA2() => MeasureDenseScoreViews(false, 2);
+        [UnityTest, Timeout(240000)]
+        public IEnumerator MeasureDenseScoreViewsA3() => MeasureDenseScoreViews(false, 3);
+        [UnityTest, Timeout(240000)]
+        public IEnumerator MeasureDenseScoreViewsB1() => MeasureDenseScoreViews(true, 1);
+        [UnityTest, Timeout(240000)]
+        public IEnumerator MeasureDenseScoreViewsB2() => MeasureDenseScoreViews(true, 2);
+        [UnityTest, Timeout(240000)]
+        public IEnumerator MeasureDenseScoreViewsB3() => MeasureDenseScoreViews(true, 3);
+
+        private static IEnumerator MeasureDenseScoreViews(bool variantB, int pass)
         {
             var clock = new Stopwatch();
-            for (int mode = 0; mode < 3; mode++)
+            for (int run = 0; run < 3; run++)
             {
-                yield return Scenario(false, true, mode == 2);
+                int mode = (pass - 1 + run) % 3;
+                yield return Scenario(variantB, true, mode == 2);
                 var manager = Find<ScoreManager>();
                 var grid = Find<GridManager>();
                 var deck = Find<DeckManager>();
@@ -80,7 +93,7 @@ namespace Kartografowie.TestsPlayMode
                     yield return null;
                     moves.Add(Time.unscaledDeltaTime);
                 }
-                Debug.Log($"R01PROFILE mode={mode} logic_ms={logic:F4} first_ms={first:F4} " +
+                Debug.Log($"R01PROFILE map={(variantB ? "B" : "A")} pass={pass} mode={mode} logic_ms={logic:F4} first_ms={first:F4} " +
                     $"switch100_ms={geometry:F3} canvas100_ms={canvas:F3} cache1000_bytes={bytes} " +
                     $"idle_p95_ms={P95(frames):F3} move_p95_ms={P95(moves):F3} frames={frames.Count}");
             }

@@ -20,6 +20,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         [Min(0)] public float transition = .12f;
         [Range(0, 20)] public int labelLimit = 8;
         public TMP_FontAsset font;
+        public Material labelMaterial;
         [Min(10)] public float labelSize = 30;
         public Color text = new Color32(255, 240, 208, 255);
         public Color normal = new Color32(38, 73, 51, 255);
