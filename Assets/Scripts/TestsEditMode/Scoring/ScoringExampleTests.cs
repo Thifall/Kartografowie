@@ -27,6 +27,39 @@ namespace Kartografowie.TestsEditorMode
         }
 
         [Test]
+        public void CatalogHasOneScoredLayoutPerRule()
+        {
+            var expected = new System.Collections.Generic.Dictionary<string, int>
+            {
+                ["scoring.field_pond"] = 3,
+                ["scoring.forest_watch"] = 2,
+                ["scoring.forest_tower"] = 1,
+                ["scoring.grove"] = 2,
+                ["scoring.mountain_wilds"] = 6,
+                ["scoring.golden_granary"] = 4,
+                ["scoring.mage_valley"] = 2,
+                ["scoring.wide_shore"] = 3,
+                ["scoring.colony"] = 8,
+                ["scoring.fertile_plains"] = 3,
+                ["scoring.great_city"] = 1,
+                ["scoring.fortifications"] = 12,
+                ["scoring.borderlands"] = 12,
+                ["scoring.trade_route"] = 3,
+                ["scoring.lost_lands"] = 6,
+                ["scoring.hideouts"] = 1,
+            };
+            foreach (var id in AssetDatabase.FindAssets("t:ScoringExample", new[] { "Assets/Data/ScoringExamples" }))
+            {
+                var item = AssetDatabase.LoadAssetAtPath<ScoringExample>(AssetDatabase.GUIDToAssetPath(id));
+                Assert.IsTrue(expected.ContainsKey(item.RuleKey), item.name);
+                Assert.AreEqual(expected[item.RuleKey], item.Evaluate().Total, item.name);
+                Assert.IsNotEmpty(GameText.Get(item.DescriptionKey));
+                expected.Remove(item.RuleKey);
+            }
+            Assert.IsEmpty(expected);
+        }
+
+        [Test]
         public void CropDoesNotChangeTheScoreOrCreateMapEdges()
         {
             Assert.AreEqual(3, example.Evaluate().Total);
