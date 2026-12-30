@@ -49,7 +49,7 @@ namespace Kartografowie.TestsPlayMode
         private static readonly string[] Order =
             { "farmland", "fishing_village", "farmstead", "orchard", "city" };
 
-        private static IEnumerator Scenario(bool variantB, bool fallback)
+        private static IEnumerator Scenario(bool variantB, bool fallback, bool assisted = false)
         {
             void Configure(Scene scene, LoadSceneMode mode)
             {
@@ -66,6 +66,7 @@ namespace Kartografowie.TestsPlayMode
                         cards.Single(c => c.CardId == "rift") });
                 deck.UseOrderedDeck(ordered);
             }
+            SessionConfig.Prepare(assisted);
             SceneManager.sceneLoaded += Configure;
             try { yield return LoadGame(); }
             finally { SceneManager.sceneLoaded -= Configure; }
