@@ -104,7 +104,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             help.gameObject.SetActive(example != null);
             _letter.text = _slot.EdictName();
             _title.text = rule.GetName();
-            _description.text = System.Text.RegularExpressions.Regex.Replace(rule.GetDescription(), @"\s+", " ");
+            var caption = example ? GameText.Get(example.DescriptionKey) : rule.GetDescription();
+            _description.text = System.Text.RegularExpressions.Regex.Replace(caption, @"\s+", " ");
             _marker.gameObject.SetActive(active);
             _frame.color = active ? _style.normal : _style.inactiveFrame;
             _tag.color = active ? DeskStyle.Tint("264933") : DeskStyle.Tint("926D4A");

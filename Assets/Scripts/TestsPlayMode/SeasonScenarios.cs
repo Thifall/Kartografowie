@@ -359,6 +359,14 @@ namespace Kartografowie.TestsPlayMode
                     title.ForceMeshUpdate();
                     description.ForceMeshUpdate();
                     Assert.AreEqual(rule.GetName(), title.text);
+                    card.transform.Find("Help").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    Assert.IsTrue(card.ExampleOpen, rule.Key);
+                    var panel = card.transform.Find("Example");
+                    Assert.Greater(panel.GetComponentInChildren<ScoreOutline>().SegmentCount, 0);
+                    var points = panel.Find("Points").GetComponent<TMPro.TMP_Text>();
+                    points.ForceMeshUpdate();
+                    Assert.IsFalse(points.isTextOverflowing, rule.Key);
+                    card.CloseExample();
                     Assert.IsFalse(title.isTextOverflowing || description.isTextOverflowing, $"{card.Slot} {rule.Key}");
                 }
                 card.gameObject.SetActive(false);
