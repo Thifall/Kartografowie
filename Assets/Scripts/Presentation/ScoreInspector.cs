@@ -77,6 +77,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         public void Tick(Seasons current, TutorialStep? step, bool blocked)
         {
+            if (!visible.HasValue && !pending.HasValue && current == season && step == lesson) return;
             if (blocked || current != season || step != lesson || (visible.HasValue && revision != scores.BoardRevision))
             {
                 if (!blocked && Pinned && SessionConfig.Assisted && current == season && step == lesson && visible.HasValue)

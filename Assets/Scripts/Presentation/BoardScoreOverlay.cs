@@ -47,7 +47,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             if (size != square.rect.size) Draw();
             if (group.alpha < 1)
                 group.alpha = style.transition <= 0 ? 1 : Mathf.MoveTowards(group.alpha, 1, Time.unscaledDeltaTime / style.transition);
-            graphic.rectTransform.position = square.TransformPoint(square.rect.center);
+            var center = square.TransformPoint(square.rect.center);
+            if (graphic.rectTransform.position != center) graphic.rectTransform.position = center;
         }
 
         private void Draw()
