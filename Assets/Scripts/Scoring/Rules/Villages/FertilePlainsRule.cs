@@ -1,4 +1,4 @@
-using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,47 +15,15 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Villages
         {
         }
 
-        public override int CalculateScore(GridManager gridManager)
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var points = 0;
-
-            var clusters = GetClusters(gridManager, CellType.Village);
-
-            foreach (var cluster in clusters)
+            foreach (var group in board.Groups(CellType.Village))
             {
-                var distinctNeighbours = new HashSet<CellType>();
-                foreach (var cell in cluster)
-                {
-                    foreach (var direction in new Vector2Int[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
-                    {
-                        var neighbor = gridManager.GetSquareByPosition(cell.GridPosition + direction);
-                        if (neighbor != null)
-                        {
-                            Debug.Log($"Cluster contains square: {neighbor} at {neighbor.GridPosition}: {cluster.Contains(neighbor)}");
-                        }
-                        if (neighbor != null
-                            && !cluster.Contains(neighbor)
-                            && neighbor.CurrentCellType != CellType.Default
-                            && neighbor.CurrentCellType != CellType.Chasm) 
-                        {
-                            distinctNeighbours.Add(neighbor.CurrentCellType);
-                            Debug.Log($"Found non-vilage filled square: {neighbor.CurrentCellType} at {neighbor.GridPosition}:");
-                        }
-                    }
-                }
-                if (distinctNeighbours.Count >= 3)
-                {
-                    Debug.Log($"Cluster at {cluster.First().GridPosition} has 3 or more neighbors of different types. Awarding points");
-                    points += 3;
-                }
-                else
-                {
-                    Debug.Log($"Cluster at {cluster.First().GridPosition} has not got enough neighbors of different types. No points");
-                }
+                var neighbors = group.SelectMany(board.Neighbors).Select(p => board[p].Terrain)
+                    .Where(t => t != CellType.Default && t != CellType.Chasm && t != CellType.Village);
+                if (neighbors.Distinct().Count() >= 3)
+                    yield return new ScoreContribution(Key, 3, ScoreGeometry.Group, group);
             }
-
-            Debug.Log($"Points for rule \"{RULE_NAME}\": {points}");
-            return points;
         }
     }
 }
