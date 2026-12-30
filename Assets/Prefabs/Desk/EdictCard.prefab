@@ -737,6 +737,8 @@ MonoBehaviour:
   _letter: {fileID: 2857066022318317690}
   _title: {fileID: 58304451832987135}
   _description: {fileID: 2710617737484395546}
+  examples:
+  - {fileID: 11400000, guid: c27502f358cf49b18b0158ce8a47f647, type: 2}
   _marker: {fileID: 5362085952272373014}
   _slot: 0
 --- !u!1 &6693643616806229396

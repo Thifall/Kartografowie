@@ -26,8 +26,20 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         public MapViewport Viewport { get; private set; }
         public MapInput BoardInput { get; private set; }
 
+        EdictCard source;
+        bool ExampleOpen => source && source.ExampleOpen;
+
+        void RequestExample(EdictCard card)
+        {
+            if (DialogOpen || leaving || reviewing) return;
+            if (source && source != card) source.CloseExample();
+            source = card;
+            source.ToggleExample();
+        }
+
         void OnDestroy()
         {
+            foreach (var card in edicts) if (card) card.Requested -= RequestExample;
             if (scores) scores.Changed -= ShowResult;
         }
         [SerializeField] RectTransform root;
@@ -48,10 +60,14 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             while (scores.Context == null || !preview.Ready) yield return null;
             var grid = FindAnyObjectByType<GridManager>();
             Viewport = new MapViewport(Camera.main, grid, (RectTransform)mapPreview.transform);
-            BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || DialogOpen || reviewing);
+            BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || DialogOpen || reviewing || ExampleOpen);
             menu.onClick.AddListener(ExitSession);
             actions.Bind(preview, Act);
-            foreach (var card in edicts) card.Bind(scores, deck.seasonManager);
+            foreach (var card in edicts)
+            {
+                card.Requested += RequestExample;
+                card.Bind(scores, deck.seasonManager);
+            }
             seasonDialog.Bind(() => ReviewMap(seasonDialog.gameObject));
             soloDialog.Bind(() => ReviewMap(soloDialog.gameObject), NewGame, ExitSession);
             scores.Changed += ShowResult;
@@ -90,6 +106,14 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             if (!ready || leaving) return;
             Viewport.Refresh();
+            if (ExampleOpen)
+            {
+                if (DialogOpen || Input.GetKeyDown(KeyCode.Escape) ||
+                    (Input.GetMouseButtonDown(0) && !RectTransformUtility.RectangleContainsScreenPoint(
+                        (RectTransform)source.transform, Input.mousePosition)))
+                    source.CloseExample();
+                return;
+            }
             BoardInput.Tick();
             if (Input.GetKeyDown(KeyCode.Space)) PrimaryShortcut();
         }
