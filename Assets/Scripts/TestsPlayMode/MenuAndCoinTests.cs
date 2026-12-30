@@ -33,6 +33,40 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator AssistanceIsSavedOnlyOnConfirmation()
+        {
+            var key = SessionConfig.AssistanceKey;
+            int previous = PlayerPrefs.GetInt(key, -1);
+            try
+            {
+                PlayerPrefs.DeleteKey(key);
+                yield return SceneManager.LoadSceneAsync("MainMenu");
+                Click(GameObject.Find("PlayButton").GetComponent<Button>());
+                Click(GameObject.Find("Assisted").GetComponent<Button>());
+                Click(GameObject.Find("CancelMode").GetComponent<Button>());
+                Assert.IsFalse(PlayerPrefs.HasKey(key));
+                yield return null;
+                Click(GameObject.Find("PlayButton").GetComponent<Button>());
+                Click(GameObject.Find("Assisted").GetComponent<Button>());
+                Click(GameObject.Find("StartMode").GetComponent<Button>());
+                yield return ExpectScene("Gameplay");
+                Assert.IsTrue(SessionConfig.Assisted);
+                Assert.IsNotNull(GameObject.Find("SeasonTotal"));
+                Assert.AreEqual(1, PlayerPrefs.GetInt(key));
+                yield return SceneManager.LoadSceneAsync("MainMenu");
+                Click(GameObject.Find("PlayButton").GetComponent<Button>());
+                Assert.AreEqual(GameText.Get("game.assist_hint"), GameObject.Find("ModeHint").GetComponent<TMPro.TMP_Text>().text);
+                Click(GameObject.Find("CancelMode").GetComponent<Button>());
+            }
+            finally
+            {
+                if (previous < 0) PlayerPrefs.DeleteKey(key);
+                else PlayerPrefs.SetInt(key, previous);
+                PlayerPrefs.Save();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator ExitingMidLessonDoesNotLockSolo()
         {
             yield return SceneManager.LoadSceneAsync("MainMenu");

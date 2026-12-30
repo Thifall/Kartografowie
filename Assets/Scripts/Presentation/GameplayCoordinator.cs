@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.Assets.Scripts.Shapes;
@@ -27,6 +28,28 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         public MapInput BoardInput { get; private set; }
 
         private ScoreInspector inspector;
+        private MoveForecast forecast;
+        private TextMeshProUGUI estimate, subtotal;
+        private int? lastDelta;
+        private object lastScores;
+
+        private void UpdateAssistance()
+        {
+            if (forecast == null) return;
+            bool available = !reviewing && !DialogOpen && !Progress.Finished;
+            var current = available ? scores.Preview(Progress.Current) : null;
+            if (lastScores != current)
+            {
+                lastScores = current;
+                int? total = current?.Values.Sum(s => s.Total);
+                subtotal.text = total.HasValue ? GameText.Format("game.total", total.Value) : "";
+            }
+            int? delta = available && !ExampleOpen && deck.Tutorial == null && deck.Allows(GameCommand.Place)
+                ? forecast.Read(preview, Progress.Current) : null;
+            if (lastDelta == delta) return;
+            estimate.text = delta.HasValue ? GameText.Format("game.points", delta.Value.ToString("+0;-0;0")) : "";
+            lastDelta = delta;
+        }
         public bool ScorePinned => inspector != null && inspector.Pinned;
         EdictCard source;
         bool ExampleOpen => source && source.ExampleOpen;
@@ -80,6 +103,15 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             var mode = DeskElements.Label(header.transform, edicts[0].Style, "Mode", .42f, .66f, .31f, .29f,
                 GameText.Get(SessionConfig.Assisted ? "game.assisted" : "game.classic"));
             mode.color = edicts[0].Style.text;
+            if (SessionConfig.Assisted)
+            {
+                forecast = new MoveForecast(scores);
+                subtotal = DeskElements.Label(header.transform, edicts[0].Style, "SeasonTotal", .42f, .04f, .31f, .3f, "");
+                subtotal.color = edicts[0].Style.text;
+                estimate = DeskElements.Label(header.transform, edicts[0].Style, "MoveDelta", .61f, .66f, .12f, .29f, "");
+                estimate.color = edicts[0].Style.summer;
+                mode.rectTransform.anchorMax = new Vector2(.61f, .95f);
+            }
             counter.Bind(scores);
             counter.BindSources(edicts[0].Style, key =>
             {
@@ -205,7 +237,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             exploration.UpdateSelection();
             board.Refresh(preview.RequiresRuins);
             actions.Refresh(deck, preview, exploration, reviewing);
-            counter.ShowPenalty(inspector.InspectingMonsters
+            UpdateAssistance();
+            counter.ShowPenalty(inspector.InspectingMonsters || SessionConfig.Assisted
                 ? scores.Preview(Progress.Current)[Edicts.Monsters].Total : null);
             actions.SetLocked(inspector.Locked || ExampleOpen);
             exploration.SetLocked(inspector.Locked || ExampleOpen);
