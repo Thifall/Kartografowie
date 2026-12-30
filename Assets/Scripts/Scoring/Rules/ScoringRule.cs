@@ -1,5 +1,6 @@
 using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.General;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -19,7 +20,16 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules
 
         public abstract RuleType RuleType { get; }
 
-        public abstract int CalculateScore(GridManager gridManager);
+        public virtual int CalculateScore(GridManager gridManager) =>
+            Evaluate(ScoringBoard.Capture(gridManager)).Total;
+
+        public ScoreBreakdown Evaluate(ScoringBoard board) => new(Key, Collect(board));
+
+        protected virtual IEnumerable<ScoreContribution> Collect(ScoringBoard board) =>
+            throw new System.NotSupportedException(Key);
+
+        protected ScoreContribution At(int points, Vector2Int p) =>
+            new(Key, points, ScoreGeometry.Cell, new[] { p });
 
         public string GetDescription()
         {
