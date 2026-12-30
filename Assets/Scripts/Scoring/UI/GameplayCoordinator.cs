@@ -1,10 +1,8 @@
 using System.Collections;
-using System.Collections.Generic;
 using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.Assets.Scripts.Shapes;
 using Kartografowie.Cards;
-using Kartografowie.Cards.UI;
 using Kartografowie.General;
 using Kartografowie.Shapes;
 using TMPro;
@@ -14,7 +12,7 @@ using UnityEngine.UI;
 
 namespace Kartografowie.Assets.Scripts.Scoring.UI
 {
-    public sealed class CartographerDesk : MonoBehaviour
+    public sealed class GameplayCoordinator : MonoBehaviour
     {
         [SerializeField] SeasonHeader header;
         [SerializeField] CoinCounter counter;
@@ -24,7 +22,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         DeckManager deck;
         ScoreManager scores;
         ShapePreview preview;
-        GridManager grid;
+        BoardAppearance board;
         public MapViewport Viewport { get; private set; }
         public MapInput BoardInput { get; private set; }
 
@@ -45,7 +43,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         bool reviewing => reviewedDialog != null;
         bool ready;
         SeasonProgress Progress => deck.seasonManager.Progress;
-        readonly List<SpriteRenderer> ruins = new();
 
         IEnumerator Start()
         {
@@ -53,7 +50,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             preview = FindAnyObjectByType<ShapePreview>();
             scores = FindAnyObjectByType<ScoreManager>();
             while (scores.Context == null || !preview.Ready) yield return null;
-            grid = FindAnyObjectByType<GridManager>();
+            var grid = FindAnyObjectByType<GridManager>();
             Viewport = new MapViewport(Camera.main, grid, (RectTransform)mapPreview.transform);
             BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || DialogOpen || reviewing);
             menu.onClick.AddListener(ExitSession);
@@ -67,12 +64,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             counter.Bind(scores);
             scoreBar.Bind(scores);
             ready = true;
-            foreach (var cell in grid.GetAvailableEmptySquares())
-            {
-                var sr = cell.GetComponent<SpriteRenderer>();
-                sr.color = DeskStyle.Tint("F4DEB8");
-                if (cell.HasRuins) ruins.Add(sr);
-            }
+            board = new BoardAppearance(grid);
             ShowCard();
             if (deck.Tutorial != null)
                 tutorial = new TutorialOverlay(deck, root, actions.Font, actions.Primary, ExitSession);
@@ -173,9 +165,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             Viewport.Refresh();
             exploration.Refresh(deck, preview);
             exploration.UpdateSelection();
-            foreach (var tile in ruins)
-                if (tile.GetComponent<GridCell>().CurrentCellType==CellType.Default)
-                    tile.color = DeskStyle.Tint(preview.RequiresRuins?"F6BA46":"F4DEB8");
+            board.Refresh(preview.RequiresRuins);
             actions.Refresh(deck, preview, exploration, reviewing);
         }
     }

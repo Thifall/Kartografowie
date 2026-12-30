@@ -31,13 +31,12 @@ namespace Kartografowie.TestsPlayMode
         {
             yield return LoadGame();
             var manager = Find<ScoreManager>();
-            var panel = Find<ScoreUpdater>();
-            var key = panel.edictsHandled[0];
+            var panel = Find<ScoreBar>();
             panel.gameObject.SetActive(false);
-            manager.Context.SetScore(panel.season, key, 17);
-            manager.OnScoreUpdated.RaiseEvent(panel.season, key, 17);
+            manager.Context.SetScore(Seasons.Spring, Edicts.Coins, 17);
             panel.gameObject.SetActive(true);
-            Assert.AreEqual($"{key.EdictName()}: 17", panel.edictPointsTexts[0].text);
+            Assert.AreEqual(GameText.Season(0) + "     17", panel.Caption(0));
+            Assert.AreEqual(GameText.Format("game.total", 17), panel.Caption(4));
         }
 
         [UnityTearDown]
@@ -73,11 +72,11 @@ namespace Kartografowie.TestsPlayMode
                 Assert.AreSame(before, manager.Context);
                 manager.ShapeDrawnEvent.RaiseOnShapeDrawnEvent(bonus);
                 Assert.AreEqual(1, coins);
-                var panel = Find<ScoreUpdater>();
-                int handlers = manager.OnScoreUpdated.OnScoreUpdated.GetInvocationList().Length;
+                var panel = Find<CoinCounter>();
+                int handlers = channelCoins.OnCoinAdded.GetInvocationList().Length;
                 panel.enabled = false;
                 panel.enabled = true;
-                Assert.AreEqual(handlers, manager.OnScoreUpdated.OnScoreUpdated.GetInvocationList().Length);
+                Assert.AreEqual(handlers, channelCoins.OnCoinAdded.GetInvocationList().Length);
             }
             finally
             {

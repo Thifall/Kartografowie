@@ -36,7 +36,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         private void Restore()
         {
             pending = 0;
-            coin.ResetTrigger(Kartografowie.Cards.UI.CardUI.SpinTrigger);
+            coin.ResetTrigger(BonusCoinSpin.Trigger);
             coins.text = (displayed = source.Coins).ToString();
         }
 
@@ -50,7 +50,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             if (pending == 0 || coin.IsInTransition(0) ||
                 !coin.GetCurrentAnimatorStateInfo(0).IsName("Idle")) return;
-            coin.SetTrigger(Kartografowie.Cards.UI.CardUI.SpinTrigger);
+            coin.SetTrigger(BonusCoinSpin.Trigger);
             pending--;
         }
     }
