@@ -424,6 +424,29 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator OverlayFollowsMapWithoutMovingCamera()
+        {
+            yield return Scenario(false, true);
+            var square = new GameObject("TestSquare", typeof(RectTransform)).GetComponent<RectTransform>();
+            square.SetParent(Find<GameplayCoordinator>().transform, false);
+            var theme = ScriptableObject.CreateInstance<DeskStyle>();
+            var overlay = new BoardScoreOverlay(square, theme);
+            var cameraPosition = Camera.main.transform.position;
+            var cell = new ScoreContribution("test", 1, ScoreGeometry.Cell, new[] { Vector2Int.zero });
+            overlay.Show(new ScoreBreakdown("test", new[] { cell }), false);
+            var lines = square.parent.Find("BoardScore").GetComponent<ScoreOutline>();
+            Assert.AreEqual(4, lines.SegmentCount);
+            square.sizeDelta = new Vector2(640, 640);
+            overlay.Tick();
+            Assert.AreEqual(square.rect.size, lines.rectTransform.rect.size);
+            Assert.AreEqual(cameraPosition, Camera.main.transform.position);
+            overlay.Show(new ScoreBreakdown("test", System.Array.Empty<ScoreContribution>()), false);
+            Assert.Zero(lines.SegmentCount);
+            overlay.Clear();
+            Object.Destroy(theme);
+        }
+
+        [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
             foreach (bool variantB in new[] { false, false, true, true })

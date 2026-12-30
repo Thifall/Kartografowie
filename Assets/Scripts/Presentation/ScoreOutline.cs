@@ -17,6 +17,13 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         private readonly List<TextMeshProUGUI> labels = new();
         private readonly List<(Vector2 from, Vector2 to, bool negative)> strokes = new();
 
+        public void Configure(DeskStyle style)
+        {
+            thickness = style.lineWidth;
+            color = style.scoreLine;
+            penalty = style.scorePenalty;
+        }
+
         public int SegmentCount => strokes.Count;
 
         protected override void Awake()
