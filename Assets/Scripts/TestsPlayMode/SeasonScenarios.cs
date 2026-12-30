@@ -396,6 +396,34 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator PreviewCacheFollowsCommittedMovesAndSeasons()
+        {
+            yield return Scenario(false, true);
+            var manager = Find<ScoreManager>();
+            var deck = Find<DeckManager>();
+            manager.enabled = false;
+            manager.enabled = true;
+            var before = manager.Preview(Seasons.Spring);
+            int revision = manager.BoardRevision;
+            deck.DrawCard();
+            Assert.AreSame(before, manager.Preview(Seasons.Spring));
+            Place(0, 0);
+            yield return WaitForTurn(deck);
+            Assert.AreEqual(revision + 1, manager.BoardRevision);
+            Assert.AreNotSame(before, manager.Preview(Seasons.Spring));
+            foreach (Seasons season in System.Enum.GetValues(typeof(Seasons)))
+            {
+                var current = manager.Preview(season);
+                Assert.AreSame(current, manager.Preview(season));
+                Assert.AreEqual(4, current.Count);
+                foreach (var key in manager.Context.ActiveEdicts(season))
+                    Assert.IsTrue(current.ContainsKey(key));
+                Assert.AreEqual(manager.Coins, current[Edicts.Coins].Total);
+            }
+            Assert.IsEmpty(manager.Context.Scores);
+        }
+
+        [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
             foreach (bool variantB in new[] { false, false, true, true })
