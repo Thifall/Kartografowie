@@ -1,7 +1,6 @@
 using System.Linq;
 using Kartografowie.Assets.Scripts.Shapes;
 using Kartografowie.Cards;
-using Kartografowie.Cards.UI;
 using Kartografowie.General;
 using Kartografowie.Shapes;
 using NUnit.Framework;
@@ -13,7 +12,7 @@ namespace Kartografowie.TestsEditorMode
 {
     public class BindingTests
     {
-        private const string ViewPath = "Assets/Prefabs/cards/CurrentCard.prefab";
+
 
         [Test]
         public void DeskControlsShareTheirPrefabSources()
@@ -22,7 +21,7 @@ namespace Kartografowie.TestsEditorMode
             try
             {
                 var desk = scene.GetRootGameObjects().SelectMany(r =>
-                    r.GetComponentsInChildren<Kartografowie.Assets.Scripts.Scoring.UI.CartographerDesk>(true)).Single();
+                    r.GetComponentsInChildren<Kartografowie.Assets.Scripts.Scoring.UI.GameplayCoordinator>(true)).Single();
                 var data = new SerializedObject(desk);
                 void Source(SerializedProperty field, string name)
                 {
@@ -68,7 +67,7 @@ namespace Kartografowie.TestsEditorMode
             try
             {
                 var desk = scene.GetRootGameObjects().SelectMany(r =>
-                    r.GetComponentsInChildren<Kartografowie.Assets.Scripts.Scoring.UI.CartographerDesk>(true)).Single();
+                    r.GetComponentsInChildren<Kartografowie.Assets.Scripts.Scoring.UI.GameplayCoordinator>(true)).Single();
                 var data = new SerializedObject(desk);
                 var root = (RectTransform)data.FindProperty("root").objectReferenceValue;
                 Assert.IsTrue(root.gameObject.activeSelf);
@@ -96,7 +95,6 @@ namespace Kartografowie.TestsEditorMode
         [Test]
         public void AllCardsHaveMatchingIconsAndDistinctOptions()
         {
-            var view = AssetDatabase.LoadAssetAtPath<GameObject>(ViewPath).GetComponent<CardUI>();
             var paths = AssetDatabase.FindAssets("t:DiscoveryCard", new[] {"Assets/Data/Cards"})
                 .Select(AssetDatabase.GUIDToAssetPath).ToArray();
             Assert.AreEqual(16, paths.Length);
@@ -110,12 +108,11 @@ namespace Kartografowie.TestsEditorMode
                 }
                 Assert.IsNotEmpty(card.availableShapes, path);
                 Assert.AreEqual(card.availableShapes.Length, card.ShapeIcons.Length, path);
-                Assert.LessOrEqual(card.availableShapes.Length, view.shapeButtons.Length, path);
                 CollectionAssert.AllItemsAreUnique(card.availableShapes, path);
                 CollectionAssert.AllItemsAreUnique(card.availableTerrains, path);
                 Assert.IsNotEmpty(card.availableTerrains, path);
                 foreach (var terrain in card.availableTerrains)
-                    Assert.IsTrue(view.TerrainBindings.Any(b => b.terrain == terrain), $"{path} {terrain}");
+                    Assert.IsTrue(Generals.CellTypeIcons.ContainsKey(terrain), $"{path} {terrain}");
                 for (int i=0; i<card.availableShapes.Length; i++)
                 {
                     string location = $"{path} availableShapes[{i}]";
@@ -129,14 +126,12 @@ namespace Kartografowie.TestsEditorMode
         }
 
         [Test]
-        public void EachTerrainHasExactlyOneDistinctButton()
+        public void EachTerrainHasAnIconForItsOption()
         {
-            var view = AssetDatabase.LoadAssetAtPath<GameObject>(ViewPath).GetComponent<CardUI>();
             CollectionAssert.AreEquivalent(new[] {CellType.Forest, CellType.Village, CellType.Field, CellType.Water, CellType.Monster},
-                view.TerrainBindings.Select(x => x.terrain), ViewPath);
-            var buttons = view.TerrainBindings.Select(x => x.button).Concat(view.shapeButtons).ToArray();
-            CollectionAssert.AllItemsAreUnique(buttons, ViewPath);
-            CollectionAssert.AllItemsAreNotNull(buttons, ViewPath);
+                Generals.CellTypeIcons.Keys);
+            CollectionAssert.AllItemsAreNotNull(Generals.CellTypeIcons.Values);
+            CollectionAssert.AllItemsAreUnique(Generals.CellTypeIcons.Values);
         }
 
         [TestCase("Gameplay")]
@@ -147,6 +142,8 @@ namespace Kartografowie.TestsEditorMode
             try
             {
                 var roots = scene.GetRootGameObjects();
+                Assert.IsFalse(roots.SelectMany(r => r.GetComponentsInChildren<Transform>(true))
+                    .Any(t => t.name == "GameplayBindings"));
                 var decks = roots.SelectMany(r => r.GetComponentsInChildren<DeckManager>(true)).ToArray();
                 var selectors = roots.SelectMany(r => r.GetComponentsInChildren<ShapeSelector>(true)).ToArray();
                 Assert.AreEqual(1, decks.Length, path);
@@ -159,9 +156,9 @@ namespace Kartografowie.TestsEditorMode
                 Assert.AreEqual(1, single.transform.childCount, path);
                 Assert.IsFalse(single.GetComponent<Shape>().IsBonusShape, path);
                 Assert.NotNull(single.GetComponent<Shape>().Icon, path);
-                Assert.AreEqual(4, roots.SelectMany(r => r.GetComponentsInChildren<Kartografowie.Assets.Scripts.Scoring.UI.ScoreUpdater>(true))
+                Assert.AreEqual(4, roots.SelectMany(r => r.GetComponentsInChildren<Kartografowie.Assets.Scripts.Scoring.UI.EdictCard>(true))
                     .Count(p => PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(p) ==
-                        "Assets/Prefabs/SeasonScorePanel.prefab"), path);
+                        "Assets/Prefabs/Desk/EdictCard.prefab"), path);
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }

@@ -1,6 +1,23 @@
 # Zależności prezentacji rozgrywki
 
-Poniższy audyt opisuje stan historyczny. Obecnie `MainMenu` otwiera `Gameplay` w obu trybach. Obiekt `GameplaySession` zawiera DeckManager, SeasonManager i ScoreManager. DeckView, SeasonView i ScoreView łączą te komponenty ze starszymi kontrolkami. Test `SoloCanResolveMovesAndScoreWithoutCanvas` sprawdza niezależność rozgrywki od Canvas.
+## Aktualny podział odpowiedzialności
+
+Solo i samouczek korzystają z jednej sceny Gameplay. Menu przekazuje opcjonalny scenariusz. GameplaySession utrzymuje DeckManager, SeasonManager i ScoreManager. Sesja działa też bez Canvas, co sprawdza SoloCanResolveMovesAndScoreWithoutCanvas.
+
+| Dawny obowiązek CartographerDesk lub ukrytego panelu | Właściciel |
+|---|---|
+| Uruchomienie widoków, nawigacja, przycisk główny i przełączanie okien | GameplayCoordinator |
+| Karta, historia, ruiny, zasadzka i wybór kształtu | ExplorationView i CardOptionsView |
+| Akcje i stan przycisków | TurnActionsView |
+| Dopasowanie kamery, wejście i wyróżnienie ruin | MapViewport, MapInput i BoardAppearance |
+| Zegar, postęp i monety | SeasonHeader, CoinCounter i BonusCoinSpin |
+| Edykty, wyniki i podsumowania | EdictCard, ScoreBar, SeasonSummary, ScoreRow i SoloSummary |
+| Lekcja i jej wskazówki | TutorialScenario i TutorialOverlay |
+| Kolory i układ | DeskStyle i DeskLayout |
+
+Usunięto GameplayBindings i adaptery starej prezentacji. Testy używają widocznych kontrolek i stanu sesji. Osobnej sceny samouczka nie było już w profilach ani w katalogu scen przed tym etapem.
+
+## Archiwalna inwentaryzacja
 
 Stan odniesienia z `0630780`. W scenie `Basic Single Player` obiekt `UI` zawiera widoczny stół i grupę „Powiązania logiki”. Grupa ma przezroczysty CanvasGroup, ale jej skrypty nadal obsługują zdarzenia. W `TutorialScene` analogiczne kontrolki są widoczne.
 
