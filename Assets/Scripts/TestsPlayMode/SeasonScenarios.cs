@@ -369,6 +369,25 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator ExampleAndCardUseOneToggle()
+        {
+            yield return Scenario(false, true);
+            var card = Object.FindObjectsByType<EdictCard>().First(c => !c.Active);
+            card.Present(new FieldPondRule(), false);
+            var click = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+            for (int i = 0; i < 4; i++)
+            {
+                card.OnPointerClick(click);
+                Assert.AreEqual(i % 2 == 0, card.ExampleOpen);
+            }
+            card.transform.Find("Help").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.IsTrue(card.ExampleOpen);
+            card.OnPointerClick(click);
+            Assert.IsFalse(card.ExampleOpen);
+            Assert.IsEmpty(Find<ScoreManager>().Context.Scores);
+        }
+
+        [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
             foreach (bool variantB in new[] { false, false, true, true })

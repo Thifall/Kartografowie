@@ -3,17 +3,60 @@ using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.Assets.Scripts.Scoring.Rules;
 using Kartografowie.General;
 using TMPro;
+using UnityEngine.EventSystems;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Kartografowie.Assets.Scripts.Scoring.UI
 {
-    public sealed class EdictCard : MonoBehaviour
+    public sealed class EdictCard : MonoBehaviour, IPointerClickHandler
     {
         [SerializeField] private DeskStyle _style;
         [SerializeField] private Image _frame, _paper, _tag;
         [SerializeField] private TextMeshProUGUI _letter, _title, _description, _marker;
         [SerializeField] private Edicts _slot;
+        [SerializeField] private ScoringExample[] examples;
+        private ScoringExample example;
+        private Button help;
+        private ExamplePanel panel;
+        private GameObject focus;
+        public bool ExampleOpen { get; private set; }
+        public event System.Action<EdictCard> Requested;
+
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (e.button == PointerEventData.InputButton.Left && !Active) Request(gameObject);
+        }
+
+        private void Request(GameObject source)
+        {
+            if (!example) return;
+            if (!ExampleOpen) focus = source;
+            Requested?.Invoke(this);
+        }
+
+        public void ToggleExample()
+        {
+            if (ExampleOpen) { CloseExample(); return; }
+            if (!example) return;
+            panel ??= new ExamplePanel(transform, _style, CloseExample);
+            panel.Show(example);
+            ExampleOpen = true;
+        }
+
+        public void CloseExample()
+        {
+            if (!ExampleOpen) return;
+            ExampleOpen = false;
+            panel.Hide();
+            if (focus && EventSystem.current) EventSystem.current.SetSelectedGameObject(focus);
+        }
+
+        private void LateUpdate()
+        {
+            if (ExampleOpen) panel.Layout();
+        }
+
         private ScoreManager _scores;
         private SeasonManager _seasons;
         public Edicts Slot => _slot;
@@ -36,6 +79,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         private void OnDisable()
         {
+            CloseExample();
             if (_seasons) _seasons.Changed -= Refresh;
         }
 
@@ -48,6 +92,16 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         public void Present(ScoringRule rule, bool active)
         {
+            CloseExample();
+            _frame.raycastTarget = true;
+            example = examples?.FirstOrDefault(item => item && item.RuleKey == rule.Key);
+            if (!help)
+            {
+                help = DeskElements.Button(transform, _style, "Help", .88f, .705f, .095f, .24f, "?",
+                    () => Request(help.gameObject));
+                _title.rectTransform.anchorMax = new Vector2(.878f, _title.rectTransform.anchorMax.y);
+            }
+            help.gameObject.SetActive(example != null);
             _letter.text = _slot.EdictName();
             _title.text = rule.GetName();
             _description.text = System.Text.RegularExpressions.Regex.Replace(rule.GetDescription(), @"\s+", " ");
