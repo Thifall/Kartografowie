@@ -148,10 +148,40 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator HeaderSpinsOnceForAnEarnedCoinAndNeverForRestore()
+        {
+            yield return Scenario(false, true);
+            Time.timeScale = 1;
+            var counter = Find<CoinCounter>();
+            var animator = Find<SeasonHeader>().GetComponentInChildren<Animator>();
+            Find<DeckManager>().DrawCard();
+            Place(0, 0);
+            int starts = 0;
+            bool rotating = false;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float until = Time.time + 2.5f;
+                while (Time.time < until)
+                {
+                    yield return null;
+                    bool spin = animator.GetCurrentAnimatorStateInfo(0).IsName("GoldCoinRotation");
+                    if (spin && !rotating) starts++;
+                    rotating = spin;
+                }
+                Assert.AreEqual(1, starts);
+                Assert.IsFalse(rotating);
+                counter.enabled = false;
+                counter.enabled = true;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator ReconnectingViewsDoesNotAwardAnotherCoin()
         {
             yield return Scenario(false, true);
             var view = Find<DeckView>();
+            var counter = Find<CoinCounter>();
+            counter.enabled = false;
             var coins = Find<CoinTrackerUI>();
             var deck = Find<DeckManager>();
             view.enabled = coins.enabled = false;
@@ -161,6 +191,8 @@ namespace Kartografowie.TestsPlayMode
             var score = Find<ScoreManager>();
             Assert.AreEqual(1, score.Coins);
             view.enabled = coins.enabled = true;
+            counter.enabled = true;
+            Assert.AreEqual("1", counter.GetComponent<TMPro.TMP_Text>().text);
             yield return null;
             Assert.NotNull(view.CurrentView);
             Assert.AreEqual(1, score.Coins);
@@ -270,11 +302,45 @@ namespace Kartografowie.TestsPlayMode
             action.onClick.Invoke();
             yield return null;
             Assert.NotNull(GameObject.Find("SeasonSummary"));
+            var dialog = GameObject.Find("SeasonSummary");
+            Find<CartographerDesk>().PrimaryShortcut();
+            Assert.IsTrue(dialog.activeSelf);
+            dialog.transform.Find("Score/Map").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.IsFalse(dialog.activeSelf);
+            Find<CartographerDesk>().PrimaryShortcut();
+            Assert.IsTrue(dialog.activeSelf);
             GameObject.Find("StartSeasonButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return null;
             Assert.IsNull(GameObject.Find("SeasonSummary"));
             Assert.AreEqual(Seasons.Summer,deck.seasonManager.Progress.Current);
             Assert.AreEqual(0,deck.seasonManager.Progress.Elapsed);
+        }
+
+        [UnityTest]
+        public IEnumerator EveryRuleFitsEverySlotAndRestoresItsDeal()
+        {
+            yield return Scenario(false, false);
+            var context = Find<ScoreManager>().Context;
+            var cards = Object.FindObjectsByType<EdictCard>();
+            Assert.AreEqual(4, cards.Select(c => c.Slot).Distinct().Count());
+            Canvas.ForceUpdateCanvases();
+            foreach (var card in cards)
+            {
+                var title = card.transform.Find("Rule/Name").GetComponent<TMPro.TMP_Text>();
+                var description = card.transform.Find("Rule/Description").GetComponent<TMPro.TMP_Text>();
+                foreach (var rule in ScoreManager.RuleGroups().SelectMany(group => group))
+                {
+                    card.Present(rule, true);
+                    title.ForceMeshUpdate();
+                    description.ForceMeshUpdate();
+                    Assert.AreEqual(rule.GetName(), title.text);
+                    Assert.IsFalse(title.isTextOverflowing || description.isTextOverflowing, $"{card.Slot} {rule.Key}");
+                }
+                card.gameObject.SetActive(false);
+                card.gameObject.SetActive(true);
+                Assert.AreEqual(context.Cards[card.Slot].GetName(), title.text);
+            }
+            Assert.IsEmpty(context.Scores);
         }
 
         [UnityTest]
@@ -312,6 +378,8 @@ namespace Kartografowie.TestsPlayMode
                 for (int i = 0; i < 4; i++)
                 {
                     var expected = Rounds[(variantB ? 4 : 0) + i];
+                    var active = Object.FindObjectsByType<EdictCard>().Where(c => c.Active).Select(c => c.Slot);
+                    CollectionAssert.AreEquivalent(new[] { (Edicts)i, (Edicts)((i + 1) % 4) }, active);
                     int turn = 0;
                     foreach (var move in expected.Moves.Split(' '))
                     {
@@ -326,6 +394,11 @@ namespace Kartografowie.TestsPlayMode
                         turn++;
                     }
                     Assert.AreEqual(expected.Board, Snapshot(grid), $"Variant B={variantB}, season {i}");
+                    var header = Find<SeasonHeader>();
+                    int limit = new[] { 8, 8, 7, 6 }[i];
+                    deck.seasonManager.ProgressSeason(2);
+                    Assert.That(header.Caption, Does.EndWith($"{deck.seasonManager.Progress.Elapsed}/{limit}"));
+                    Assert.AreEqual(1f, header.Fraction);
                     Find<SeasonView>().seasonProgressSlider.value = 0;
                     Assert.IsTrue(deck.EndSeason());
                     Assert.IsFalse(deck.EndSeason());
@@ -341,6 +414,9 @@ namespace Kartografowie.TestsPlayMode
                     }
                     total += expected.Points.Sum();
                     Assert.AreEqual(total, score.Context.TotalScore);
+                    var bar = Find<ScoreBar>();
+                    Assert.AreEqual(GameText.Format("game.total", total), bar.Caption(4));
+                    Assert.AreEqual(GameText.Season(i) + "     " + expected.Points.Sum(), bar.Caption(i));
                 }
                 Assert.IsTrue(deck.seasonManager.Progress.Finished);
                 Assert.AreEqual(variantB ? 52 : 65, total);
@@ -353,12 +429,21 @@ namespace Kartografowie.TestsPlayMode
                 var label = summary.GetComponentInChildren<TMPro.TextMeshProUGUI>();
                 Assert.That(label.text, Does.Contain(score.Result.Title));
                 Assert.That(label.text, Does.Contain($"Wynik solo: {total - 89}"));
-                summary.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                Find<CartographerDesk>().PrimaryShortcut();
+                Assert.IsTrue(summary.activeSelf);
+                summary.transform.Find("Score/ReviewMap").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
                 yield return null;
                 Assert.IsNull(GameObject.Find("SoloSummary"));
+                Find<CartographerDesk>().PrimaryShortcut();
+                Assert.IsTrue(summary.activeSelf);
                 deck.DrawCard();
                 deck.DrawCard();
                 Assert.AreEqual(total, score.Context.TotalScore);
+                var exit = variantB ? "Menu" : "NewGame";
+                summary.transform.Find("Score/" + exit).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                yield return null;
+                yield return null;
+                Assert.AreEqual(variantB ? "MainMenu" : "Gameplay", SceneManager.GetActiveScene().name);
             }
         }
     }

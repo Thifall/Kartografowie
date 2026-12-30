@@ -8,7 +8,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
     {
         public TextMeshProUGUI TotalScore;
         [SerializeField] private ScoreManager _manager;
-        private SoloResult _shown;
 
         private void OnEnable()
         {
@@ -24,9 +23,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             TotalScore.text = result == null
                 ? GameText.Format("game.score", _manager.Context?.TotalScore ?? 0)
                 : GameText.Format("game.solo", result.Rating);
-            if (result == null || result == _shown) return;
-            _shown = result;
-            SoloSummary.Show(TotalScore, result);
         }
     }
 }
