@@ -1,6 +1,7 @@
 using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
 using TMPro;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -19,11 +20,18 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             menu.onClick.AddListener(exit);
         }
 
-        public void Show(SoloResult result)
+        public void Show(SoloResult result, ScoringContext context = null)
         {
             gameObject.SetActive(true);
-            resultText.text = GameText.Format("game.result", result.Title, result.Total,
-                result.Deduction, result.Rating);
+            string total = result.Total.ToString();
+            string adjustment = result.Deduction.ToString();
+            if (context != null)
+            {
+                total = string.Join(" + ", Enumerable.Range(0, 4).Select(i => context.SeasonTotal((Seasons)i))) + " = " + result.Total;
+                adjustment = "(" + string.Join(" + ", Enumerable.Range(0, 4)
+                    .Select(i => SoloResult.Value(context.Cards[(Edicts)i]))) + ") = -" + result.Deduction;
+            }
+            resultText.text = GameText.Format("game.result", result.Title, total, adjustment, result.Rating);
         }
     }
 }

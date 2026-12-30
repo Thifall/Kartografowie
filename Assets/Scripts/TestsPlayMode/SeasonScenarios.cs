@@ -627,6 +627,9 @@ namespace Kartografowie.TestsPlayMode
                 CheckLayout("SoloSummary");
                 var label = summary.GetComponentInChildren<TMPro.TextMeshProUGUI>();
                 Assert.That(label.text, Does.Contain(score.Result.Title));
+                Assert.That(label.text, Does.Contain("25 + 24 + 16 + 24"));
+                if (!variantB) Assert.That(label.text, Does.Contain("1 + 12 + 32 + 20 = 65"));
+                else Assert.That(label.text, Does.Contain("Bez tytułu"));
                 Assert.That(label.text, Does.Contain($"Wynik solo: {total - 89}"));
                 Find<GameplayCoordinator>().PrimaryShortcut();
                 Assert.IsTrue(summary.activeSelf);
