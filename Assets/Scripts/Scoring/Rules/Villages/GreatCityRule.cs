@@ -1,5 +1,6 @@
-using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -13,45 +14,13 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Villages
         {
         }
 
-        public override int CalculateScore(GridManager gridManager)
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var points = 0;
-
-            var clusters = GetClusters(gridManager, CellType.Village).OrderByDescending(c => c.Count).ToList();
-            var mountainSquares = gridManager.GetSquares(c => c.CurrentCellType == CellType.Mountain);
-
-
-            if (clusters.Count() == 0)
-            {
-                Debug.Log("No clusters found for scoring.");
-                return points;
-            }
-
-            var found = false;
-            while (!found && clusters.Count() > 0)
-            {
-                var currentCluster = clusters.First();
-                var touchesMountain = currentCluster.Any(c =>
-                    mountainSquares.ContainsKey(c.GridPosition + Vector2Int.up) ||
-                    mountainSquares.ContainsKey(c.GridPosition + Vector2Int.down) ||
-                    mountainSquares.ContainsKey(c.GridPosition + Vector2Int.left) ||
-                    mountainSquares.ContainsKey(c.GridPosition + Vector2Int.right));
-
-                if (touchesMountain)
-                {
-                    Debug.Log($"Cluster at {currentCluster.First().GridPosition} is adjacent to mountains, skipping scoring.");
-                }
-                else {
-                    points += currentCluster.Count;
-                    found = true;
-                    Debug.Log($"Scoring cluster at {currentCluster.First().GridPosition} with {currentCluster.Count} points.");
-                }
-
-                clusters.RemoveAt(0);
-            }
-
-            Debug.Log($"Points for rule \"{RULE_NAME}\": {points}");
-            return points;
+            var city = board.Groups(CellType.Village)
+                .Where(group => !group.SelectMany(board.Neighbors).Any(n => board[n].Terrain == CellType.Mountain))
+                .OrderByDescending(group => group.Count).FirstOrDefault();
+            if (city != null)
+                yield return new ScoreContribution(Key, city.Count, ScoreGeometry.Group, city);
         }
     }
 }

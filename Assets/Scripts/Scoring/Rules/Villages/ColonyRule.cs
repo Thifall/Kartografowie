@@ -1,5 +1,6 @@
-using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -14,18 +15,11 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Villages
         {
         }
 
-        public override int CalculateScore(GridManager gridManager)
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var points = 0;
-
-            var villageClusters = GetClusters(gridManager, CellType.Village);
-            points += villageClusters
-                .Where(cluster => cluster.Count >= 6)
-                .Count() * 8;
-
-
-            Debug.Log($"Points for rule \"{RULE_NAME}\": {points}");
-            return points;
+            foreach (var group in board.Groups(CellType.Village))
+                if (group.Count >= 6)
+                    yield return new ScoreContribution(Key, 8, ScoreGeometry.Group, group);
         }
     }
 }
