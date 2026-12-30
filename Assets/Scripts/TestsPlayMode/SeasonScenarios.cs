@@ -302,6 +302,7 @@ namespace Kartografowie.TestsPlayMode
             yield return null;
             Assert.NotNull(GameObject.Find("SeasonSummary"));
             var dialog = GameObject.Find("SeasonSummary");
+            CheckLayout("SeasonSummary");
             Find<GameplayCoordinator>().PrimaryShortcut();
             Assert.IsTrue(dialog.activeSelf);
             dialog.transform.Find("Score/Map").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
@@ -422,6 +423,7 @@ namespace Kartografowie.TestsPlayMode
                 Assert.AreEqual(total, score.Result.Total);
                 var summary = GameObject.Find("SoloSummary");
                 Assert.NotNull(summary);
+                CheckLayout("SoloSummary");
                 var label = summary.GetComponentInChildren<TMPro.TextMeshProUGUI>();
                 Assert.That(label.text, Does.Contain(score.Result.Title));
                 Assert.That(label.text, Does.Contain($"Wynik solo: {total - 89}"));

@@ -67,6 +67,7 @@ namespace Kartografowie.TestsPlayMode
                 var desk = Find<GameplayCoordinator>();
                 var draw = GameObject.Find("PrimaryActionButton").GetComponent<Button>();
                 var next = GameObject.Find("ContinueButton").GetComponent<Button>();
+                CheckLayout("TutorialOverlay");
                 Assert.IsFalse(draw.IsInteractable());
                 draw.onClick.Invoke();
                 desk.PrimaryShortcut();
