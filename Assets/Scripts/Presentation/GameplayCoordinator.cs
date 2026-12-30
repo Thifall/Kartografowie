@@ -245,7 +245,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             if (scores.Result == null) return;
             ShowCard();
-            soloDialog.Show(scores.Result);
+            soloDialog.Show(scores.Result, scores.Context);
         }
 
         void NewGame()
