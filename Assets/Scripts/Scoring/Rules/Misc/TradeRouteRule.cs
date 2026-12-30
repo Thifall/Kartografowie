@@ -1,5 +1,7 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Kartografowie.Assets.Scripts.Scoring.Rules.Misc
@@ -13,38 +15,20 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Misc
         {
         }
 
-        public override int CalculateScore(GridManager gridManager)
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var points = 0;
-            var direction = Vector2Int.down + Vector2Int.right;
-            var (minX, _, minY, maxY) = gridManager.GetGridBounds();
-
-            for (int i = maxY; i >= minY; i--)
+            for (int y = board.Max.y; y >= board.Min.y; y--)
             {
-                if (IsLineFilled(gridManager, new Vector2Int(minX, i), direction))
+                var diagonal = new List<Vector2Int>();
+                var p = new Vector2Int(board.Min.x, y);
+                while (p.x <= board.Max.x && p.y >= board.Min.y && board[p].Occupied)
                 {
-                    points += 3;
+                    diagonal.Add(p);
+                    p += Vector2Int.right + Vector2Int.down;
                 }
+                if (p.y < board.Min.y || p.x > board.Max.x)
+                    yield return new ScoreContribution(Key, 3, ScoreGeometry.Diagonal, diagonal);
             }
-
-            Debug.Log($"Points for rule \"{RULE_NAME}\": {points}");
-            return points;
-        }
-
-        private bool IsLineFilled(GridManager gridManager, Vector2Int currentPosition, Vector2Int direction)
-        {
-            var currentSquare = gridManager.GetSquareByPosition(currentPosition);
-            if (currentSquare == null) //out of bounds = positive check
-            {
-                return true;
-            }
-
-            if (currentSquare.CurrentCellType == CellType.Default)
-            {
-                return false;
-            }
-
-            return IsLineFilled(gridManager, currentPosition + direction, direction);
         }
     }
 }
