@@ -18,6 +18,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         private Seasons season;
         private TutorialStep? lesson;
         public bool Pinned { get; private set; }
+        public bool InspectingMonsters => Pinned && visible == Edicts.Monsters;
         public bool Locked => Pinned;
 
         public ScoreInspector(ScoreManager manager, RectTransform square, DeskStyle theme)

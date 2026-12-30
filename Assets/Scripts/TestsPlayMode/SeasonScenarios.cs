@@ -468,6 +468,28 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator HeaderSwitchesPreviewWithoutAwardingCoins()
+        {
+            yield return Scenario(false, true);
+            var manager = Find<ScoreManager>();
+            var desk = Find<GameplayCoordinator>();
+            var count = manager.Coins;
+            var monsters = GameObject.Find("InspectMonsters").GetComponent<UnityEngine.UI.Button>();
+            monsters.onClick.Invoke();
+            yield return null;
+            var penalty = GameObject.Find("Penalty").GetComponent<TMPro.TMP_Text>();
+            Assert.IsNotEmpty(penalty.text);
+            var coins = GameObject.Find("InspectCoins").GetComponent<UnityEngine.UI.Button>();
+            coins.onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(desk.ScorePinned);
+            Assert.IsEmpty(penalty.text);
+            coins.onClick.Invoke();
+            Assert.IsFalse(desk.ScorePinned);
+            Assert.AreEqual(count, manager.Coins);
+        }
+
+        [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
             foreach (bool variantB in new[] { false, false, true, true })
