@@ -593,6 +593,16 @@ namespace Kartografowie.TestsPlayMode
                         Assert.AreEqual(points, score.Context.GetScore((Seasons)i, keys[j]), $"{i} {keys[j]}");
                     }
                     total += expected.Points.Sum();
+                    var coordinator = Find<GameplayCoordinator>();
+                    var previousCard = deck.CurrentCard;
+                    coordinator.OpenHistory((Seasons)i, keys[0]);
+                    Assert.IsTrue(coordinator.ReviewingSeason);
+                    coordinator.PrimaryShortcut();
+                    Assert.AreSame(previousCard, deck.CurrentCard);
+                    for (int source = 0; source < 4; source++)
+                        GameObject.Find("Source" + source).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    coordinator.CloseHistory();
+                    Assert.IsFalse(coordinator.ReviewingSeason);
                     Assert.IsTrue(score.TrySeason((Seasons)i, out var saved));
                     Assert.AreEqual(121, saved.Board.Positions.Count());
                     Assert.IsNotEmpty(saved.Variant);

@@ -19,6 +19,16 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             if (isActiveAndEnabled) OnEnable();
         }
 
+        public void BindHistory(System.Action<Seasons> open)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var season = (Seasons)i;
+                totals[i].raycastTarget = true;
+                totals[i].gameObject.AddComponent<Button>().onClick.AddListener(() => open(season));
+            }
+        }
+
         private void OnEnable()
         {
             if (!source) return;
