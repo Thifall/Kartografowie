@@ -71,5 +71,37 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
             if (p.y > Min.y) yield return p + Vector2Int.down;
             if (p.y < Max.y) yield return p + Vector2Int.up;
         }
+
+        public IEnumerable<(ScoreGeometry geometry, Vector2Int[] cells)> Lines()
+        {
+            for (int y = Min.y; y <= Max.y; y++)
+            {
+                var row = new Vector2Int[Width];
+                for (int i = 0; i < Width; i++) row[i] = new Vector2Int(Min.x + i, y);
+                yield return (ScoreGeometry.Row, row);
+            }
+            for (int x = Min.x; x <= Max.x; x++)
+            {
+                var column = new Vector2Int[Height];
+                for (int i = 0; i < Height; i++) column[i] = new Vector2Int(x, Min.y + i);
+                yield return (ScoreGeometry.Column, column);
+            }
+        }
+
+        // Stable bottom-to-top, left-to-right seed order also resolves equal-size groups.
+        public IEnumerable<IReadOnlyList<Vector2Int>> Groups(CellType terrain)
+        {
+            var visited = new HashSet<Vector2Int>();
+            foreach (var seed in Positions)
+            {
+                if (this[seed].Terrain != terrain || !visited.Add(seed)) continue;
+                var group = new List<Vector2Int> { seed };
+                for (int i = 0; i < group.Count; i++)
+                foreach (var n in Neighbors(group[i]))
+                    if (this[n].Terrain == terrain && visited.Add(n))
+                        group.Add(n);
+                yield return group.AsReadOnly();
+            }
+        }
     }
 }
