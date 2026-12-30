@@ -193,7 +193,7 @@ namespace Kartografowie.TestsPlayMode
             counter.enabled = true;
             Assert.AreEqual("1", counter.GetComponent<TMPro.TMP_Text>().text);
             yield return null;
-            Assert.That(GameObject.Find("Placeholder").GetComponent<TMPro.TMP_Text>().text, Does.Contain(deck.Drawn.Last().CardName));
+            Assert.That(GameObject.Find("CardHistory").GetComponent<TMPro.TMP_Text>().text, Does.Contain(deck.Drawn.Last().CardName));
             Assert.AreEqual(1, score.Coins);
             Assert.NotNull(Find<SeasonHeader>().GetComponentInChildren<Animator>());
         }

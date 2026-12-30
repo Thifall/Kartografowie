@@ -190,7 +190,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
                 GameObject selectedShape = _shapeSelector.GetSelectedShape();
                 if (selectedShape == null) return;
 
-                _currentGhostShape = Instantiate(selectedShape);
+                _currentGhostShape = Instantiate(selectedShape, transform.parent, true);
             }
 
             _currentGhostShape.transform.position = position;

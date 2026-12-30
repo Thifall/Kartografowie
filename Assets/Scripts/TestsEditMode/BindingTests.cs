@@ -71,6 +71,15 @@ namespace Kartografowie.TestsEditorMode
                 var data = new SerializedObject(desk);
                 var root = (RectTransform)data.FindProperty("root").objectReferenceValue;
                 Assert.IsTrue(root.gameObject.activeSelf);
+                var roots = scene.GetRootGameObjects();
+                foreach (var name in new[] { "GameplayCanvas", "GameplaySession", "Board" })
+                    Assert.AreEqual(1, roots.Count(r => r.name == name));
+                Assert.AreEqual(1, roots.SelectMany(r => r.GetComponentsInChildren<Canvas>(true)).Count());
+                var overlay = (Component)data.FindProperty("tutorial").objectReferenceValue;
+                Assert.IsFalse(overlay.gameObject.activeSelf);
+                Assert.IsTrue(overlay.transform.IsChildOf(root));
+                Assert.AreEqual("Assets/Prefabs/Desk/TutorialOverlay.prefab",
+                    PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(overlay));
                 Assert.AreEqual(scene, root.gameObject.scene);
                 Assert.IsTrue(((GameObject)data.FindProperty("mapPreview").objectReferenceValue).activeSelf);
                 Assert.IsTrue(((GameObject)data.FindProperty("exploration.drawPanel").objectReferenceValue).activeSelf);
