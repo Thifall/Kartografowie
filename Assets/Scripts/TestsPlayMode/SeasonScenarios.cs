@@ -538,6 +538,7 @@ namespace Kartografowie.TestsPlayMode
                 Assert.AreEqual(3, board.Neighbors(board.Min + Vector2Int.up).Count());
                 Assert.AreEqual(4, board.Neighbors(board.Min + Vector2Int.one).Count());
                 var preview = Find<ShapePreview>();
+                Assert.IsFalse(score.TrySeason(Seasons.Spring, out _));
                 Assert.IsEmpty(score.Context.Breakdowns);
                 Assert.AreEqual(0, score.Context.TotalScore);
                 Assert.IsNull(score.Result);
@@ -592,6 +593,14 @@ namespace Kartografowie.TestsPlayMode
                         Assert.AreEqual(points, score.Context.GetScore((Seasons)i, keys[j]), $"{i} {keys[j]}");
                     }
                     total += expected.Points.Sum();
+                    Assert.IsTrue(score.TrySeason((Seasons)i, out var saved));
+                    Assert.AreEqual(121, saved.Board.Positions.Count());
+                    Assert.IsNotEmpty(saved.Variant);
+                    Assert.AreEqual(expected.Points.Sum(), saved.Total);
+                    CollectionAssert.AreEquivalent(keys, saved.Scores.Keys);
+                    Assert.IsTrue(score.TrySeason(Seasons.Spring, out var spring));
+                    Assert.IsTrue(spring.Scores.ContainsKey(Edicts.Edict_A));
+                    Assert.IsTrue(spring.Scores.ContainsKey(Edicts.Edict_B));
                     Assert.AreEqual(total, score.Context.TotalScore);
                     var bar = Find<ScoreBar>();
                     Assert.AreEqual(GameText.Format("game.total", total), bar.Caption(4));
