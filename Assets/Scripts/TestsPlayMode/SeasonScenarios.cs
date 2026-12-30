@@ -362,6 +362,7 @@ namespace Kartografowie.TestsPlayMode
                     Assert.AreEqual(rule.GetName(), title.text);
                     card.transform.Find("Help").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
                     Assert.IsTrue(card.ExampleOpen, rule.Key);
+                    CheckLayout();
                     var panel = card.transform.Find("Example");
                     Assert.Greater(panel.GetComponentInChildren<ScoreOutline>().SegmentCount, 0);
                     var points = panel.Find("Points").GetComponent<TMPro.TMP_Text>();
@@ -520,10 +521,12 @@ namespace Kartografowie.TestsPlayMode
         [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
-            foreach (bool variantB in new[] { false, false, true, true })
+            foreach (bool assisted in new[] { false, true })
+            foreach (bool variantB in new[] { false, true })
             {
                 yield return SceneManager.LoadSceneAsync("MainMenu");
-                yield return Scenario(variantB, false);
+                yield return Scenario(variantB, false, assisted);
+                Assert.AreEqual(assisted, SessionConfig.Assisted);
                 var deck = Find<DeckManager>();
                 var score = Find<ScoreManager>();
                 foreach (var panel in Object.FindObjectsByType<EdictCard>())
