@@ -9,6 +9,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
     public sealed class ScoringContext
     {
         private readonly Dictionary<(Seasons, Edicts), int> scores = new();
+        private readonly Dictionary<(Seasons, Edicts), ScoreBreakdown> breakdowns = new();
+        public IReadOnlyDictionary<(Seasons, Edicts), ScoreBreakdown> Breakdowns { get; }
         private readonly Dictionary<Edicts, ScoringRule> cards = new();
         public IReadOnlyDictionary<(Seasons, Edicts), int> Scores => scores;
         public IReadOnlyDictionary<Edicts, ScoringRule> Cards => cards;
@@ -17,6 +19,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
 
         public ScoringContext(IReadOnlyList<ScoringRule> ordered)
         {
+            Breakdowns = new System.Collections.ObjectModel.ReadOnlyDictionary<(Seasons, Edicts), ScoreBreakdown>(breakdowns);
             if (ordered.Count != 4 || ordered.Select(rule => rule.RuleType).Distinct().Count() != 4)
                 throw new ArgumentException("Expected four different scoring categories.", nameof(ordered));
             for (int i = 0; i < 4; i++) cards.Add((Edicts)i, ordered[i]);
@@ -28,7 +31,18 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
             yield return (Edicts)(((int)season + 1) % 4);
         }
 
-        public void SetScore(Seasons season, Edicts edict, int points) => scores[(season, edict)] = points;
+        public void SetScore(Seasons season, Edicts edict, int points)
+        {
+            breakdowns.Remove((season, edict));
+            scores[(season, edict)] = points;
+        }
+
+        internal void Record(Seasons season, Edicts edict, ScoreBreakdown score)
+        {
+            breakdowns.Add((season, edict), score);
+            scores[(season, edict)] = score.Total;
+        }
+
         public int GetScore(Seasons season, Edicts edict) => scores.GetValueOrDefault((season, edict));
     }
 }
