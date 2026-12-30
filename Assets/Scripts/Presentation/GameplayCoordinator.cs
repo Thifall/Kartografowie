@@ -78,6 +78,12 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             ShowResult();
             header.Bind(deck.seasonManager);
             counter.Bind(scores);
+            counter.BindSources(edicts[0].Style, key =>
+            {
+                if (DialogOpen || reviewing || leaving) return;
+                if (ExampleOpen) source.CloseExample();
+                inspector.Toggle(key, Progress.Current);
+            });
             scoreBar.Bind(scores);
             ready = true;
             board = new BoardAppearance(grid);
@@ -197,6 +203,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             exploration.UpdateSelection();
             board.Refresh(preview.RequiresRuins);
             actions.Refresh(deck, preview, exploration, reviewing);
+            counter.ShowPenalty(inspector.InspectingMonsters
+                ? scores.Preview(Progress.Current)[Edicts.Monsters].Total : null);
             actions.SetLocked(inspector.Locked || ExampleOpen);
             exploration.SetLocked(inspector.Locked || ExampleOpen);
         }
