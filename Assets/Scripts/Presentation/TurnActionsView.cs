@@ -13,7 +13,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         [SerializeField] private Button action, stack, rotate, flip;
         [SerializeField] private TextMeshProUGUI actionText, hint;
         public Button Primary => action;
-        public TMP_FontAsset Font => actionText.font;
 
         public void Bind(ShapePreview preview, UnityEngine.Events.UnityAction primary)
         {

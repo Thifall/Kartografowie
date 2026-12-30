@@ -19,9 +19,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         [SerializeField] ScoreBar scoreBar;
         [SerializeField] ExplorationView exploration;
         [SerializeField] TurnActionsView actions;
-        DeckManager deck;
-        ScoreManager scores;
-        ShapePreview preview;
+        [SerializeField] DeckManager deck;
+        [SerializeField] ScoreManager scores;
+        [SerializeField] ShapePreview preview;
         BoardAppearance board;
         public MapViewport Viewport { get; private set; }
         public MapInput BoardInput { get; private set; }
@@ -29,9 +29,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         void OnDestroy()
         {
             if (scores) scores.Changed -= ShowResult;
-            tutorial?.Dispose();
         }
-        [SerializeField] RectTransform root, mapArea, content;
+        [SerializeField] RectTransform root;
         [SerializeField] GameObject mapPreview, endPanel;
         [SerializeField] TextMeshProUGUI rank, rating;
         [SerializeField] Button menu;
@@ -46,9 +45,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         IEnumerator Start()
         {
-            deck = FindAnyObjectByType<DeckManager>();
-            preview = FindAnyObjectByType<ShapePreview>();
-            scores = FindAnyObjectByType<ScoreManager>();
             while (scores.Context == null || !preview.Ready) yield return null;
             var grid = FindAnyObjectByType<GridManager>();
             Viewport = new MapViewport(Camera.main, grid, (RectTransform)mapPreview.transform);
@@ -67,7 +63,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             board = new BoardAppearance(grid);
             ShowCard();
             if (deck.Tutorial != null)
-                tutorial = new TutorialOverlay(deck, root, actions.Font, actions.Primary, ExitSession);
+                tutorial.Bind(deck, actions.Primary, ExitSession);
         }
 
         void ShowCard()
@@ -79,7 +75,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             rating.text = GameText.Format("game.rating", scores.Result.Rating);
         }
 
-        TutorialOverlay tutorial;
+        [SerializeField] TutorialOverlay tutorial;
         bool leaving;
         int lastDrawFrame = -1;
 
