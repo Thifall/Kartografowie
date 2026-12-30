@@ -7,6 +7,8 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
     {
         public GameObject[] mapVariants;
 
+        public string Variant { get; private set; }
+
         void Start()
         {
             if (mapVariants.Length == 0)
@@ -17,6 +19,7 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
 
             int randomIndex = Random.Range(0, mapVariants.Length);
 
+            Variant = mapVariants[randomIndex].name;
             GameObject selectedMap = Instantiate(mapVariants[randomIndex], gameObject.transform);
 
             Debug.Log($"Selected map: {selectedMap.name}");
