@@ -359,6 +359,11 @@ namespace Kartografowie.TestsPlayMode
                         panel.transform.Find("Rule/Description").GetComponent<TMPro.TMP_Text>().text);
                 }
                 var grid = Find<GridManager>();
+                var board = ScoringBoard.Capture(grid);
+                Assert.AreEqual(121, board.Positions.Count());
+                Assert.AreEqual(2, board.Neighbors(board.Min).Count());
+                Assert.AreEqual(3, board.Neighbors(board.Min + Vector2Int.up).Count());
+                Assert.AreEqual(4, board.Neighbors(board.Min + Vector2Int.one).Count());
                 var preview = Find<ShapePreview>();
                 Assert.AreEqual(0, score.Context.TotalScore);
                 Assert.IsNull(score.Result);
