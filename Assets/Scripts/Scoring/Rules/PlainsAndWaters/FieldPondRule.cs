@@ -1,5 +1,7 @@
-﻿using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
@@ -13,37 +15,16 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.PlainsAndWaters
         {
         }
 
-        public override int CalculateScore(GridManager gridManager)
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var points = 0;
-
-            points += CountSquaresWithAtLeastOneNeighbour(CellType.Field, CellType.Water, gridManager);
-            points += CountSquaresWithAtLeastOneNeighbour(CellType.Water, CellType.Field, gridManager);
-
-            Debug.Log($"Points for rule \"{RULE_NAME}\": {points}");
-            return points;
-        }
-
-        private static int CountSquaresWithAtLeastOneNeighbour(CellType searchedType, CellType lookedForType, GridManager grid)
-        {
-            var points = 0;
-            var searchedCells = grid.GetSquares(c => c.CurrentCellType == searchedType);
-            var lookedForCells = grid.GetSquares(c => c.CurrentCellType == lookedForType);
-            foreach (var kv in searchedCells)
+            foreach (var p in board.Positions)
             {
-                var currentSquare = kv.Value;
-                foreach (var direction in new Vector2Int[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
-                {
-                    var neighbor = currentSquare.GridPosition + direction;
-                    if (lookedForCells.ContainsKey(neighbor))
-                    {
-                        points++;
-                        break;
-                    }
-                }
+                var terrain = board[p].Terrain;
+                if (terrain != CellType.Field && terrain != CellType.Water) continue;
+                var other = terrain == CellType.Field ? CellType.Water : CellType.Field;
+                if (board.Neighbors(p).Any(n => board[n].Terrain == other))
+                    yield return At(1, p);
             }
-
-            return points;
         }
     }
 }
