@@ -20,6 +20,14 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         public bool Selecting { get; private set; }
         public bool Ruins { get; private set; }
 
+        private CanvasGroup choiceInput;
+
+        public void SetLocked(bool locked)
+        {
+            if (!choiceInput) choiceInput = choicePanel.gameObject.AddComponent<CanvasGroup>();
+            if (choiceInput.interactable == locked) choiceInput.interactable = !locked;
+        }
+
         public void DismissAmbush() => Ambush = false;
 
         public void Refresh(DeckManager deck, ShapePreview preview, bool force = false)
