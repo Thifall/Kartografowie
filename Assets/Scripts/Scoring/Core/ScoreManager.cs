@@ -10,6 +10,7 @@ using Kartografowie.General;
 using Kartografowie.Cards;
 using Kartografowie.Assets.Scripts.Scoring.Rules.Coins;
 using System.Collections;
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -129,6 +130,24 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
             results.Add(Edicts.Monsters, monsters.Evaluate(board));
             results.Add(Edicts.Coins, coins.Evaluate(board));
             return new System.Collections.ObjectModel.ReadOnlyDictionary<Edicts, ScoreBreakdown>(results);
+        }
+
+        // Caller has already applied the live placement rules, including forced squares and ruins.
+        internal int Simulate(Seasons season, List<Vector2Int> cells, CellType terrain, bool bonus)
+        {
+            var before = Preview(season);
+            var original = ScoringBoard.Capture(_gridManager);
+            var after = new ScoringBoard(original.Min, original.Width, original.Height, p =>
+                cells.Contains(p) ? new ScoringCell(terrain, original[p].HasRuins) : original[p]);
+            int change = bonus ? 1 : 0;
+            foreach (var p in after.Positions)
+            {
+                if (after[p].Terrain != CellType.Mountain || _coinTracker.HasPaid(p)) continue;
+                if (after.Neighbors(p).All(n => after[n].Occupied)) change++;
+            }
+            foreach (var slot in Context.ActiveEdicts(season))
+                change += Context.Cards[slot].Evaluate(after).Total - before[slot].Total;
+            return change + monsters.Evaluate(after).Total - before[Edicts.Monsters].Total;
         }
 
         private void OnSeasonEnd(Seasons endingSeason, bool isGameOver)
