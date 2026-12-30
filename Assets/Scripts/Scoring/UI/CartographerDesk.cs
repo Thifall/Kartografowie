@@ -14,12 +14,8 @@ using UnityEngine.UI;
 
 namespace Kartografowie.Assets.Scripts.Scoring.UI
 {
-    // Mockup for the solo scene. The original card views still own their event bindings.
     public sealed class CartographerDesk : MonoBehaviour
     {
-        const string Ink = "37271C", Cream = "FFF0D0", Paper = "F3DCB3", Gold = "DAB36B",
-            Pine = "264933", Wood = "40291F", Red = "823C32";
-
         [SerializeField] SeasonHeader header;
         [SerializeField] CoinCounter counter;
         [SerializeField] ScoreBar scoreBar;
@@ -31,12 +27,11 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         GridManager grid;
         public MapViewport Viewport { get; private set; }
         public MapInput BoardInput { get; private set; }
-        Material typeMaterial;
 
         void OnDestroy()
         {
             if (scores) scores.Changed -= ShowResult;
-            if (typeMaterial) Destroy(typeMaterial);
+            tutorial?.Dispose();
         }
         [SerializeField] RectTransform root, mapArea, content;
         [SerializeField] GameObject mapPreview, endPanel;
@@ -51,64 +46,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         bool ready;
         SeasonProgress Progress => deck.seasonManager.Progress;
         readonly List<SpriteRenderer> ruins = new();
-
-        internal static Color Tint(string hex)
-        {
-            ColorUtility.TryParseHtmlString("#" + hex, out var c);
-            return c;
-        }
-
-        // Coordinates are fractions of the parent measured from the top left.
-        internal static void Place(RectTransform r, float x, float y, float w, float h)
-        {
-            r.anchorMin = new Vector2(x, 1-y-h);
-            r.anchorMax = new Vector2(x+w, 1-y);
-            r.offsetMin = r.offsetMax = Vector2.zero;
-        }
-
-        internal static RectTransform Box(Transform parent, string name, float x, float y, float w, float h, string color = null)
-        {
-            var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-            r.SetParent(parent, false);
-            r.gameObject.layer = parent.gameObject.layer;
-            Place(r,x,y,w,h);
-            if (color != null)
-            {
-                var image = r.gameObject.AddComponent<Image>();
-                image.color = Tint(color);
-                image.raycastTarget = false;
-            }
-            return r;
-        }
-
-        TextMeshProUGUI Label(Transform parent, string value, float x, float y, float w, float h,
-            float max = 30, string color = Ink, bool alignLeft = false)
-        {
-            var t = Box(parent,"Label",x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
-            t.font = actions.Font;
-            t.fontSharedMaterial = typeMaterial;
-            t.color = Tint(color);
-            t.alignment = alignLeft ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center;
-            t.enableAutoSizing = true;
-            t.fontSizeMin = 9;
-            t.fontSizeMax = max;
-            t.raycastTarget = false;
-            t.text = value;
-            return t;
-        }
-
-        Button Control(Transform parent, string title, float x,float y,float w,float h,
-            UnityEngine.Events.UnityAction click, string color = Pine)
-        {
-            var r = Box(parent,title,x,y,w,h,color);
-            var b = r.gameObject.AddComponent<Button>();
-            b.targetGraphic = r.GetComponent<Image>();
-            b.image.raycastTarget = true;
-            if (click != null) b.onClick.AddListener(click);
-            b.navigation = new Navigation { mode = Navigation.Mode.None };
-            Label(r,title,.03f,.06f,.94f,.88f,32,Cream).fontStyle = FontStyles.Bold;
-            return b;
-        }
 
         IEnumerator Start()
         {
@@ -130,17 +67,15 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             counter.Bind(scores);
             scoreBar.Bind(scores);
             ready = true;
-            typeMaterial = new Material(actions.Font.material);
-            typeMaterial.SetColor("_FaceColor",Color.white);
-
             foreach (var cell in grid.GetAvailableEmptySquares())
             {
                 var sr = cell.GetComponent<SpriteRenderer>();
-                sr.color = Tint("F4DEB8");
+                sr.color = DeskStyle.Tint("F4DEB8");
                 if (cell.HasRuins) ruins.Add(sr);
             }
             ShowCard();
-            if (deck.Tutorial != null) CreateTutorialOverlay();
+            if (deck.Tutorial != null)
+                tutorial = new TutorialOverlay(deck, root, actions.Font, actions.Primary, ExitSession);
         }
 
         void ShowCard()
@@ -155,16 +90,6 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         TutorialOverlay tutorial;
         bool leaving;
         int lastDrawFrame = -1;
-
-        void CreateTutorialOverlay()
-        {
-            var panel = Box(root, "TutorialOverlay", .26f, .32f, .48f, .35f, Wood);
-            var title = Label(panel, "", .05f, .06f, .9f, .2f, 38, Gold);
-            var body = Label(panel, "", .06f, .28f, .88f, .38f, 27, Cream);
-            var next = Control(panel, GameText.Get("actions.continue"), .24f, .72f, .52f, .21f, null);
-            next.name = "ContinueButton";
-            tutorial = new TutorialOverlay(deck, panel.gameObject, title, body, next, actions.Primary, ExitSession);
-        }
 
         void ExitSession()
         {
@@ -250,7 +175,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             exploration.UpdateSelection();
             foreach (var tile in ruins)
                 if (tile.GetComponent<GridCell>().CurrentCellType==CellType.Default)
-                    tile.color = Tint(preview.RequiresRuins?"F6BA46":"F4DEB8");
+                    tile.color = DeskStyle.Tint(preview.RequiresRuins?"F6BA46":"F4DEB8");
             actions.Refresh(deck, preview, exploration, reviewing);
         }
     }

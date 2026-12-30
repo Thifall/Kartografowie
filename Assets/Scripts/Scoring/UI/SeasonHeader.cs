@@ -41,7 +41,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             time.text = $"{GameText.Season(season)}    {progress.Elapsed}/{progress.Limit}";
             fill.color = style.SeasonColor(season);
             float ratio = Mathf.Clamp01((float)progress.Elapsed / progress.Limit);
-            CartographerDesk.Place(fill.rectTransform, 0, 0, ratio, 1);
+            DeskLayout.Place(fill.rectTransform, 0, 0, ratio, 1);
         }
     }
 }

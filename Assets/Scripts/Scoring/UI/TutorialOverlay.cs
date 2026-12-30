@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Kartografowie.Assets.Scripts.Scoring.UI
 {
-    internal sealed class TutorialOverlay
+    internal sealed class TutorialOverlay : System.IDisposable
     {
         private readonly DeckManager _deck;
         private readonly GameObject _panel;
@@ -16,17 +16,55 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         private readonly System.Action _exit;
         private float _continueAfter;
 
-        public TutorialOverlay(DeckManager deck, GameObject panel, TMP_Text title, TMP_Text body,
-            Button next, Button target, System.Action exit)
+        private readonly Material _material;
+
+        public TutorialOverlay(DeckManager deck, Transform parent, TMP_FontAsset font, Button target, System.Action exit)
         {
             _deck = deck;
-            _panel = panel;
-            _title = title;
-            _body = body;
             _target = target;
             _exit = exit;
+            _material = new Material(font.material);
+            _material.SetColor("_FaceColor", Color.white);
+
+            var panel = DeskLayout.Box(parent, "TutorialOverlay", .26f, .32f, .48f, .35f);
+            _panel = panel.gameObject;
+            var background = _panel.AddComponent<Image>();
+            background.color = DeskStyle.Tint("40291F");
+            background.raycastTarget = false;
+            _title = Label(DeskLayout.Box(panel, "Title", .05f, .06f, .9f, .2f), font, 38, "DAB36B");
+            _body = Label(DeskLayout.Box(panel, "Body", .06f, .28f, .88f, .38f), font, 27, "FFF0D0");
+
+            var button = DeskLayout.Box(panel, "ContinueButton", .24f, .72f, .52f, .21f);
+            var image = button.gameObject.AddComponent<Image>();
+            image.color = DeskStyle.Tint("264933");
+            var next = button.gameObject.AddComponent<Button>();
+            next.targetGraphic = image;
+            next.navigation = new Navigation { mode = Navigation.Mode.None };
+            var caption = Label(DeskLayout.Box(button, "Label", .03f, .06f, .94f, .88f), font, 32, "FFF0D0");
+            caption.fontStyle = FontStyles.Bold;
+            caption.text = GameText.Get("actions.continue");
             next.onClick.AddListener(Continue);
             Refresh();
+        }
+
+        private TMP_Text Label(RectTransform rect, TMP_FontAsset font, float size, string color)
+        {
+            var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            label.font = font;
+            label.fontSharedMaterial = _material;
+            label.color = DeskStyle.Tint(color);
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 9;
+            label.fontSizeMax = size;
+            label.raycastTarget = false;
+            return label;
+        }
+
+        public void Dispose()
+        {
+            if (_panel) Object.Destroy(_panel);
+            if (_material) Object.Destroy(_material);
         }
 
         private void Continue()

@@ -6,7 +6,7 @@ using Kartografowie.General;
 using Kartografowie.Shapes;
 using UnityEngine;
 using UnityEngine.UI;
-using static Kartografowie.Assets.Scripts.Scoring.UI.CartographerDesk;
+using static Kartografowie.Assets.Scripts.Scoring.UI.DeskLayout;
 
 namespace Kartografowie.Assets.Scripts.Scoring.UI
 {
