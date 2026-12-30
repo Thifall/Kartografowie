@@ -1,4 +1,6 @@
-using Kartografowie.Assets.Scripts.Grid.Runtime;
+using Kartografowie.Assets.Scripts.Scoring.Core;
+using Kartografowie.General;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -13,26 +15,11 @@ namespace Kartografowie.Assets.Scripts.Scoring.Rules.Forests
         {
         }
 
-        public override int CalculateScore(GridManager gridManager)
+        protected override IEnumerable<ScoreContribution> Collect(ScoringBoard board)
         {
-            var (minX, maxX, minY, maxY) = gridManager.GetGridBounds();
-            var points = 0;
-            for (int i = minX; i <= maxX; i++)
-            {
-                if (gridManager.GetSquaresInColumn(i).Any(c => c.CurrentCellType == General.CellType.Forest))
-                {
-                    points++;
-                }
-            }
-            for (int i = minY; i <= maxY; i++)
-            {
-                if (gridManager.GetSquaresInRow(i).Any(c => c.CurrentCellType == General.CellType.Forest))
-                {
-                    points++;
-                }
-            }
-            Debug.Log($"Points for rule \"{RULE_NAME}\": {points}");
-            return points;
+            foreach (var (geometry, cells) in board.Lines())
+                if (cells.Any(p => board[p].Terrain == CellType.Forest))
+                    yield return new ScoreContribution(Key, 1, geometry, cells);
         }
     }
 }
