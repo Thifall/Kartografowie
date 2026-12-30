@@ -109,5 +109,40 @@ namespace Kartografowie.TestsEditorMode
                 UnityEngine.Object.DestroyImmediate(added);
             }
         }
+
+        [Test]
+        public void BonusShapeAndMountainAwardSeparateCoinsOnlyOnce()
+        {
+            var grid = CreateGrid(".P./PGP/.P.");
+            var bonus = root.AddComponent<Kartografowie.Shapes.Shape>();
+            bonus.IsBonusShape = true;
+            var drawn = ScriptableObject.CreateInstance<ShapeDrawnEventSO>();
+            var added = ScriptableObject.CreateInstance<OnCoinAddedEventSO>();
+            try
+            {
+                int events = 0;
+                added.OnCoinAdded += () => events++;
+                using var tracker = new CoinTracker(drawn, added, grid, () => "farmland");
+                var rule = new CoinsScoringRule(tracker);
+                var board = ScoringBoard.Capture(grid);
+                drawn.RaiseOnShapeDrawnEvent(bonus);
+                var first = rule.Evaluate(board);
+                drawn.RaiseOnShapeDrawnEvent(null);
+                Assert.AreEqual(2, rule.Evaluate(board).Total);
+                Assert.AreEqual(2, events);
+                Assert.AreEqual(ScoreGeometry.CardCoin, first.Contributions[0].Geometry);
+                Assert.AreEqual("farmland", first.Contributions[0].SourceId);
+                Assert.AreEqual(ScoreGeometry.MountainCoin, first.Contributions[1].Geometry);
+                Assert.AreEqual(Vector2Int.one, first.Contributions[1].Cells[0]);
+                drawn.RaiseOnShapeDrawnEvent(bonus);
+                Assert.AreEqual(3, tracker.CoinsCount);
+                Assert.AreEqual(2, first.Contributions.Count);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(drawn);
+                UnityEngine.Object.DestroyImmediate(added);
+            }
+        }
     }
 }

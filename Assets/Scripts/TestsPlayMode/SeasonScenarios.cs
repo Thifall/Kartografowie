@@ -109,9 +109,14 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
-        public IEnumerator SoloCanResolveMovesAndScoreWithoutCanvas()
+        public IEnumerator SoloCanResolveMovesAndScoreWithoutCanvas() => PlayWithoutCanvas(false);
+
+        [UnityTest]
+        public IEnumerator MapBCanScoreWithoutCanvas() => PlayWithoutCanvas(true);
+
+        private IEnumerator PlayWithoutCanvas(bool variantB)
         {
-            yield return Scenario(false, true);
+            yield return Scenario(variantB, true);
             foreach (var canvas in Object.FindObjectsByType<Canvas>())
                 Object.Destroy(canvas.rootCanvas.gameObject);
             yield return null;
@@ -127,12 +132,32 @@ namespace Kartografowie.TestsPlayMode
             Place(0, 0);
             yield return WaitForTurn(deck);
             Assert.AreEqual(1, score.Coins);
-            foreach (var season in System.Enum.GetValues(typeof(Seasons)))
+            int changes = 0;
+            score.Changed += () => changes++;
+            foreach (Seasons season in System.Enum.GetValues(typeof(Seasons)))
             {
                 Assert.AreEqual(season, deck.seasonManager.Progress.Current);
+                var card = deck.CurrentCard;
+                var coins = score.Coins;
+                var expected = score.EvaluateSeason(season);
+                var repeated = score.EvaluateSeason(season);
+                Assert.AreEqual(4, repeated.Count);
+                Assert.AreEqual((int)season, changes);
+                Assert.AreEqual(changes * 4, score.Context.Scores.Count);
+                Assert.AreEqual(coins, score.Coins);
+                Assert.AreSame(card, deck.CurrentCard);
+                if (season == Seasons.Spring)
+                    Assert.AreEqual("farmland", expected[Edicts.Coins].Contributions.Single().SourceId);
                 deck.seasonManager.ProgressSeason(8);
                 Assert.IsTrue(deck.EndSeason());
                 Assert.IsFalse(deck.EndSeason());
+                Assert.AreEqual((int)season + 1, changes);
+                Assert.AreEqual(changes * 4, score.Context.Breakdowns.Count);
+                foreach (var pair in expected)
+                {
+                    Assert.AreEqual(pair.Value.Total, repeated[pair.Key].Total);
+                    Assert.AreEqual(pair.Value.Total, score.Context.GetScore(season, pair.Key));
+                }
                 if (deck.Finished) break;
                 deck.DrawCard();
                 foreach (var cell in grid.GetAvailableEmptySquares())
@@ -365,6 +390,7 @@ namespace Kartografowie.TestsPlayMode
                 Assert.AreEqual(3, board.Neighbors(board.Min + Vector2Int.up).Count());
                 Assert.AreEqual(4, board.Neighbors(board.Min + Vector2Int.one).Count());
                 var preview = Find<ShapePreview>();
+                Assert.IsEmpty(score.Context.Breakdowns);
                 Assert.AreEqual(0, score.Context.TotalScore);
                 Assert.IsNull(score.Result);
                 Assert.IsNull(GameObject.Find("SoloSummary"));
@@ -412,6 +438,9 @@ namespace Kartografowie.TestsPlayMode
                     for (int j = 0; j < keys.Length; j++)
                     {
                         int points = expected.Points[j];
+                        var details = score.Context.Breakdowns[((Seasons)i, keys[j])];
+                        Assert.AreEqual(points, details.Contributions.Sum(c => c.Points));
+                        Assert.IsTrue(details.Contributions.All(c => c.RuleKey == details.RuleKey));
                         Assert.AreEqual(points, score.Context.GetScore((Seasons)i, keys[j]), $"{i} {keys[j]}");
                     }
                     total += expected.Points.Sum();
