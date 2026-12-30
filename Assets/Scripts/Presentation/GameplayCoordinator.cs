@@ -27,6 +27,22 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         public MapViewport Viewport { get; private set; }
         public MapInput BoardInput { get; private set; }
 
+        private SeasonReview history;
+        public bool ReviewingSeason => history != null && history.Open;
+
+        public void OpenHistory(Seasons season, Edicts key)
+        {
+            if (leaving || ModePicker.Open || !scores.TrySeason(season, out var saved) ||
+                !saved.Scores.ContainsKey(key)) return;
+            if (ExampleOpen) source.CloseExample();
+            history.Show(saved, key);
+        }
+
+        public void CloseHistory()
+        {
+            if (ReviewingSeason) history.Hide();
+        }
+
         private ScoreInspector inspector;
         private MoveForecast forecast;
         private TextMeshProUGUI estimate, subtotal;
@@ -86,7 +102,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             var grid = FindAnyObjectByType<GridManager>();
             inspector = new ScoreInspector(scores, (RectTransform)mapPreview.transform, edicts[0].Style);
             Viewport = new MapViewport(Camera.main, grid, (RectTransform)mapPreview.transform);
-            BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || DialogOpen || reviewing || ExampleOpen || inspector.Locked);
+            BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || ReviewingSeason || DialogOpen || reviewing || ExampleOpen || inspector.Locked);
             menu.onClick.AddListener(ExitSession);
             actions.Bind(preview, Act);
             foreach (var card in edicts)
@@ -120,6 +136,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 inspector.Toggle(key, Progress.Current);
             });
             scoreBar.Bind(scores);
+            history = new SeasonReview(GetComponentInParent<Canvas>().rootCanvas.transform, scores, edicts[0].Style, CloseHistory);
+            scoreBar.BindHistory(season => OpenHistory(season, (Edicts)season));
+            seasonDialog.BindHistory(OpenHistory);
             ready = true;
             board = new BoardAppearance(grid);
             ShowCard();
@@ -150,6 +169,12 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         void Update()
         {
             if (!ready || leaving || ModePicker.Open) return;
+            if (ReviewingSeason)
+            {
+                history.Resize();
+                if (Input.GetKeyDown(KeyCode.Escape)) CloseHistory();
+                return;
+            }
             Viewport.Refresh();
             inspector.Tick(Progress.Current, deck.Tutorial?.Step, DialogOpen || reviewing);
             if (ExampleOpen)
@@ -176,7 +201,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         void Act()
         {
-            if (leaving || inspector.Locked || ExampleOpen) return;
+            if (leaving || ReviewingSeason || inspector.Locked || ExampleOpen) return;
             if (deck.Tutorial != null)
             {
                 if (!deck.Allows(GameCommand.Draw)) return;
@@ -231,7 +256,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         void LateUpdate()
         {
-            if (!ready) return;
+            if (!ready || ReviewingSeason) return;
             Viewport.Refresh();
             exploration.Refresh(deck, preview);
             exploration.UpdateSelection();
