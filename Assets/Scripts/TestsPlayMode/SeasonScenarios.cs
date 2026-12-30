@@ -594,6 +594,14 @@ namespace Kartografowie.TestsPlayMode
                 Assert.AreEqual(total, score.Context.TotalScore);
                 var exit = variantB ? "Menu" : "NewGame";
                 summary.transform.Find("Score/" + exit).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                if (!variantB)
+                {
+                    Assert.IsTrue(ModePicker.Open);
+                    GameObject.Find("CancelMode").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    Assert.AreEqual(total, score.Context.TotalScore);
+                    summary.transform.Find("Score/NewGame").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    GameObject.Find("StartMode").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                }
                 yield return null;
                 yield return null;
                 Assert.AreEqual(variantB ? "MainMenu" : "Gameplay", SceneManager.GetActiveScene().name);

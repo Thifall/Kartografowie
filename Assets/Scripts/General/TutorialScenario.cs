@@ -12,18 +12,28 @@ namespace Kartografowie.General
     public static class SessionConfig
     {
         private static TutorialScenario _pending;
+        private static bool pendingAssistance;
+        public static bool Assisted { get; private set; }
+        public const string AssistanceKey = "Gameplay.Assisted";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() => _pending = null;
-
-        public static void Launch(TutorialScenario tutorial = null)
+        private static void Reset()
         {
+            _pending = null;
+            Assisted = pendingAssistance = false;
+        }
+
+        public static void Launch(TutorialScenario tutorial = null, bool assisted = false)
+        {
+            pendingAssistance = tutorial != null || assisted;
             _pending = tutorial;
             SceneManager.LoadScene("Gameplay");
         }
 
         internal static TutorialScenario Consume()
         {
+            Assisted = pendingAssistance;
+            pendingAssistance = false;
             var scenario = _pending;
             _pending = null;
             return scenario;

@@ -227,6 +227,22 @@ MonoBehaviour:
     m_Key: solo.rank_8
     m_Metadata:
       m_Items: []
+  - m_Id: 870634000
+    m_Key: game.classic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634001
+    m_Key: game.assisted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634002
+    m_Key: game.assist_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634003
+    m_Key: game.classic_hint
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
