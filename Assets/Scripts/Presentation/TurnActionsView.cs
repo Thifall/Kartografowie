@@ -14,6 +14,12 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         [SerializeField] private TextMeshProUGUI actionText, hint;
         public Button Primary => action;
 
+        public void SetLocked(bool locked)
+        {
+            rotate.interactable = flip.interactable = !locked;
+            if (locked) action.interactable = stack.interactable = false;
+        }
+
         public void Bind(ShapePreview preview, UnityEngine.Events.UnityAction primary)
         {
             action.onClick.AddListener(primary);

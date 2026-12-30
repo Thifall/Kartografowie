@@ -447,6 +447,27 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator PinnedScorePreventsDrawingUntilReleased()
+        {
+            yield return Scenario(false, true);
+            var desk = Find<GameplayCoordinator>();
+            var deck = Find<DeckManager>();
+            var card = Object.FindObjectsByType<EdictCard>().First(c => c.Active);
+            var click = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+            card.OnPointerEnter(click);
+            card.OnPointerExit(click);
+            card.OnPointerClick(click);
+            Assert.IsTrue(desk.ScorePinned);
+            desk.PrimaryShortcut();
+            Assert.IsNull(deck.CurrentCard);
+            card.OnPointerClick(click);
+            Assert.IsFalse(desk.ScorePinned);
+            yield return null;
+            desk.PrimaryShortcut();
+            Assert.NotNull(deck.CurrentCard);
+        }
+
+        [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
             foreach (bool variantB in new[] { false, false, true, true })
