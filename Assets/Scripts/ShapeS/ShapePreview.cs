@@ -205,6 +205,24 @@ namespace Kartografowie.Assets.Scripts.Shapes
             }
         }
 
+        private readonly System.Collections.Generic.List<Transform> footprint = new();
+
+        public bool TryFootprint(System.Collections.Generic.List<Vector2Int> cells, out bool bonus)
+        {
+            cells.Clear();
+            bonus = false;
+            if (Locked || _shapeUsed || !_currentGhostShape || !_currentGhostShape.activeSelf) return false;
+            _currentGhostShape.GetComponentsInChildren(false, footprint);
+            foreach (var part in footprint)
+                if (part != _currentGhostShape.transform)
+                    cells.Add(_gridManager.WorldToGrid(part.position));
+            bonus = !ForcedSquare && _currentGhostShape.TryGetComponent<Shape>(out var shape) && shape.IsBonusShape;
+            return cells.Count > 0;
+        }
+
+        public bool LegalPreview => !_shapeUsed && !Locked && _currentGhostShape &&
+            _currentGhostShape.activeSelf && CanPlaceShape();
+
         private bool CanPlaceShape()
         {
             var positions = _currentGhostShape

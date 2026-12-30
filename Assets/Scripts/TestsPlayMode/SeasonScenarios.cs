@@ -490,6 +490,33 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator ForecastMatchesCommittedMoveWithoutMutatingTheSession()
+        {
+            yield return Scenario(false, true);
+            var deck = Find<DeckManager>();
+            var preview = Find<ShapePreview>();
+            var scores = Find<ScoreManager>();
+            var grid = Find<GridManager>();
+            var forecast = new MoveForecast(scores);
+            deck.DrawCard();
+            var board = Snapshot(grid);
+            var card = deck.CurrentCard;
+            var before = scores.Preview(Seasons.Spring).Values.Sum(s => s.Total);
+            preview.SelectPosition(grid.GetGridOriginTraverse());
+            var predicted = forecast.Read(preview, Seasons.Spring);
+            Assert.IsTrue(predicted.HasValue);
+            Assert.AreEqual(predicted, forecast.Read(preview, Seasons.Spring));
+            Assert.AreEqual(board, Snapshot(grid));
+            Assert.AreSame(card, deck.CurrentCard);
+            Assert.IsEmpty(scores.Context.Scores);
+            Assert.Zero(scores.Coins);
+            preview.ConfirmPending();
+            yield return WaitForTurn(deck);
+            Assert.AreEqual(predicted, scores.Preview(Seasons.Spring).Values.Sum(s => s.Total) - before);
+            Assert.IsNull(forecast.Read(preview, Seasons.Spring));
+        }
+
+        [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
             foreach (bool variantB in new[] { false, false, true, true })
