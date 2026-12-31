@@ -58,7 +58,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             rect.sizeDelta = size;
             rect.position = square.TransformPoint(square.rect.center);
             var step = Vector2.one * (Mathf.Min(size.x, size.y) / 11);
-            graphic.Show(current, -5 * step, step, style, values && current.Contributions.Count <= style.labelLimit);
+            graphic.Show(current, -5 * step, step, style, values);
         }
     }
 }

@@ -69,6 +69,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                     }
                 }
                 if (!values) continue;
+                // Individual edict awards stay visible. Monster penalties also use Cell.
+                bool individualAward = award.Geometry == ScoreGeometry.Cell && award.Points > 0;
+                if (!individualAward && score.Contributions.Count > style.labelLimit) continue;
                 var anchor = award.Geometry == ScoreGeometry.Column
                     ? Center(award.Cells[award.Cells.Count - 1]) : first;
                 var (badge, label) = Label(used++);
