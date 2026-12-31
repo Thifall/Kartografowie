@@ -16,6 +16,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         private int _drawCount = -1;
         private int _version = -1;
         private bool _resolving;
+        internal RectTransform TitleArea => heading.rectTransform;
         public bool Ambush { get; private set; }
         public bool Selecting { get; private set; }
         public bool Ruins { get; private set; }

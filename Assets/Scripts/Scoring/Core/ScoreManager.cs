@@ -35,6 +35,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         private CoinTracker _coinTracker;
         private CoinsScoringRule coins;
         private Seasons cachedSeason;
+        internal ScoringBoard PreviewBoard { get; private set; }
         private IReadOnlyDictionary<Edicts, ScoreBreakdown> cached;
         public int BoardRevision { get; private set; }
 
@@ -48,7 +49,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         {
             if (cached == null || season != cachedSeason)
             {
-                cached = EvaluateSeason(season);
+                PreviewBoard = ScoringBoard.Capture(_gridManager);
+                cached = EvaluateSeason(season, PreviewBoard);
                 cachedSeason = season;
             }
             return cached;

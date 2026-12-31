@@ -18,6 +18,41 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         [SerializeField] private ScoringExample[] examples;
         private ScoringExample example;
         private Button help;
+        private TextMeshProUGUI calculation, total;
+        private bool showingScore;
+
+        internal void ShowCalculation(string terms, int points)
+        {
+            if (!calculation)
+            {
+                calculation = DeskElements.Label(transform, _style, "ScoreCalculation", .05f, .24f, .9f, .41f, "");
+                total = DeskElements.Label(transform, _style, "ScoreTotal", .05f, .035f, .9f, .19f, "");
+                total.fontStyle = FontStyles.Bold;
+                calculation.alignment = TextAlignmentOptions.MidlineLeft;
+                total.alignment = TextAlignmentOptions.MidlineRight;
+            }
+            calculation.text = terms;
+            total.text = GameText.Format("game.sum", points);
+            showingScore = true;
+            UpdateContent();
+        }
+
+        internal void HideCalculation()
+        {
+            showingScore = false;
+            UpdateContent();
+        }
+
+        private void UpdateContent()
+        {
+            bool details = showingScore && !ExampleOpen;
+            _description.gameObject.SetActive(!details && !ExampleOpen);
+            _marker.gameObject.SetActive(Active && !details && !ExampleOpen);
+            if (!calculation) return;
+            calculation.gameObject.SetActive(details);
+            total.gameObject.SetActive(details);
+        }
+
         private ExamplePanel panel;
         private GameObject focus;
         public bool ExampleOpen { get; private set; }
@@ -53,12 +88,14 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             panel ??= new ExamplePanel(transform, _style, CloseExample);
             panel.Show(example);
             ExampleOpen = true;
+            UpdateContent();
         }
 
         public void CloseExample()
         {
             if (!ExampleOpen) return;
             ExampleOpen = false;
+            UpdateContent();
             panel.Hide();
             if (focus && EventSystem.current) EventSystem.current.SetSelectedGameObject(focus);
         }
@@ -71,7 +108,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         private ScoreManager _scores;
         private SeasonManager _seasons;
         public Edicts Slot => _slot;
-        public bool Active => _marker.gameObject.activeSelf;
+        public bool Active { get; private set; }
 
         public void Bind(ScoreManager scores, SeasonManager seasons)
         {
@@ -117,7 +154,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             _title.text = rule.GetName();
             var caption = example ? GameText.Get(example.DescriptionKey) : rule.GetDescription();
             _description.text = System.Text.RegularExpressions.Regex.Replace(caption, @"\s+", " ");
-            _marker.gameObject.SetActive(active);
+            Active = active;
+            if (!active) showingScore = false;
+            UpdateContent();
             _frame.color = active ? _style.normal : _style.inactiveFrame;
             _tag.color = active ? DeskStyle.Tint("264933") : DeskStyle.Tint("926D4A");
             _paper.color = DeskStyle.Tint(active ? "FFF0D0" : "E5CBA4");
