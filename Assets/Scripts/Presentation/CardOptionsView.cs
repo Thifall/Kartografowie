@@ -66,12 +66,12 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             var shapes = deck.ShapeOptions;
             for (int i = 0; i < shapes.Count; i++)
             {
-                var prefab = shapes[i];
+                var option = shapes[i];
                 var button = Add(shapeRow, "Shape " + (i + 1), .5f + (i - shapes.Count * .5f) * .45f,
-                    .43f, () => deck.SelectShape(prefab), () => preview.SelectedShape == prefab);
+                    .43f, () => deck.SelectShape(option), () => preview.SelectedShape == option);
                 button.Label.gameObject.SetActive(false);
-                bool bonus = !preview.ForcedSquare && prefab.GrantsCoin;
-                ShapeIcon(button.transform, preview.LegacyView(prefab).transform, bonus, preview.CellSize);
+                bool bonus = !preview.ForcedSquare && option.GrantsCoin;
+                ShapeIcon(button.transform, option.Definition, bonus);
                 if (!bonus) continue;
                 var coin = Object.Instantiate(bonusCoin, button.transform);
                 coin.name = "BonusCoin";
@@ -84,9 +84,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             UpdateSelection();
         }
 
-        void ShapeIcon(Transform parent, Transform shape, bool bonus, float cellSize)
+        void ShapeIcon(Transform parent, ShapeDefinition shape, bool bonus)
         {
-            var points = shape.Cast<Transform>().Select(t=>t.localPosition/cellSize).ToArray();
+            var points = shape.Cells.Select(cell => (Vector3)(Vector2)cell).ToArray();
             if (points.Length==0) return;
             var bounds = new Bounds(points[0],Vector3.zero);
             foreach (var point in points) bounds.Encapsulate(point);
