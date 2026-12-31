@@ -12,6 +12,13 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             return c;
         }
 
+        [Header("Score overlay")]
+        public Color scoreLine = new Color32(255, 206, 75, 255);
+        public Color scorePenalty = new Color32(205, 38, 42, 255);
+        [Min(1)] public float lineWidth = 3;
+        [Min(0)] public float hoverDelay = .18f;
+        [Min(0)] public float transition = .12f;
+        [Range(0, 20)] public int labelLimit = 8;
         public TMP_FontAsset font;
         [Min(10)] public float labelSize = 30;
         public Color text = new Color32(255, 240, 208, 255);

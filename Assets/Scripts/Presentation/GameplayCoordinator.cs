@@ -26,6 +26,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         public MapViewport Viewport { get; private set; }
         public MapInput BoardInput { get; private set; }
 
+        private ScoreInspector inspector;
+        public bool ScorePinned => inspector != null && inspector.Pinned;
         EdictCard source;
         bool ExampleOpen => source && source.ExampleOpen;
 
@@ -59,12 +61,14 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             while (scores.Context == null || !preview.Ready) yield return null;
             var grid = FindAnyObjectByType<GridManager>();
+            inspector = new ScoreInspector(scores, (RectTransform)mapPreview.transform, edicts[0].Style);
             Viewport = new MapViewport(Camera.main, grid, (RectTransform)mapPreview.transform);
-            BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || DialogOpen || reviewing || ExampleOpen);
+            BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || DialogOpen || reviewing || ExampleOpen || inspector.Locked);
             menu.onClick.AddListener(ExitSession);
             actions.Bind(preview, Act);
             foreach (var card in edicts)
             {
+                card.Inspector = inspector;
                 card.Requested += RequestExample;
                 card.Bind(scores, deck.seasonManager);
             }
@@ -74,6 +78,12 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             ShowResult();
             header.Bind(deck.seasonManager);
             counter.Bind(scores);
+            counter.BindSources(edicts[0].Style, key =>
+            {
+                if (DialogOpen || reviewing || leaving) return;
+                if (ExampleOpen) source.CloseExample();
+                inspector.Toggle(key, Progress.Current);
+            });
             scoreBar.Bind(scores);
             ready = true;
             board = new BoardAppearance(grid);
@@ -106,12 +116,18 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             if (!ready || leaving) return;
             Viewport.Refresh();
+            inspector.Tick(Progress.Current, deck.Tutorial?.Step, DialogOpen || reviewing);
             if (ExampleOpen)
             {
                 if (DialogOpen || Input.GetKeyDown(KeyCode.Escape) ||
                     (Input.GetMouseButtonDown(0) && !RectTransformUtility.RectangleContainsScreenPoint(
                         (RectTransform)source.transform, Input.mousePosition)))
                     source.CloseExample();
+                return;
+            }
+            if (ScorePinned && Input.GetKeyDown(KeyCode.Escape))
+            {
+                inspector.Clear();
                 return;
             }
             BoardInput.Tick();
@@ -125,7 +141,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         void Act()
         {
-            if (leaving) return;
+            if (leaving || inspector.Locked || ExampleOpen) return;
             if (deck.Tutorial != null)
             {
                 if (!deck.Allows(GameCommand.Draw)) return;
@@ -187,6 +203,10 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             exploration.UpdateSelection();
             board.Refresh(preview.RequiresRuins);
             actions.Refresh(deck, preview, exploration, reviewing);
+            counter.ShowPenalty(inspector.InspectingMonsters
+                ? scores.Preview(Progress.Current)[Edicts.Monsters].Total : null);
+            actions.SetLocked(inspector.Locked || ExampleOpen);
+            exploration.SetLocked(inspector.Locked || ExampleOpen);
         }
     }
 }

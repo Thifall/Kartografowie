@@ -28,6 +28,26 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         private GridManager _gridManager;
         private CoinTracker _coinTracker;
         private CoinsScoringRule coins;
+        private Seasons cachedSeason;
+        private IReadOnlyDictionary<Edicts, ScoreBreakdown> cached;
+        public int BoardRevision { get; private set; }
+
+        private void Invalidate(Kartografowie.Shapes.Shape _)
+        {
+            cached = null;
+            BoardRevision++;
+        }
+
+        public IReadOnlyDictionary<Edicts, ScoreBreakdown> Preview(Seasons season)
+        {
+            if (cached == null || season != cachedSeason)
+            {
+                cached = EvaluateSeason(season);
+                cachedSeason = season;
+            }
+            return cached;
+        }
+
 
         public SoloResult Result { get; private set; }
         public ScoringContext Context => _scoringContext;
@@ -40,11 +60,15 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
             if (_scoringContext == null) return;
             SeasonEndEvent.OnSeasonEnd += OnSeasonEnd;
             _coinTracker.Subscribe();
+            ShapeDrawnEvent.OnShapeDrawn -= Invalidate;
+            ShapeDrawnEvent.OnShapeDrawn += Invalidate;
         }
 
         private void OnDisable()
         {
             if (SeasonEndEvent != null) SeasonEndEvent.OnSeasonEnd -= OnSeasonEnd;
+            if (ShapeDrawnEvent != null) ShapeDrawnEvent.OnShapeDrawn -= Invalidate;
+            cached = null;
             _coinTracker?.Dispose();
         }
 
@@ -104,7 +128,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
                 results.Add(slot, Context.Cards[slot].Evaluate(board));
             results.Add(Edicts.Monsters, monsters.Evaluate(board));
             results.Add(Edicts.Coins, coins.Evaluate(board));
-            return results;
+            return new System.Collections.ObjectModel.ReadOnlyDictionary<Edicts, ScoreBreakdown>(results);
         }
 
         private void OnSeasonEnd(Seasons endingSeason, bool isGameOver)

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Kartografowie.Assets.Scripts.Scoring.UI
 {
-    public sealed class EdictCard : MonoBehaviour, IPointerClickHandler
+    public sealed class EdictCard : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField] private DeskStyle _style;
         [SerializeField] private Image _frame, _paper, _tag;
@@ -23,9 +23,20 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         public bool ExampleOpen { get; private set; }
         public event System.Action<EdictCard> Requested;
 
+        internal DeskStyle Style => _style;
+        internal ScoreInspector Inspector { get; set; }
+        public void OnPointerEnter(PointerEventData e)
+        {
+            if (Active && !ExampleOpen) Inspector?.Enter(_slot);
+        }
+
+        public void OnPointerExit(PointerEventData e) => Inspector?.Leave(_slot);
+
         public void OnPointerClick(PointerEventData e)
         {
-            if (e.button == PointerEventData.InputButton.Left && !Active) Request(gameObject);
+            if (e.button != PointerEventData.InputButton.Left) return;
+            if (!Active || ExampleOpen) Request(gameObject);
+            else Inspector?.Toggle(_slot, _seasons.Progress.Current);
         }
 
         private void Request(GameObject source)

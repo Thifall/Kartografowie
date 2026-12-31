@@ -396,6 +396,100 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator PreviewCacheFollowsCommittedMovesAndSeasons()
+        {
+            yield return Scenario(false, true);
+            var manager = Find<ScoreManager>();
+            var deck = Find<DeckManager>();
+            manager.enabled = false;
+            manager.enabled = true;
+            var before = manager.Preview(Seasons.Spring);
+            int revision = manager.BoardRevision;
+            deck.DrawCard();
+            Assert.AreSame(before, manager.Preview(Seasons.Spring));
+            Place(0, 0);
+            yield return WaitForTurn(deck);
+            Assert.AreEqual(revision + 1, manager.BoardRevision);
+            Assert.AreNotSame(before, manager.Preview(Seasons.Spring));
+            foreach (Seasons season in System.Enum.GetValues(typeof(Seasons)))
+            {
+                var current = manager.Preview(season);
+                Assert.AreSame(current, manager.Preview(season));
+                Assert.AreEqual(4, current.Count);
+                foreach (var key in manager.Context.ActiveEdicts(season))
+                    Assert.IsTrue(current.ContainsKey(key));
+                Assert.AreEqual(manager.Coins, current[Edicts.Coins].Total);
+            }
+            Assert.IsEmpty(manager.Context.Scores);
+        }
+
+        [UnityTest]
+        public IEnumerator OverlayFollowsMapWithoutMovingCamera()
+        {
+            yield return Scenario(false, true);
+            var square = new GameObject("TestSquare", typeof(RectTransform)).GetComponent<RectTransform>();
+            square.SetParent(Find<GameplayCoordinator>().transform, false);
+            var theme = ScriptableObject.CreateInstance<DeskStyle>();
+            var overlay = new BoardScoreOverlay(square, theme);
+            var cameraPosition = Camera.main.transform.position;
+            var cell = new ScoreContribution("test", 1, ScoreGeometry.Cell, new[] { Vector2Int.zero });
+            overlay.Show(new ScoreBreakdown("test", new[] { cell }), false);
+            var lines = square.parent.Find("BoardScore").GetComponent<ScoreOutline>();
+            Assert.AreEqual(4, lines.SegmentCount);
+            square.sizeDelta = new Vector2(640, 640);
+            overlay.Tick();
+            Assert.AreEqual(square.rect.size, lines.rectTransform.rect.size);
+            Assert.AreEqual(cameraPosition, Camera.main.transform.position);
+            overlay.Show(new ScoreBreakdown("test", System.Array.Empty<ScoreContribution>()), false);
+            Assert.Zero(lines.SegmentCount);
+            overlay.Clear();
+            Object.Destroy(theme);
+        }
+
+        [UnityTest]
+        public IEnumerator PinnedScorePreventsDrawingUntilReleased()
+        {
+            yield return Scenario(false, true);
+            var desk = Find<GameplayCoordinator>();
+            var deck = Find<DeckManager>();
+            var card = Object.FindObjectsByType<EdictCard>().First(c => c.Active);
+            var click = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+            card.OnPointerEnter(click);
+            card.OnPointerExit(click);
+            card.OnPointerClick(click);
+            Assert.IsTrue(desk.ScorePinned);
+            desk.PrimaryShortcut();
+            Assert.IsNull(deck.CurrentCard);
+            card.OnPointerClick(click);
+            Assert.IsFalse(desk.ScorePinned);
+            yield return null;
+            desk.PrimaryShortcut();
+            Assert.NotNull(deck.CurrentCard);
+        }
+
+        [UnityTest]
+        public IEnumerator HeaderSwitchesPreviewWithoutAwardingCoins()
+        {
+            yield return Scenario(false, true);
+            var manager = Find<ScoreManager>();
+            var desk = Find<GameplayCoordinator>();
+            var count = manager.Coins;
+            var monsters = GameObject.Find("InspectMonsters").GetComponent<UnityEngine.UI.Button>();
+            monsters.onClick.Invoke();
+            yield return null;
+            var penalty = GameObject.Find("Penalty").GetComponent<TMPro.TMP_Text>();
+            Assert.IsNotEmpty(penalty.text);
+            var coins = GameObject.Find("InspectCoins").GetComponent<UnityEngine.UI.Button>();
+            coins.onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(desk.ScorePinned);
+            Assert.IsEmpty(penalty.text);
+            coins.onClick.Invoke();
+            Assert.IsFalse(desk.ScorePinned);
+            Assert.AreEqual(count, manager.Coins);
+        }
+
+        [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
             foreach (bool variantB in new[] { false, false, true, true })
