@@ -1,4 +1,3 @@
-using Kartografowie.Assets.Scripts.Grid.Placement;
 using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.Cards;
 using Kartografowie.General;
@@ -91,7 +90,8 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         private void UpdateShapeSelected(ShapeOption option)
         {
-            move.Select(null);
+            if (ForcedSquare) return;
+            move.Select(option);
             if (view) view.gameObject.SetActive(false);
         }
 
@@ -174,7 +174,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
             move.Point(_gridManager.WorldToGrid(position), true);
             if (!view) view = Instantiate(viewPrefab, transform.parent);
             view.transform.position = position;
-            view.gameObject.SetActive(true);
+            if (!view.gameObject.activeSelf) view.gameObject.SetActive(true);
             RenderPose();
         }
 

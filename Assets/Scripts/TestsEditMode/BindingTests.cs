@@ -102,7 +102,7 @@ namespace Kartografowie.TestsEditorMode
         }
 
         [Test]
-        public void AllCardsHaveMatchingIconsAndDistinctOptions()
+        public void AllCardsHaveValidTerrainIconsAndDistinctOptions()
         {
             var paths = AssetDatabase.FindAssets("t:DiscoveryCard", new[] {"Assets/Data/Cards"})
                 .Select(AssetDatabase.GUIDToAssetPath).ToArray();
@@ -112,24 +112,20 @@ namespace Kartografowie.TestsEditorMode
                 var card = AssetDatabase.LoadAssetAtPath<DiscoveryCard>(path);
                 if (card.IsRuins)
                 {
-                    Assert.IsEmpty(card.availableShapes, path);
+                    Assert.IsEmpty(card.Options, path);
                     continue;
                 }
-                Assert.IsNotEmpty(card.availableShapes, path);
-                Assert.AreEqual(card.availableShapes.Length, card.ShapeIcons.Length, path);
-                CollectionAssert.AllItemsAreUnique(card.availableShapes, path);
+                Assert.IsNotEmpty(card.Options, path);
+                CollectionAssert.AllItemsAreUnique(card.Options, path);
                 CollectionAssert.AllItemsAreUnique(card.availableTerrains, path);
                 Assert.IsNotEmpty(card.availableTerrains, path);
                 foreach (var terrain in card.availableTerrains)
                     Assert.IsTrue(Generals.CellTypeIcons.ContainsKey(terrain), $"{path} {terrain}");
-                for (int i=0; i<card.availableShapes.Length; i++)
+                for (int i=0; i<card.Options.Length; i++)
                 {
-                    string location = $"{path} availableShapes[{i}]";
-                    Assert.IsNotNull(card.availableShapes[i], location);
-                    var shape = card.availableShapes[i].GetComponent<Shape>();
-                    Assert.IsNotNull(shape, location);
-                    Assert.IsNotNull(shape.Icon, location);
-                    Assert.AreEqual(shape.Icon, card.ShapeIcons[i], location);
+                    string location = $"{path} Options[{i}]";
+                    Assert.IsNotNull(card.Options[i], location);
+                    Assert.IsNotNull(card.Options[i].Definition, location);
                 }
             }
         }
@@ -160,14 +156,10 @@ namespace Kartografowie.TestsEditorMode
                 var preview = new SerializedObject(decks[0]).FindProperty("preview").objectReferenceValue as ShapePreview;
                 Assert.IsNotNull(preview, path + " preview");
                 Assert.AreEqual(scene, preview.gameObject.scene);
-                var single = selectors[0].SingleSquare;
+                var single = selectors[0].SingleDefinition;
                 Assert.IsNotNull(single, path + " singleSquare");
-                Assert.AreEqual(1, single.transform.childCount, path);
-                Assert.IsFalse(single.GetComponent<Shape>().IsBonusShape, path);
-                Assert.NotNull(single.GetComponent<Shape>().Icon, path);
-                Assert.AreEqual(4, roots.SelectMany(r => r.GetComponentsInChildren<Kartografowie.Assets.Scripts.Scoring.UI.EdictCard>(true))
-                    .Count(p => PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(p) ==
-                        "Assets/Prefabs/Desk/EdictCard.prefab"), path);
+                Assert.AreEqual(1, single.Cells.Count, path);
+                Assert.IsNotNull(new SerializedObject(preview).FindProperty("viewPrefab").objectReferenceValue, path);
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }

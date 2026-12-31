@@ -46,14 +46,6 @@ namespace Kartografowie.TestsEditorMode
                     Assert.AreEqual(ShapeMappingTests.Ids[sources[i].TrimEnd('+')], card.Options[i].Definition.ShapeId, card.name);
                     Assert.AreEqual(sources[i].EndsWith("+"), card.Options[i].GrantsCoin, card.name);
                 }
-                Assert.AreEqual(card.availableShapes.Length, card.Options.Length, card.CardId);
-                for (int i = 0; i < card.Options.Length; i++)
-                {
-                    var legacy = card.availableShapes[i];
-                    string label = $"{card.CardId}[{i}]";
-                    Assert.AreEqual(ShapeMappingTests.Ids[legacy.name], card.Options[i].Definition.ShapeId, label);
-                    Assert.AreEqual(legacy.GetComponent<Shape>().IsBonusShape, card.Options[i].GrantsCoin, label);
-                }
             }
         }
 
