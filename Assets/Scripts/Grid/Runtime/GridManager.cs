@@ -42,15 +42,6 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
             return GridRuleset.IsCellRestricted(cell.CellState);
         }
 
-        public IEnumerator PaintShapeAtWorldPos(IEnumerable<Vector3> positions, CellType targetCellType)
-        {
-            foreach (var pos in positions)
-            {
-                PaintSquareAtWorldPos(pos, targetCellType);
-                yield return new WaitForSeconds(.25f);
-            }
-        }
-
         public void PaintSquareAtWorldPos(Vector3 position, CellType targetCellType)
         {
             var pos = WorldToGrid(position);

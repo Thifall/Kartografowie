@@ -14,12 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _cardId: gnoll_raid
   TimeValue: 0
-  availableShapes:
-  - {fileID: 6010614872694177905, guid: 739370a39c17a1b4d96ccc72a12f4fde, type: 3}
-  ShapeIcons:
-  - {fileID: 21300000, guid: d6a855b9a5cb33041aa7ee79eeb2a33e, type: 3}
   availableTerrains: 07000000
-  bonusShape: 0
   BackgroundImage: {fileID: 0}
   IsRuins: 0
   startingCorner: 2

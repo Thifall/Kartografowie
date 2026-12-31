@@ -169,33 +169,22 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
-        public IEnumerator RenamedIconsStillSelectTheExactPrefab()
+        public IEnumerator RenamedButtonsStillSelectTheExactOption()
         {
             yield return Scenario(false, true);
             var deck = Find<DeckManager>();
             deck.DrawCard();
             var card = deck.CurrentCard;
-            var original = card.ShapeIcons;
-            var icons = card.ShapeIcons.Select(icon => Object.Instantiate(icon)).ToArray();
-            try
+            yield return null;
+            yield return null;
+            var selector = Find<ShapeSelector>();
+            Assert.AreEqual(2, card.Options.Length);
+            for (int i = card.Options.Length - 1; i >= 0; i--)
             {
-                card.ShapeIcons = icons;
-                foreach (var icon in icons) icon.name = "same-test-name";
-
-                yield return null;
-                yield return null;
-                var selector = Find<ShapeSelector>();
-                Assert.AreEqual(2, icons.Length);
-                for (int i = icons.Length - 1; i >= 0; i--)
-                {
-                    Click(GameObject.Find("Shape " + (i+1)).GetComponent<Button>());
-                    Assert.AreSame(card.Options[i], selector.GetSelectedShape());
-                }
-            }
-            finally
-            {
-                foreach (var icon in icons) Object.Destroy(icon);
-                card.ShapeIcons = original;
+                var button = GameObject.Find("Shape " + (i+1)).GetComponent<Button>();
+                button.name = "same-test-name";
+                Click(button);
+                Assert.AreSame(card.Options[i], selector.GetSelectedShape());
             }
         }
 

@@ -14,14 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _cardId: farmland
   TimeValue: 1
-  availableShapes:
-  - {fileID: 6010614872694177905, guid: ddfec18402bc21c4e9df0484c05569f0, type: 3}
-  - {fileID: 6010614872694177905, guid: fb604834a211e024591f316f4c5e45f3, type: 3}
-  ShapeIcons:
-  - {fileID: 21300000, guid: 98d42469720a66148b5a0b0a71e25ca3, type: 3}
-  - {fileID: 21300000, guid: bf747b3ad31b40f44aa16fc2fb3e7bfa, type: 3}
   availableTerrains: 02000000
-  bonusShape: 1
   BackgroundImage: {fileID: 0}
   IsRuins: 0
   Options:

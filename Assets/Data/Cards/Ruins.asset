@@ -14,10 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _cardId: ruins
   TimeValue: 0
-  availableShapes: []
-  ShapeIcons: []
   availableTerrains: 
-  bonusShape: 0
   BackgroundImage: {fileID: 0}
   IsRuins: 1
   Options: []
