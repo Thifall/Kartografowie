@@ -24,3 +24,10 @@ MonoBehaviour:
   bonusShape: 1
   BackgroundImage: {fileID: 0}
   IsRuins: 0
+  Options:
+  - optionId: 285cc68ee14a57539464ae36caa44950
+    definition: {fileID: 11400000, guid: 3c673315624551ea9db74413043fb038, type: 2}
+    grantsCoin: 1
+  - optionId: ad22ae2cccae5b49b8b54c22f5b065d8
+    definition: {fileID: 11400000, guid: f457aebcc04a58b3a811a5998a9d08af, type: 2}
+    grantsCoin: 0

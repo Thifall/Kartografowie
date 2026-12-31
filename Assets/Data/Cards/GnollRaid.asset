@@ -24,3 +24,7 @@ MonoBehaviour:
   IsRuins: 0
   startingCorner: 2
   checkDirection: 1
+  Options:
+  - optionId: 432e8771d96f52b1b4104a740da08051
+    definition: {fileID: 11400000, guid: 99ff7612a0cb5916ad46423daaa53695, type: 2}
+    grantsCoin: 0
