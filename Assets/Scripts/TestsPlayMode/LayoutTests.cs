@@ -48,9 +48,13 @@ namespace Kartografowie.TestsPlayMode
                               * Mathf.Pow(resolution.y / reference.y, scaler.matchWidthOrHeight);
                     root.sizeDelta = (Vector2)resolution / scale - ((RectTransform)root.parent).rect.size;
                     Canvas.ForceUpdateCanvases();
+                    var boardRect = BoundsInDesk(root, (RectTransform)GameObject.Find("MapPreview").transform);
                     foreach (var label in view.GetComponentsInChildren<TMP_Text>())
                     {
                         if (string.IsNullOrEmpty(label.text)) continue;
+                        if (label.name is "ScoreCalculation" or "ScoreTotal" or "Sources")
+                            if (BoundsInDesk(root, label.rectTransform).Overlaps(boardRect))
+                                failures.Add($"{resolution} calculation overlaps map: {label.name}");
                         label.ForceMeshUpdate();
                         if (label.isTextOverflowing || label.isTextTruncated)
                             failures.Add($"{resolution} overflow in {label.name}: {label.text}");
