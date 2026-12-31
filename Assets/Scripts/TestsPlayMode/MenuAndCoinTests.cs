@@ -262,6 +262,30 @@ namespace Kartografowie.TestsPlayMode
             yield return new WaitForSeconds(1.8f);
             Assert.IsTrue(card.GetCurrentAnimatorStateInfo(0).IsName("GoldCoinRotation"));
             Assert.IsTrue(first.GetCurrentAnimatorStateInfo(0).IsName("Idle"));
+            var preview = Find<ShapePreview>();
+            var origin = Find<GridManager>().GetGridOriginTraverse();
+            void Step(int i)
+            {
+                if (i % 2 == 0) preview.RotateShape();
+                else preview.FlipShape();
+                deck.SelectShape(deck.ShapeOptions[i % 2]);
+                preview.Hover(origin);
+            }
+            for (int i = 0; i < 10; i++) Step(i);
+            yield return null;
+            int Before() => Object.FindObjectsByType<Transform>(FindObjectsInactive.Include).Length;
+            int count = Before();
+            var timer = new System.Diagnostics.Stopwatch();
+            long start = System.GC.GetAllocatedBytesForCurrentThread();
+            timer.Start();
+            for (int i = 0; i < 100; i++) Step(i);
+            timer.Stop();
+            long bytes = System.GC.GetAllocatedBytesForCurrentThread() - start;
+            int added = Before() - count;
+            count = Before();
+            for (int i = 0; i < 100; i++) preview.Hover(origin);
+            Assert.AreEqual(count, Before());
+            Debug.Log($"R06 {Application.unityVersion} {timer.Elapsed.TotalMilliseconds} ms {bytes} bytes {added} objects");
             Assert.IsTrue(deck.SelectShape(deck.ShapeOptions[1]));
             Assert.AreEqual("Shape 1", card.transform.parent.name);
         }
