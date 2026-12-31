@@ -21,7 +21,7 @@ namespace Kartografowie.TestsEditorMode
                     board == "empty" || (board == "isolated" && (x+y)%2 == 0) ? '.' : 'X').ToArray())));
             var grid = CreateGrid(layout);
             var validator = new ShapeValidator(grid, null);
-            var shapes = new[] { AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/DrawingShapes/Shape_L.prefab") };
+            var shapes = new[] { new Kartografowie.Shapes.ShapeOption(AssetDatabase.LoadAssetAtPath<Kartografowie.Shapes.ShapeDefinition>("Assets/Data/Shapes/L.asset")) };
             for (int i = 0; i < 5; i++) Assert.AreEqual(expected, validator.CanFitShape(shapes));
             var ticks = new long[51];
             var bytes = new long[ticks.Length];

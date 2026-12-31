@@ -5316,6 +5316,7 @@ MonoBehaviour:
   shapeSelectedEvent: {fileID: 11400000, guid: 298d7cc83d3b8d345837c9e7ff822a49, type: 2}
   ForceSingleSquareEvent: {fileID: 11400000, guid: 1747c666a8a238f45b43e5818f9c5ed4, type: 2}
   previewParent: {fileID: 416067533}
+  SingleDefinition: {fileID: 11400000, guid: 540fe50369935479888a94c22edfdf20, type: 2}
   singleSquare: {fileID: 6010614872694177905, guid: 383b6b0cc9ee5fd43b9b86ebd32f32fa, type: 3}
 --- !u!4 &1481530499
 Transform:

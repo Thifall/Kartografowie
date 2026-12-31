@@ -9,6 +9,7 @@ namespace Kartografowie.Shapes
         public ForceSingleSquareEventSO ForceSingleSquareEvent;
         public Transform previewParent;
         [SerializeField] private GameObject singleSquare;
+        public ShapeDefinition SingleDefinition;
         public GameObject SingleSquare => singleSquare;
         private GameObject currentGhostShape;
         private bool shapeWasForced;
