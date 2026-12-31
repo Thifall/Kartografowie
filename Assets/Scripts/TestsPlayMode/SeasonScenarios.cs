@@ -268,7 +268,7 @@ namespace Kartografowie.TestsPlayMode
             Assert.AreEqual(5, deck.TerrainOptions.Count);
             Assert.AreEqual(1, deck.ShapeOptions.Count);
             Assert.IsFalse(deck.SelectTerrain(CellType.Mountain));
-            Assert.IsFalse(deck.SelectShape(deck.CurrentCard.availableShapes[0]));
+            Assert.IsFalse(deck.SelectShape(deck.CurrentCard.Options[0]));
             Assert.IsNull(GameObject.Find("BonusCoin"));
             foreach (var terrain in deck.TerrainOptions)
             {

@@ -24,16 +24,16 @@ namespace Kartografowie.Assets.Scripts.Shapes
         private ShapeValidator _shapeValidator;
         private readonly ShapeMove move = new();
         private DiscoveryCard card;
-        private ShapeOption SelectedOption => ForcedSquare ? fallback : card.Options[System.Array.IndexOf(card.availableShapes, SelectedShape)];
-        private ShapeOption fallback;
+        public GameObject LegacyView(ShapeOption option) => ForcedSquare ? _shapeSelector.SingleSquare :
+            card.availableShapes[System.Array.IndexOf(card.Options, option)];
         private bool _shapeUsed = true;
         public bool ForcedSquare { get; private set; }
         public bool RequiresRuins => _requiresRuins;
         public bool Ready => _shapeValidator != null;
         public CellType SelectedTerrain => move.Terrain;
         public float CellSize => _gridManager.GetSquareSize();
-        public GameObject SelectedShape => _shapeSelector.GetSelectedShape();
-        public GameObject ForcedPrefab => _shapeSelector.GetSelectedShape();
+        public ShapeOption SelectedShape => _shapeSelector.GetSelectedShape();
+        public ShapeOption ForcedOption => _shapeSelector.GetSelectedShape();
         private bool _requiresRuins = false;
 
         private IEnumerator Start()
@@ -47,7 +47,6 @@ namespace Kartografowie.Assets.Scripts.Shapes
             }
 
             _shapeValidator = new ShapeValidator(_gridManager, ShapeDrawnEvent);
-            fallback = new ShapeOption(_shapeSelector.SingleDefinition);
         }
 
         internal System.Func<bool> PlacementAllowed { get; set; }
@@ -92,7 +91,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
             move.Terrain = terrainSelected;
         }
 
-        private void UpdateShapeSelected(GameObject prefab)
+        private void UpdateShapeSelected(ShapeOption option)
         {
             move.Select(null);
             if (!_shapeUsed && _currentGhostShape != null)
@@ -185,13 +184,13 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
                 if (_shapeSelector == null) return;
 
-                GameObject selectedShape = _shapeSelector.GetSelectedShape();
+                var selectedShape = SelectedShape;
                 if (selectedShape == null) return;
 
-                _currentGhostShape = Instantiate(selectedShape, transform.parent, true);
+                _currentGhostShape = Instantiate(LegacyView(selectedShape), transform.parent, true);
             }
 
-            if (move.Option == null) move.Select(SelectedOption);
+            if (move.Option == null) move.Select(SelectedShape);
             move.Point(_gridManager.WorldToGrid(position), true);
             RenderPose();
             _currentGhostShape.transform.position = position;
