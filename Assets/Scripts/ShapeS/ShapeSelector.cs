@@ -11,7 +11,7 @@ namespace Kartografowie.Shapes
         [SerializeField] private GameObject singleSquare;
         public ShapeDefinition SingleDefinition;
         public GameObject SingleSquare => singleSquare;
-        private GameObject currentGhostShape;
+        private ShapeOption currentGhostShape;
         private bool shapeWasForced;
 
         private void OnEnable()
@@ -28,11 +28,11 @@ namespace Kartografowie.Shapes
 
         private void OnForceSingleSquare()
         {
-            currentGhostShape = singleSquare;
+            currentGhostShape = new ShapeOption(SingleDefinition);
             shapeWasForced = true;
         }
 
-        private void UpdateSelectedShape(GameObject prefab)
+        private void UpdateSelectedShape(ShapeOption prefab)
         {
             if (shapeWasForced) { return; }
             currentGhostShape = prefab;
@@ -44,7 +44,7 @@ namespace Kartografowie.Shapes
             shapeWasForced = false;
         }
 
-        public GameObject GetSelectedShape()
+        public ShapeOption GetSelectedShape()
         {
             return currentGhostShape;
         }

@@ -57,8 +57,8 @@ namespace Kartografowie.General
         {
             if (_cards == null || _cards.Length == 0 || _cards.Any(c => !c) ||
                 _cards[0].CardId != _expectedFirstCard || _cards[0].IsRuins || _cards[0] is AmbushCard ||
-                _cards[0].availableShapes == null || _cards[0].availableShapes.Length == 0 ||
-                _cards[0].availableShapes.Any(shape => !shape) ||
+                _cards[0].Options == null || _cards[0].Options.Length == 0 ||
+                _cards[0].Options.Any(shape => shape == null || !shape.Definition) ||
                 _cards[0].availableTerrains == null || _cards[0].availableTerrains.Length == 0)
                 throw new InvalidOperationException($"DrawFirstCard: invalid card sequence for {_expectedFirstCard}.");
         }

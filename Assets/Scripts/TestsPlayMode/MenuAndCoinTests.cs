@@ -189,7 +189,7 @@ namespace Kartografowie.TestsPlayMode
                 for (int i = icons.Length - 1; i >= 0; i--)
                 {
                     Click(GameObject.Find("Shape " + (i+1)).GetComponent<Button>());
-                    Assert.AreSame(card.availableShapes[i], selector.GetSelectedShape());
+                    Assert.AreSame(card.Options[i], selector.GetSelectedShape());
                 }
             }
             finally
