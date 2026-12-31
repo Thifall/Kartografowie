@@ -19,15 +19,18 @@ namespace Kartografowie.Assets.Scripts.Shapes
         public CardDrawEventSO CardDrawEvent;
         private GameObject _currentGhostShape;
         private ShapeSelector _shapeSelector;
-        private CellType _currentCellType;
+
         private GridManager _gridManager;
         private ShapeValidator _shapeValidator;
-        private ShapePlacementRules _placementRules;
+        private readonly ShapeMove move = new();
+        private DiscoveryCard card;
+        private ShapeOption SelectedOption => ForcedSquare ? fallback : card.Options[System.Array.IndexOf(card.availableShapes, SelectedShape)];
+        private ShapeOption fallback;
         private bool _shapeUsed = true;
         public bool ForcedSquare { get; private set; }
         public bool RequiresRuins => _requiresRuins;
         public bool Ready => _shapeValidator != null;
-        public CellType SelectedTerrain => _currentCellType;
+        public CellType SelectedTerrain => move.Terrain;
         public float CellSize => _gridManager.GetSquareSize();
         public GameObject SelectedShape => _shapeSelector.GetSelectedShape();
         public GameObject ForcedPrefab => _shapeSelector.GetSelectedShape();
@@ -44,7 +47,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
             }
 
             _shapeValidator = new ShapeValidator(_gridManager, ShapeDrawnEvent);
-            _placementRules = new ShapePlacementRules(_gridManager);
+            fallback = new ShapeOption(_shapeSelector.SingleDefinition);
         }
 
         internal System.Func<bool> PlacementAllowed { get; set; }
@@ -52,7 +55,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         public Vector3? SelectedPosition => pending;
         private Vector3? pending;
-        public bool CanConfirm => !_shapeUsed && pending.HasValue && _currentGhostShape != null && CanPlaceShape();
+        public bool CanConfirm => !_shapeUsed && pending.HasValue && !Locked && CanPlaceShape();
 
         public void ConfirmPending()
         {
@@ -66,6 +69,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
             if (_shapeUsed || Locked) return;
             var target = pending ?? cursor;
             UpdateGhostShape(target ?? _gridManager.GetGridOriginTraverse());
+            move.Point(move.Pose.Position, target.HasValue);
             if (_currentGhostShape) _currentGhostShape.SetActive(target.HasValue);
         }
 
@@ -85,11 +89,12 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         private void UpdateTerrainSelected(CellType terrainSelected)
         {
-            _currentCellType = terrainSelected;
+            move.Terrain = terrainSelected;
         }
 
         private void UpdateShapeSelected(GameObject prefab)
         {
+            move.Select(null);
             if (!_shapeUsed && _currentGhostShape != null)
             {
                 Destroy(_currentGhostShape);
@@ -99,6 +104,8 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         private void OnCardDrawn(DiscoveryCard newCard)
         {
+            card = newCard;
+            move.Select(null);
             pending = null;
             ForcedSquare = false;
             if (newCard.IsRuins)
@@ -137,33 +144,24 @@ namespace Kartografowie.Assets.Scripts.Shapes
         public void RotateShape(bool clockwise)
         {
             if (Locked || _shapeUsed) return;
-            if (_currentGhostShape == null)
-            {
-                return;
-            }
-            var transforms = _currentGhostShape.GetComponentsInChildren<Transform>()
-                .Where(t => t != _currentGhostShape.transform).ToArray();
-            foreach (Transform t in transforms)
-            {
-                t.localPosition = clockwise ?
-                    new Vector3(t.localPosition.y, -t.localPosition.x) :
-                    new Vector3(-t.localPosition.y, t.localPosition.x);
-            }
+            move.Rotate(clockwise);
+            RenderPose();
         }
 
         public void FlipShape()
         {
             if (Locked || _shapeUsed) return;
-            if (_currentGhostShape == null)
-            {
-                return;
-            }
-            var transforms = _currentGhostShape.GetComponentsInChildren<Transform>()
-                .Where(t => t != _currentGhostShape.transform).ToArray();
-            foreach (Transform t in transforms)
-            {
-                t.localPosition = new Vector3(-t.localPosition.x, t.localPosition.y);
-            }
+            move.Flip();
+            RenderPose();
+        }
+
+        private void RenderPose()
+        {
+            if (!_currentGhostShape || move.Option == null) return;
+            var definition = move.Option.Definition;
+            for (int i = 0; i < definition.Cells.Count; i++)
+                _currentGhostShape.transform.GetChild(i).localPosition =
+                    (Vector2)(move.Cell(i) - move.Pose.Position) * CellSize;
         }
 
         public void SelectPosition(Vector3 position)
@@ -193,6 +191,9 @@ namespace Kartografowie.Assets.Scripts.Shapes
                 _currentGhostShape = Instantiate(selectedShape, transform.parent, true);
             }
 
+            if (move.Option == null) move.Select(SelectedOption);
+            move.Point(_gridManager.WorldToGrid(position), true);
+            RenderPose();
             _currentGhostShape.transform.position = position;
             if (!CanPlaceShape())
             {
@@ -223,35 +224,24 @@ namespace Kartografowie.Assets.Scripts.Shapes
         public bool LegalPreview => !_shapeUsed && !Locked && _currentGhostShape &&
             _currentGhostShape.activeSelf && CanPlaceShape();
 
-        private bool CanPlaceShape()
-        {
-            var positions = _currentGhostShape
-               .GetComponentsInChildren<Transform>()
-               .Where(t => t != _currentGhostShape.transform)
-               .Select(t => t.position);
-            return _placementRules.AllowsPlacementAtPositions(positions, _requiresRuins);
-        }
+        private bool CanPlaceShape() => ShapeLegality.CanPlace(_gridManager, move, _requiresRuins);
 
         private IEnumerator ConfirmDrawing()
         {
-            if (_currentGhostShape == null) yield break;
-            if (_shapeUsed) yield break;
-
-            if (!CanPlaceShape())
-            {
-                Debug.Log("Cannot draw shape here");
-                yield break;
-            }
-            var positions = _currentGhostShape.GetComponentsInChildren<Transform>()
-                .Where(t => t != _currentGhostShape.transform)
-                .Select(t => t.position)
-                .ToArray();
-            _currentGhostShape.SetActive(false);
+            if (_shapeUsed || !CanPlaceShape()) yield break;
+            var shape = move.Option.Definition;
+            var cells = ShapeGeometry.Place(shape.Cells, shape.Pivot, move.Pose);
+            var terrain = move.Terrain;
+            var placed = ForcedSquare ? null : _currentGhostShape.GetComponent<Shape>();
+            if (_currentGhostShape) _currentGhostShape.SetActive(false);
             _shapeUsed = true;
             _requiresRuins = false;
-            yield return _gridManager.StartCoroutine(_gridManager.PaintShapeAtWorldPos(positions, _currentCellType));
-            //invoke on shape placed event if needed
-            var placed = ForcedSquare ? null : _currentGhostShape.GetComponent<Shape>();
+            pending = null;
+            foreach (var cell in cells)
+            {
+                _gridManager.PaintSquareAtGridPos(cell, terrain);
+                yield return new WaitForSeconds(.25f);
+            }
             ForcedSquare = false;
             _shapeSelector.ResetShape();
             Destroy(_currentGhostShape);
