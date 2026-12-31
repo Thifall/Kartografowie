@@ -19,7 +19,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         private TutorialStep? lesson;
         public bool Pinned { get; private set; }
         public bool InspectingMonsters => Pinned && visible == Edicts.Monsters;
-        public bool Locked => Pinned;
+        public bool Locked => Pinned && !SessionConfig.Assisted;
 
         public ScoreInspector(ScoreManager manager, RectTransform square, DeskStyle theme)
         {
@@ -58,7 +58,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             if (!scores.Preview(season).TryGetValue(key, out var score)) { Clear(); return; }
             visible = key;
             revision = scores.BoardRevision;
-            overlay.Show(score, Pinned);
+            overlay.Show(score, Pinned || SessionConfig.Assisted);
             caption.gameObject.SetActive(Pinned);
             if (!Pinned) return;
             var parts = score.Contributions.GroupBy(c => c.Points)
@@ -79,6 +79,11 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             if (blocked || current != season || step != lesson || (visible.HasValue && revision != scores.BoardRevision))
             {
+                if (!blocked && Pinned && SessionConfig.Assisted && current == season && step == lesson && visible.HasValue)
+                {
+                    Show(visible.Value);
+                    return;
+                }
                 if (visible.HasValue || pending.HasValue) Clear();
                 season = current;
                 lesson = step;

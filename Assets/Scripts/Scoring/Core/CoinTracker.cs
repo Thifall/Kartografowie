@@ -25,6 +25,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
 
         private readonly List<ScoreContribution> awards = new();
         private readonly System.Func<string> currentCardId;
+        internal bool HasPaid(Vector2Int p) => _visitedMountains.Contains(p);
         public int CoinsCount => awards.Count;
         internal IEnumerable<ScoreContribution> Awards => awards.AsReadOnly();
 

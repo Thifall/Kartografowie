@@ -231,6 +231,22 @@ MonoBehaviour:
     m_Localized: "Bez tytu\u0142u"
     m_Metadata:
       m_Items: []
+  - m_Id: 870634000
+    m_Localized: "Klasyczny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634001
+    m_Localized: "z asystentem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634002
+    m_Localized: "Podgl\u0105d punkt\u00f3w i prognoza ruchu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634003
+    m_Localized: "Punktacja po wybraniu edyktu"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
