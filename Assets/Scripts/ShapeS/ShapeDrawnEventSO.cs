@@ -7,9 +7,9 @@ namespace Kartografowie
     [CreateAssetMenu(fileName = "ShapeDrawnEventSO", menuName = "Events/Shape Drawn Event")]
     public class ShapeDrawnEventSO : ScriptableObject
     {
-        public Action<Shape> OnShapeDrawn;
+        public Action<ShapeOption> OnShapeDrawn;
 
-        public void RaiseOnShapeDrawnEvent(Shape shape)
+        public void RaiseOnShapeDrawnEvent(ShapeOption shape)
         {
             OnShapeDrawn?.Invoke(shape);
         }

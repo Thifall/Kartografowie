@@ -39,7 +39,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         private IReadOnlyDictionary<Edicts, ScoreBreakdown> cached;
         public int BoardRevision { get; private set; }
 
-        private void Invalidate(Kartografowie.Shapes.Shape _)
+        private void Invalidate(Kartografowie.Shapes.ShapeOption _)
         {
             cached = null;
             BoardRevision++;

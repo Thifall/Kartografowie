@@ -62,8 +62,7 @@ namespace Kartografowie.TestsPlayMode
             int coins = 0;
             void Count() => coins++;
             channelCoins.OnCoinAdded += Count;
-            var bonus = new GameObject("Bonus").AddComponent<Shape>();
-            bonus.IsBonusShape = true;
+            var bonus = new Kartografowie.Shapes.ShapeOption(null, true);
             try
             {
                 var before = manager.Context;
@@ -81,7 +80,6 @@ namespace Kartografowie.TestsPlayMode
             finally
             {
                 channelCoins.OnCoinAdded -= Count;
-                Object.Destroy(bonus.gameObject);
             }
         }
 
