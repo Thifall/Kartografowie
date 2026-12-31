@@ -69,7 +69,9 @@ namespace Kartografowie.Assets.Scripts.Shapes
         public void HandleAmbushShape(AmbushCard card)
         {
             var bounds = _gridManager.GetGridBounds();
-            var offsets = Orientations(card.Options[0].Definition, false).First();
+            // Ambushes use the printed orientation and source order, even for shared definitions.
+            var shape = card.Options[0].Definition;
+            var offsets = Kartografowie.Shapes.ShapeGeometry.Place(shape.Cells, shape.Pivot, default);
             foreach (var point in RingOrder(bounds.minX, bounds.maxX, bounds.minY, bounds.maxY,
                          card.startingCorner, card.clockwiseCheck))
             {
