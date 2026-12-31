@@ -116,7 +116,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
                 return;
             }
 
-            if (!_shapeValidator.CanFitShape(newCard.availableShapes, _requiresRuins))
+            if (!_shapeValidator.CanFitShape(newCard.Options, _requiresRuins))
             {
                 _requiresRuins = false;
                 if (!_gridManager.GetAvailableEmptySquares().Any())
