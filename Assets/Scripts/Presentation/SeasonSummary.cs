@@ -13,6 +13,20 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         [SerializeField] private ScoreRow[] rows;
         [SerializeField] private Button review, advance;
 
+        private Seasons shown;
+        public void BindHistory(System.Action<Seasons, Edicts> open)
+        {
+            for (int i = 0; i < rows.Length; i++)
+            {
+                int index = i;
+                var area = DeskElements.Add<Image>(rows[i].transform, "InspectRow", 0, 0, 1, 1);
+                area.color = Color.clear;
+                area.raycastTarget = true;
+                area.gameObject.AddComponent<Button>().onClick.AddListener(() => open(shown,
+                    index < 2 ? (Edicts)(((int)shown + index) % 4) : index == 2 ? Edicts.Coins : Edicts.Monsters));
+            }
+        }
+
         public void Bind(UnityAction reviewMap)
         {
             review.onClick.AddListener(reviewMap);
@@ -21,6 +35,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         public void Show(ScoringContext context, Seasons ended, Seasons next)
         {
+            shown = ended;
             gameObject.SetActive(true);
             title.text = GameText.Format("game.summary", GameText.Season((int)ended));
             int row = 0;

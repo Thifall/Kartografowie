@@ -16,7 +16,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         public void SetLocked(bool locked)
         {
-            rotate.interactable = flip.interactable = !locked;
+            if (rotate.interactable == locked) rotate.interactable = !locked;
+            if (flip.interactable == locked) flip.interactable = !locked;
             if (locked) action.interactable = stack.interactable = false;
         }
 

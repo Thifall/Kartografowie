@@ -27,6 +27,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             var label = Add<TextMeshProUGUI>(parent, name, x, y, w, h);
             label.font = style.font;
+            if (style.labelMaterial) label.fontSharedMaterial = style.labelMaterial;
             label.alignment = TextAlignmentOptions.Center;
             label.color = style.normal;
             label.enableAutoSizing = true;

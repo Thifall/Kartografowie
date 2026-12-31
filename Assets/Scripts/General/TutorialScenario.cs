@@ -25,9 +25,14 @@ namespace Kartografowie.General
 
         public static void Launch(TutorialScenario tutorial = null, bool assisted = false)
         {
+            Prepare(assisted, tutorial);
+            SceneManager.LoadScene("Gameplay");
+        }
+
+        public static void Prepare(bool assisted, TutorialScenario tutorial = null)
+        {
             pendingAssistance = tutorial != null || assisted;
             _pending = tutorial;
-            SceneManager.LoadScene("Gameplay");
         }
 
         internal static TutorialScenario Consume()

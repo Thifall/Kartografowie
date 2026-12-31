@@ -49,7 +49,7 @@ namespace Kartografowie.TestsPlayMode
         private static readonly string[] Order =
             { "farmland", "fishing_village", "farmstead", "orchard", "city" };
 
-        private static IEnumerator Scenario(bool variantB, bool fallback)
+        private static IEnumerator Scenario(bool variantB, bool fallback, bool assisted = false)
         {
             void Configure(Scene scene, LoadSceneMode mode)
             {
@@ -66,6 +66,7 @@ namespace Kartografowie.TestsPlayMode
                         cards.Single(c => c.CardId == "rift") });
                 deck.UseOrderedDeck(ordered);
             }
+            SessionConfig.Prepare(assisted);
             SceneManager.sceneLoaded += Configure;
             try { yield return LoadGame(); }
             finally { SceneManager.sceneLoaded -= Configure; }
@@ -361,6 +362,7 @@ namespace Kartografowie.TestsPlayMode
                     Assert.AreEqual(rule.GetName(), title.text);
                     card.transform.Find("Help").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
                     Assert.IsTrue(card.ExampleOpen, rule.Key);
+                    CheckLayout();
                     var panel = card.transform.Find("Example");
                     Assert.Greater(panel.GetComponentInChildren<ScoreOutline>().SegmentCount, 0);
                     var points = panel.Find("Points").GetComponent<TMPro.TMP_Text>();
@@ -519,10 +521,12 @@ namespace Kartografowie.TestsPlayMode
         [UnityTest]
         public IEnumerator FourSeasonsBothMapsTwice()
         {
-            foreach (bool variantB in new[] { false, false, true, true })
+            foreach (bool assisted in new[] { false, true })
+            foreach (bool variantB in new[] { false, true })
             {
                 yield return SceneManager.LoadSceneAsync("MainMenu");
-                yield return Scenario(variantB, false);
+                yield return Scenario(variantB, false, assisted);
+                Assert.AreEqual(assisted, SessionConfig.Assisted);
                 var deck = Find<DeckManager>();
                 var score = Find<ScoreManager>();
                 foreach (var panel in Object.FindObjectsByType<EdictCard>())
@@ -538,6 +542,7 @@ namespace Kartografowie.TestsPlayMode
                 Assert.AreEqual(3, board.Neighbors(board.Min + Vector2Int.up).Count());
                 Assert.AreEqual(4, board.Neighbors(board.Min + Vector2Int.one).Count());
                 var preview = Find<ShapePreview>();
+                Assert.IsFalse(score.TrySeason(Seasons.Spring, out _));
                 Assert.IsEmpty(score.Context.Breakdowns);
                 Assert.AreEqual(0, score.Context.TotalScore);
                 Assert.IsNull(score.Result);
@@ -592,6 +597,24 @@ namespace Kartografowie.TestsPlayMode
                         Assert.AreEqual(points, score.Context.GetScore((Seasons)i, keys[j]), $"{i} {keys[j]}");
                     }
                     total += expected.Points.Sum();
+                    var coordinator = Find<GameplayCoordinator>();
+                    var previousCard = deck.CurrentCard;
+                    coordinator.OpenHistory((Seasons)i, keys[0]);
+                    Assert.IsTrue(coordinator.ReviewingSeason);
+                    coordinator.PrimaryShortcut();
+                    Assert.AreSame(previousCard, deck.CurrentCard);
+                    for (int source = 0; source < 4; source++)
+                        GameObject.Find("Source" + source).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    coordinator.CloseHistory();
+                    Assert.IsFalse(coordinator.ReviewingSeason);
+                    Assert.IsTrue(score.TrySeason((Seasons)i, out var saved));
+                    Assert.AreEqual(121, saved.Board.Positions.Count());
+                    Assert.IsNotEmpty(saved.Variant);
+                    Assert.AreEqual(expected.Points.Sum(), saved.Total);
+                    CollectionAssert.AreEquivalent(keys, saved.Scores.Keys);
+                    Assert.IsTrue(score.TrySeason(Seasons.Spring, out var spring));
+                    Assert.IsTrue(spring.Scores.ContainsKey(Edicts.Edict_A));
+                    Assert.IsTrue(spring.Scores.ContainsKey(Edicts.Edict_B));
                     Assert.AreEqual(total, score.Context.TotalScore);
                     var bar = Find<ScoreBar>();
                     Assert.AreEqual(GameText.Format("game.total", total), bar.Caption(4));
@@ -608,6 +631,9 @@ namespace Kartografowie.TestsPlayMode
                 CheckLayout("SoloSummary");
                 var label = summary.GetComponentInChildren<TMPro.TextMeshProUGUI>();
                 Assert.That(label.text, Does.Contain(score.Result.Title));
+                Assert.That(label.text, Does.Contain("25 + 24 + 16 + 24"));
+                if (!variantB) Assert.That(label.text, Does.Contain("1 + 12 + 32 + 20 = 65"));
+                else Assert.That(label.text, Does.Contain("Bez tytułu"));
                 Assert.That(label.text, Does.Contain($"Wynik solo: {total - 89}"));
                 Find<GameplayCoordinator>().PrimaryShortcut();
                 Assert.IsTrue(summary.activeSelf);

@@ -67,6 +67,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                     ? Center(award.Cells[award.Cells.Count - 1]) : first;
                 var label = Label(used++);
                 label.font = style.font;
+                if (style.labelMaterial) label.fontSharedMaterial = style.labelMaterial;
                 label.fontSize = Mathf.Clamp(Mathf.Abs(step.y) * .36f, 10, 24);
                 label.color = negative ? penalty : color;
                 label.text = award.Points.ToString("+0;-0;0");

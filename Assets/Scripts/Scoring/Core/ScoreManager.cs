@@ -25,6 +25,11 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         public OnCoinAddedEventSO OnCoinAddedEvent;
         public event System.Action Changed;
 
+        private readonly Dictionary<Seasons, SeasonSnapshot> history = new();
+        private string variant;
+        public bool TrySeason(Seasons season, out SeasonSnapshot snapshot) =>
+            history.TryGetValue(season, out snapshot);
+
         private ScoringContext _scoringContext;
         private GridManager _gridManager;
         private CoinTracker _coinTracker;
@@ -80,6 +85,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
                 _gridManager = FindAnyObjectByType<GridManager>();
                 yield return null;
             }
+            variant = FindAnyObjectByType<LayoutSetup>()?.Variant;
             var deck = FindAnyObjectByType<DeckManager>();
             _coinTracker = new CoinTracker(ShapeDrawnEvent, OnCoinAddedEvent, _gridManager,
                 () => deck != null ? deck.CurrentCard?.CardId : null);
@@ -121,9 +127,11 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
                 OnScoringRuleAdded.RaiseEvent(pair.Value, pair.Key, this);
         }
 
-        public IReadOnlyDictionary<Edicts, ScoreBreakdown> EvaluateSeason(Seasons season)
+        public IReadOnlyDictionary<Edicts, ScoreBreakdown> EvaluateSeason(Seasons season) =>
+            EvaluateSeason(season, ScoringBoard.Capture(_gridManager));
+
+        private IReadOnlyDictionary<Edicts, ScoreBreakdown> EvaluateSeason(Seasons season, ScoringBoard board)
         {
-            var board = ScoringBoard.Capture(_gridManager);
             var results = new Dictionary<Edicts, ScoreBreakdown>(4);
             foreach (var slot in Context.ActiveEdicts(season))
                 results.Add(slot, Context.Cards[slot].Evaluate(board));
@@ -153,7 +161,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         private void OnSeasonEnd(Seasons endingSeason, bool isGameOver)
         {
             if (Result != null || Context.Scores.ContainsKey((endingSeason, Edicts.Coins))) return;
-            var results = EvaluateSeason(endingSeason);
+            var board = ScoringBoard.Capture(_gridManager);
+            var results = EvaluateSeason(endingSeason, board);
+            history.Add(endingSeason, new SeasonSnapshot(endingSeason, variant, board, results));
             // Commit the entire season before callbacks can query or try to close it again.
             foreach (var pair in results)
                 Context.Record(endingSeason, pair.Key, pair.Value);
