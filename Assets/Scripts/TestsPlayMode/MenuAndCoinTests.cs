@@ -10,6 +10,7 @@ using Kartografowie.Assets.Scripts.Grid.Runtime;
 using Kartografowie.Shapes;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -67,10 +68,30 @@ namespace Kartografowie.TestsPlayMode
         }
 
         [UnityTest]
+        public IEnumerator UnfinishedMenuItemsAreVisibleButRejectClickAndSubmit()
+        {
+            yield return SceneManager.LoadSceneAsync("MainMenu");
+            foreach (var name in new[] { "TutorialButton", "SettingsButton" })
+            {
+                var button = GameObject.Find(name).GetComponent<Button>();
+                Assert.IsTrue(button.isActiveAndEnabled, name);
+                Assert.IsFalse(button.IsInteractable(), name);
+                Assert.AreEqual(Selectable.Transition.ColorTint, button.transition);
+                Assert.AreNotEqual(button.colors.normalColor, button.colors.disabledColor);
+                button.OnPointerClick(new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left });
+                button.OnSubmit(new BaseEventData(EventSystem.current));
+                yield return null;
+                Assert.AreEqual("MainMenu", SceneManager.GetActiveScene().name);
+            }
+            Assert.IsTrue(GameObject.Find("PlayButton").GetComponent<Button>().IsInteractable());
+            Assert.IsTrue(GameObject.Find("ExitButton").GetComponent<Button>().IsInteractable());
+        }
+
+        [UnityTest]
         public IEnumerator ExitingMidLessonDoesNotLockSolo()
         {
             yield return SceneManager.LoadSceneAsync("MainMenu");
-            Click(GameObject.Find("TutorialButton").GetComponent<Button>());
+            Find<MenuNavigation>().StartTutorial();
             yield return ExpectScene("Gameplay");
             Click(GameObject.Find("ContinueButton").GetComponent<Button>());
             Click(GameObject.Find("Menu").GetComponent<Button>());
@@ -91,7 +112,7 @@ namespace Kartografowie.TestsPlayMode
             string initial = null;
             for (int i = 0; i < 2; i++)
             {
-                Click(GameObject.Find("TutorialButton").GetComponent<Button>());
+                Find<MenuNavigation>().StartTutorial();
                 yield return ExpectScene("Gameplay");
                 var deck = Find<DeckManager>();
                 Assert.AreEqual(GameMode.Tutorial, deck.GameMode);
@@ -132,7 +153,7 @@ namespace Kartografowie.TestsPlayMode
                 Click(next);
                 yield return ExpectScene("MainMenu");
             }
-            Click(GameObject.Find("SettingsButton").GetComponent<Button>());
+            yield return SceneManager.LoadSceneAsync("Settings");
             yield return ExpectScene("Settings");
             Click(Object.FindObjectsByType<Button>().Single(b => b.onClick.GetPersistentEventCount()>0 &&
                 b.onClick.GetPersistentMethodName(0) == "LoadScene"));
