@@ -49,9 +49,9 @@ namespace Kartografowie.TestsEditorMode
             var card = AssetDatabase.LoadAssetAtPath<AmbushCard>($"Assets/Data/Cards/{name}.asset");
             var validator = new ShapeValidator(CreateGrid(string.Join("/", Enumerable.Repeat("...........", 11))), null);
             var type = typeof(ShapeValidator);
-            var positions = (IEnumerable<Vector2Int[]>)type.GetMethod("Orientations", Private)
-                .Invoke(validator, new object[] { card.Options[0].Definition, false });
-            var args = new object[] { positions.First(), null, null };
+            var shape = card.Options[0].Definition;
+            var positions = Kartografowie.Shapes.ShapeGeometry.Place(shape.Cells, shape.Pivot, default);
+            var args = new object[] { positions, null, null };
             foreach (var point in ShapeValidator.RingOrder(0, 10, 0, 10, card.startingCorner, card.clockwiseCheck))
             {
                 args[1] = point;
