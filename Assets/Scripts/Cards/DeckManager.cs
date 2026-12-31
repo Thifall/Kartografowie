@@ -137,7 +137,7 @@ namespace Kartografowie.Cards
             shapeDrawnEvent.OnShapeDrawn += OnShapeDrawn;
         }
 
-        private void OnShapeDrawn(Shape shape)
+        private void OnShapeDrawn(ShapeOption shape)
         {
             resolving = false;
             Changed?.Invoke();

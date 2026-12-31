@@ -263,7 +263,7 @@ namespace Kartografowie.TestsPlayMode
             Assert.IsTrue(preview.ForcedSquare);
             var eventChannel = Find<ScoreManager>().ShapeDrawnEvent;
             bool noBonus = false;
-            void Observe(Shapes.Shape shape) => noBonus = shape == null || !shape.IsBonusShape;
+            void Observe(Shapes.ShapeOption shape) => noBonus = shape == null || !shape.GrantsCoin;
             yield return null;
             Assert.AreEqual(5, deck.TerrainOptions.Count);
             Assert.AreEqual(1, deck.ShapeOptions.Count);

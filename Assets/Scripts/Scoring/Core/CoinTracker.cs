@@ -39,9 +39,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
             _gridManager = gridManager;
         }
 
-        private void OnShapeDrawn(Shape shape)
+        private void OnShapeDrawn(ShapeOption shape)
         {
-            if (shape != null && shape.IsBonusShape)
+            if (shape != null && shape.GrantsCoin)
             {
                 AddCoin(ScoreGeometry.CardCoin, System.Array.Empty<Vector2Int>(), currentCardId?.Invoke());
             }

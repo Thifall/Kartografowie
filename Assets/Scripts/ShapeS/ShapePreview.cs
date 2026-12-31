@@ -232,7 +232,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
             var shape = move.Option.Definition;
             var cells = ShapeGeometry.Place(shape.Cells, shape.Pivot, move.Pose);
             var terrain = move.Terrain;
-            var placed = ForcedSquare ? null : _currentGhostShape.GetComponent<Shape>();
+            var placed = move.Option;
             if (_currentGhostShape) _currentGhostShape.SetActive(false);
             _shapeUsed = true;
             _requiresRuins = false;
