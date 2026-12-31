@@ -189,7 +189,7 @@ namespace Kartografowie.TestsPlayMode
                 for (int i = icons.Length - 1; i >= 0; i--)
                 {
                     Click(GameObject.Find("Shape " + (i+1)).GetComponent<Button>());
-                    Assert.AreSame(card.availableShapes[i], selector.GetSelectedShape());
+                    Assert.AreSame(card.Options[i], selector.GetSelectedShape());
                 }
             }
             finally
@@ -220,11 +220,9 @@ namespace Kartografowie.TestsPlayMode
             var deck = Find<DeckManager>();
             Time.timeScale = 1;
             var manager = Find<ScoreManager>();
-            var bonus = new GameObject("Bonus").AddComponent<Shape>();
-            bonus.IsBonusShape = true;
+            var bonus = new Kartografowie.Shapes.ShapeOption(null, true);
             manager.ShapeDrawnEvent.RaiseOnShapeDrawnEvent(bonus);
             manager.ShapeDrawnEvent.RaiseOnShapeDrawnEvent(bonus);
-            Object.Destroy(bonus.gameObject);
             Assert.AreEqual(2, manager.Coins);
             deck.DrawCard();
             yield return null;

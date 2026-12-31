@@ -19,41 +19,12 @@ namespace Kartografowie.Assets.Scripts.Shapes
             _shapeDrawnEvent = shapeDrawnEvent;
         }
 
-        public bool IsOverInvalidCells(GameObject shapePreview, bool requiresRuins)
-        {
-            Transform[] ghostCells = shapePreview.GetComponentsInChildren<Transform>().Where(t => t != shapePreview.transform).ToArray();
-            foreach (Transform cell in ghostCells)
-            {
-                if (!_gridManager.IsWithinGridBounds(cell.position) || _gridManager.IsSquareRestricted(cell.position))
-                {
-                    return true;
-                }
-            }
-            //we're in bounds, and not over restricted squares
-            //now we check if ruins are required, we check for at elast one cell hovering ruins square
-            if (requiresRuins)
-            {
-                foreach (Transform cell in ghostCells)
-                {
-                    if (_gridManager.HasRuinsAtPosition(cell.position))
-                    {
-                        //we found ruins square, so we return false as we are over good squares
-                        return false;
-                    }
-                }
-                //if none ruins found, we are over invalid squares
-                return true;
-            }
-            //all checks passed, squares are OK
-            return false;
-        }
-
-        public bool CanFitShape(GameObject[] availableShapes, bool requiresRuinsSquare = false, bool shouldRotate = true)
+        public bool CanFitShape(Kartografowie.Shapes.ShapeOption[] options, bool requiresRuinsSquare = false, bool shouldRotate = true)
         {
             var anchors = _gridManager.GetAvailableEmptySquares(requiresRuinsSquare).ToArray();
             if (anchors.Length == 0) return false;
-            foreach (var shape in availableShapes)
-            foreach (var offsets in Orientations(shape, shouldRotate))
+            foreach (var shape in options)
+            foreach (var offsets in Orientations(shape.Definition, shouldRotate))
             foreach (var anchor in anchors)
                 if (TryFit(offsets, anchor.GridPosition, out _)) return true;
             return false;
@@ -98,7 +69,9 @@ namespace Kartografowie.Assets.Scripts.Shapes
         public void HandleAmbushShape(AmbushCard card)
         {
             var bounds = _gridManager.GetGridBounds();
-            var offsets = Orientations(card.availableShapes[0], false).First();
+            // Ambushes use the printed orientation and source order, even for shared definitions.
+            var shape = card.Options[0].Definition;
+            var offsets = Kartografowie.Shapes.ShapeGeometry.Place(shape.Cells, shape.Pivot, default);
             foreach (var point in RingOrder(bounds.minX, bounds.maxX, bounds.minY, bounds.maxY,
                          card.startingCorner, card.clockwiseCheck))
             {
@@ -158,20 +131,10 @@ namespace Kartografowie.Assets.Scripts.Shapes
             };
         }
 
-        private IEnumerable<Vector2Int[]> Orientations(GameObject shape, bool free)
+        private IEnumerable<Vector2Int[]> Orientations(Kartografowie.Shapes.ShapeDefinition shape, bool free)
         {
-            var offsets = shape.GetComponentsInChildren<Transform>()
-                .Where(t => t != shape.transform)
-                .Select(t => Vector2Int.RoundToInt((Vector2)t.localPosition / _gridManager.GetSquareSize()))
-                .Distinct().ToArray();
-            yield return offsets;
-            if (!free) yield break;
-            for (int i = 1; i < 8; i++)
-            {
-                offsets = offsets.Select(p => i == 4 ? new Vector2Int(-p.x, p.y)
-                    : new Vector2Int(-p.y, p.x)).ToArray();
-                yield return offsets;
-            }
+            if (free) return Kartografowie.Shapes.ShapeGeometry.UniqueLayouts(shape.Cells, shape.Pivot);
+            return new[] { Kartografowie.Shapes.ShapeGeometry.Place(shape.Cells, shape.Pivot, default) };
         }
 
         private bool TryFit(Vector2Int[] offsets, Vector2Int anchor, out Vector2Int[] cells)

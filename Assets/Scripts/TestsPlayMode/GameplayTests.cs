@@ -62,8 +62,7 @@ namespace Kartografowie.TestsPlayMode
             int coins = 0;
             void Count() => coins++;
             channelCoins.OnCoinAdded += Count;
-            var bonus = new GameObject("Bonus").AddComponent<Shape>();
-            bonus.IsBonusShape = true;
+            var bonus = new Kartografowie.Shapes.ShapeOption(null, true);
             try
             {
                 var before = manager.Context;
@@ -81,7 +80,6 @@ namespace Kartografowie.TestsPlayMode
             finally
             {
                 channelCoins.OnCoinAdded -= Count;
-                Object.Destroy(bonus.gameObject);
             }
         }
 
@@ -99,9 +97,8 @@ namespace Kartografowie.TestsPlayMode
             card.availableTerrains = new[] { CellType.Monster };
             card.startingCorner = AmbushStartingCorner.TOP_LEFT;
             card.clockwiseCheck = true;
-            var single = new GameObject("Single");
-            new GameObject().transform.SetParent(single.transform);
-            card.availableShapes = new[] { single };
+            var single = Find<ShapeSelector>().SingleDefinition;
+            card.Options = new[] { new ShapeOption(single) };
             var channel = ScriptableObject.CreateInstance<ShapeDrawnEventSO>();
             int finished = 0;
             channel.OnShapeDrawn += _ => finished++;
@@ -121,7 +118,6 @@ namespace Kartografowie.TestsPlayMode
             finally
             {
                 Object.Destroy(card);
-                Object.Destroy(single);
                 Object.Destroy(channel);
             }
         }

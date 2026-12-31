@@ -20,26 +20,13 @@ namespace Kartografowie.TestsEditorMode
         {
             root = new GameObject("Legacy");
             root.SetActive(false);
-            var preview = root.AddComponent<ShapePreview>();
-            typeof(ShapePreview).GetField("_shapeUsed", Private).SetValue(preview, false);
-            var cursor = new Vector2Int(0, 10);
             foreach (var name in ShapeBaseline.Sources.Keys)
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/DrawingShapes/{name}.prefab");
-                var ghost = Object.Instantiate(prefab, root.transform);
-                // The preview itself stays inactive. Its ghost must have active children.
-                ghost.transform.SetParent(null);
-                try
-                {
-                    typeof(ShapePreview).GetField("_currentGhostShape", Private).SetValue(preview, ghost);
-                    ghost.transform.position = (Vector2)cursor * 1.05f;
-                    foreach (char key in keys)
-                        if (key == 'R') preview.RotateShape(); else preview.FlipShape();
-                    var actual = ghost.transform.Cast<Transform>()
-                        .Select(t => Vector2Int.RoundToInt((Vector2)t.position / 1.05f));
-                    CollectionAssert.AreEqual(ShapeBaseline.Expected(name, keys, cursor), actual, name + " " + keys);
-                }
-                finally { Object.DestroyImmediate(ghost); }
+                var layout = ShapeBaseline.Sources[name];
+                var pose = new Kartografowie.Shapes.ShapePose(new Vector2Int(3, 5));
+                foreach (char key in keys) pose = key == 'R' ? pose.Rotate() : pose.Flip();
+                var actual = Kartografowie.Shapes.ShapeGeometry.Place(layout, Vector2Int.zero, pose);
+                CollectionAssert.AreEqual(ShapeBaseline.Expected(name, keys, pose.Position), actual, name + " " + keys);
             }
         }
 
@@ -49,9 +36,9 @@ namespace Kartografowie.TestsEditorMode
             var card = AssetDatabase.LoadAssetAtPath<AmbushCard>($"Assets/Data/Cards/{name}.asset");
             var validator = new ShapeValidator(CreateGrid(string.Join("/", Enumerable.Repeat("...........", 11))), null);
             var type = typeof(ShapeValidator);
-            var positions = (IEnumerable<Vector2Int[]>)type.GetMethod("Orientations", Private)
-                .Invoke(validator, new object[] { card.availableShapes[0], false });
-            var args = new object[] { positions.First(), null, null };
+            var shape = card.Options[0].Definition;
+            var positions = Kartografowie.Shapes.ShapeGeometry.Place(shape.Cells, shape.Pivot, default);
+            var args = new object[] { positions, null, null };
             foreach (var point in ShapeValidator.RingOrder(0, 10, 0, 10, card.startingCorner, card.clockwiseCheck))
             {
                 args[1] = point;

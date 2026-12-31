@@ -114,8 +114,7 @@ namespace Kartografowie.TestsEditorMode
         public void BonusShapeAndMountainAwardSeparateCoinsOnlyOnce()
         {
             var grid = CreateGrid(".P./PGP/.P.");
-            var bonus = root.AddComponent<Kartografowie.Shapes.Shape>();
-            bonus.IsBonusShape = true;
+            var bonus = new Kartografowie.Shapes.ShapeOption(null, true);
             var drawn = ScriptableObject.CreateInstance<ShapeDrawnEventSO>();
             var added = ScriptableObject.CreateInstance<OnCoinAddedEventSO>();
             try

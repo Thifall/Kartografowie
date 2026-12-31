@@ -25,8 +25,8 @@ namespace Kartografowie.Cards
 
         public IReadOnlyList<CellType> TerrainOptions => preview.ForcedSquare
             ? FallbackTerrains : currentCard.availableTerrains;
-        public IReadOnlyList<GameObject> ShapeOptions => preview.ForcedSquare
-            ? new[] { preview.ForcedPrefab } : currentCard.availableShapes;
+        public IReadOnlyList<ShapeOption> ShapeOptions => preview.ForcedSquare
+            ? new[] { preview.ForcedOption } : currentCard.Options;
 
         public bool SelectTerrain(CellType terrain)
         {
@@ -35,9 +35,9 @@ namespace Kartografowie.Cards
             return true;
         }
 
-        public bool SelectShape(GameObject shape)
+        public bool SelectShape(ShapeOption shape)
         {
-            if (!Allows(GameCommand.Place) || !shape || !ShapeOptions.Contains(shape)) return false;
+            if (!Allows(GameCommand.Place) || shape == null || !ShapeOptions.Contains(shape)) return false;
             if (preview.SelectedShape != shape) shapeSelectedEvent.RaiseEvent(shape);
             return true;
         }
@@ -105,7 +105,7 @@ namespace Kartografowie.Cards
         public bool Finished => gameOver;
         public int SeasonVersion { get; private set; }
         public bool Empty => seasonDeck.Count == 0;
-        public GameObject ForcedChoice => preview.ForcedSquare ? preview.ForcedPrefab : null;
+        public ShapeOption ForcedChoice => preview.ForcedSquare ? preview.ForcedOption : null;
         private bool gameOver = false;
         private DiscoveryCard currentCard;
         [SerializeField] private ShapePreview preview;
@@ -137,7 +137,7 @@ namespace Kartografowie.Cards
             shapeDrawnEvent.OnShapeDrawn += OnShapeDrawn;
         }
 
-        private void OnShapeDrawn(Shape shape)
+        private void OnShapeDrawn(ShapeOption shape)
         {
             resolving = false;
             Changed?.Invoke();
@@ -194,7 +194,7 @@ namespace Kartografowie.Cards
             }
             else
             {
-                shapeSelectedEvent.RaiseEvent(currentCard.availableShapes[0]);
+                shapeSelectedEvent.RaiseEvent(currentCard.Options[0]);
                 terrainSelectedEvent.RaiseEvent(currentCard.availableTerrains[0]);
             }
         }

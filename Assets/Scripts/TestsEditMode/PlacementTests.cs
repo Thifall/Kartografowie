@@ -42,14 +42,7 @@ namespace Kartografowie.TestsEditorMode
         public void Reflection(string board, bool ruins, bool expected)
         {
             var validator = new ShapeValidator(CreateGrid(board), null);
-            var shape = new GameObject("L");
-            shape.transform.SetParent(root.transform);
-            foreach (var offset in new[] { Vector3.zero, Vector3.up, Vector3.up * 2, Vector3.right })
-            {
-                var cell = new GameObject().transform;
-                cell.SetParent(shape.transform);
-                cell.localPosition = offset * 1.05f;
-            }
+            var shape = new Kartografowie.Shapes.ShapeOption(UnityEditor.AssetDatabase.LoadAssetAtPath<Kartografowie.Shapes.ShapeDefinition>("Assets/Data/Shapes/L.asset"));
             Assert.IsFalse(validator.CanFitShape(new[] { shape }, ruins, false));
             Assert.AreEqual(expected, validator.CanFitShape(new[] { shape }, ruins));
         }

@@ -70,8 +70,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                 var button = Add(shapeRow, "Shape " + (i + 1), .5f + (i - shapes.Count * .5f) * .45f,
                     .43f, () => deck.SelectShape(prefab), () => preview.SelectedShape == prefab);
                 button.Label.gameObject.SetActive(false);
-                bool bonus = !preview.ForcedSquare && prefab.GetComponent<Shape>().IsBonusShape;
-                ShapeIcon(button.transform, prefab.transform, bonus, preview.CellSize);
+                bool bonus = !preview.ForcedSquare && prefab.GrantsCoin;
+                ShapeIcon(button.transform, preview.LegacyView(prefab).transform, bonus, preview.CellSize);
                 if (!bonus) continue;
                 var coin = Object.Instantiate(bonusCoin, button.transform);
                 coin.name = "BonusCoin";
