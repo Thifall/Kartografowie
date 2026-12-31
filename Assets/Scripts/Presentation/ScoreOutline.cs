@@ -14,12 +14,17 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         [SerializeField] private Color penalty = new Color32(185, 49, 42, 255);
         [SerializeField, Min(1)] private float thickness = 2;
-        private readonly List<TextMeshProUGUI> labels = new();
+        private Color backing = new Color32(56, 37, 27, 255);
+        private float border = 2;
+        private float cellSize;
+        private readonly List<(Image badge, TextMeshProUGUI label)> labels = new();
         private readonly List<(Vector2 from, Vector2 to, bool negative)> strokes = new();
 
         public void Configure(DeskStyle style)
         {
             thickness = style.lineWidth;
+            backing = style.scoreBacking;
+            border = style.backingWidth;
             color = style.scoreLine;
             penalty = style.scorePenalty;
         }
@@ -37,6 +42,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             raycastTarget = false;
             strokes.Clear();
+            cellSize = Mathf.Min(Mathf.Abs(step.x), Mathf.Abs(step.y));
             int used = 0;
             var members = new HashSet<Vector2Int>();
             foreach (var award in score.Contributions)
@@ -63,47 +69,64 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
                     }
                 }
                 if (!values) continue;
+                // Individual edict awards stay visible. Monster penalties also use Cell.
+                bool individualAward = award.Geometry == ScoreGeometry.Cell && award.Points > 0;
+                if (!individualAward && score.Contributions.Count > style.labelLimit) continue;
                 var anchor = award.Geometry == ScoreGeometry.Column
                     ? Center(award.Cells[award.Cells.Count - 1]) : first;
-                var label = Label(used++);
+                var (badge, label) = Label(used++);
+                badge.color = backing;
+                badge.rectTransform.localPosition = anchor;
+                badge.rectTransform.sizeDelta = new Vector2(.88f, .52f) * cellSize;
+                badge.gameObject.SetActive(true);
                 label.font = style.font;
                 if (style.labelMaterial) label.fontSharedMaterial = style.labelMaterial;
-                label.fontSize = Mathf.Clamp(Mathf.Abs(step.y) * .36f, 10, 24);
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 6;
+                label.fontSizeMax = Mathf.Clamp(cellSize * .38f, 10, 24);
                 label.color = negative ? penalty : color;
                 label.text = award.Points.ToString("+0;-0;0");
-                label.rectTransform.localPosition = anchor;
-                label.gameObject.SetActive(true);
             }
-            for (int i = used; i < labels.Count; i++) labels[i].gameObject.SetActive(false);
+            for (int i = used; i < labels.Count; i++) labels[i].badge.gameObject.SetActive(false);
             SetVerticesDirty();
         }
 
-        private TextMeshProUGUI Label(int index)
+        private (Image, TextMeshProUGUI) Label(int index)
         {
             if (index < labels.Count) return labels[index];
-            var go = new GameObject("ScoreValue", typeof(RectTransform));
-            go.transform.SetParent(transform, false);
-            var label = go.AddComponent<TextMeshProUGUI>();
+            var badge = DeskElements.Add<Image>(transform, "ScoreBadge", .5f, .5f, 0, 0);
+            var label = DeskElements.Add<TextMeshProUGUI>(badge.transform, "ScoreValue", 0, 0, 1, 1);
             label.raycastTarget = false;
             label.alignment = TextAlignmentOptions.Center;
             label.fontStyle = FontStyles.Bold;
-            labels.Add(label);
-            return label;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            labels.Add((badge, label));
+            return labels[index];
         }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
+            // Draw all underlays first so intersections cannot cut through a light stroke.
+            float scale = Mathf.Min(1, cellSize * .25f / (thickness + 2 * border));
+            DrawLayer(mesh, (thickness + 2 * border) * scale, true);
+            DrawLayer(mesh, thickness * scale, false);
+        }
+
+        private void DrawLayer(VertexHelper mesh, float width, bool underlay)
+        {
             foreach (var (from, to, negative) in strokes)
             {
                 var direction = (to - from).normalized;
-                var offset = new Vector2(-direction.y, direction.x) * (thickness * .5f);
+                var offset = new Vector2(-direction.y, direction.x) * (width * .5f);
+                var cap = direction * (width * .5f);
+                var tint = underlay ? backing : negative ? penalty : color;
                 if (negative)
                 {
-                    Stroke(mesh, from, Vector2.Lerp(from, to, .4f), offset, penalty);
-                    Stroke(mesh, Vector2.Lerp(from, to, .6f), to, offset, penalty);
+                    Stroke(mesh, from - cap, Vector2.Lerp(from, to, .4f), offset, tint);
+                    Stroke(mesh, Vector2.Lerp(from, to, .6f), to + cap, offset, tint);
                 }
-                else Stroke(mesh, from, to, offset, color);
+                else Stroke(mesh, from - cap, to + cap, offset, tint);
             }
         }
 
