@@ -4,6 +4,7 @@
 |---|---|
 | [Decyzje dotyczące interfejsu](decisions/001-gameplay-ui.md) | Kierunek wizualny, języki i podział odpowiedzialności |
 | [Scenariusz samouczka](architecture/tutorial.md) | Przebieg sesji, kontrola akcji i testy |
+| [Kształty i przymiarka](architecture/shapes.md) | Definicje, opcje kart, grafika i regresja |
 | [Nazewnictwo](conventions/naming.md) | Reguły dla kodu, edytora i danych |
 | [Zasady solo](../ZASADY_SOLO.md) | Reguły i przykłady do testów |
 
