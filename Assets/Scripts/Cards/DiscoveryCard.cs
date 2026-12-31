@@ -28,10 +28,7 @@ namespace Kartografowie.Cards
             }
         }
 #endif
-        public GameObject[] availableShapes;
-        public Sprite[] ShapeIcons;
         public CellType[] availableTerrains;
-        public bool bonusShape;
         public Sprite BackgroundImage;
         public bool IsRuins = false;
     }

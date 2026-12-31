@@ -8,10 +8,8 @@ namespace Kartografowie.Shapes
         public ShapeSelectedEventSO shapeSelectedEvent;
         public ForceSingleSquareEventSO ForceSingleSquareEvent;
         public Transform previewParent;
-        [SerializeField] private GameObject singleSquare;
         public ShapeDefinition SingleDefinition;
-        public GameObject SingleSquare => singleSquare;
-        private ShapeOption currentGhostShape;
+        private ShapeOption selected;
         private bool shapeWasForced;
 
         private void OnEnable()
@@ -28,25 +26,25 @@ namespace Kartografowie.Shapes
 
         private void OnForceSingleSquare()
         {
-            currentGhostShape = new ShapeOption(SingleDefinition);
+            selected = new ShapeOption(SingleDefinition);
             shapeWasForced = true;
         }
 
-        private void UpdateSelectedShape(ShapeOption prefab)
+        private void UpdateSelectedShape(ShapeOption option)
         {
             if (shapeWasForced) { return; }
-            currentGhostShape = prefab;
+            selected = option;
         }
 
         public void ResetShape()
         {
-            currentGhostShape = null;
+            selected = null;
             shapeWasForced = false;
         }
 
         public ShapeOption GetSelectedShape()
         {
-            return currentGhostShape;
+            return selected;
         }
     } 
 }

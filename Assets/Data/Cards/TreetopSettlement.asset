@@ -14,12 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _cardId: treetop_settlement
   TimeValue: 2
-  availableShapes:
-  - {fileID: 7717274111496671683, guid: 5e6eb5a3b92d5284eb9621683db78aaa, type: 3}
-  ShapeIcons:
-  - {fileID: 21300000, guid: e630937fa76336046826db3861b62d64, type: 3}
   availableTerrains: 0100000003000000
-  bonusShape: 0
   BackgroundImage: {fileID: 0}
   IsRuins: 0
   Options:

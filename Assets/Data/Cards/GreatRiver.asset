@@ -14,14 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _cardId: great_river
   TimeValue: 1
-  availableShapes:
-  - {fileID: 6010614872694177905, guid: c02b52f8499c23b4d99bdf940fcaa1b2, type: 3}
-  - {fileID: 7717274111496671683, guid: d8ba91f519e82b24990a8973886abc3b, type: 3}
-  ShapeIcons:
-  - {fileID: 21300000, guid: b487975709b4aae46be9074a31849d03, type: 3}
-  - {fileID: 21300000, guid: 6b5fa73a26751584cbfaf1cac1ed791a, type: 3}
   availableTerrains: 04000000
-  bonusShape: 1
   BackgroundImage: {fileID: 0}
   IsRuins: 0
   Options:
