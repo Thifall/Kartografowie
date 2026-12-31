@@ -100,7 +100,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         {
             while (scores.Context == null || !preview.Ready) yield return null;
             var grid = FindAnyObjectByType<GridManager>();
-            inspector = new ScoreInspector(scores, (RectTransform)mapPreview.transform, edicts[0].Style);
+            inspector = new ScoreInspector(scores, (RectTransform)mapPreview.transform, edicts[0].Style, edicts, exploration.TitleArea);
             Viewport = new MapViewport(Camera.main, grid, (RectTransform)mapPreview.transform);
             BoardInput = new MapInput(Viewport, preview, deck, GetComponentInParent<Canvas>(), () => leaving || ReviewingSeason || DialogOpen || reviewing || ExampleOpen || inspector.Locked);
             menu.onClick.AddListener(ExitSession);

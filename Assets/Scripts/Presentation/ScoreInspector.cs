@@ -1,4 +1,5 @@
-using System.Linq;
+using System.Collections.Generic;
+using UnityEngine.UI;
 using Kartografowie.Assets.Scripts.Scoring.Core;
 using Kartografowie.General;
 using TMPro;
@@ -11,7 +12,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         private readonly ScoreManager scores;
         private readonly BoardScoreOverlay overlay;
         private readonly DeskStyle style;
-        private readonly TextMeshProUGUI caption;
+        private readonly Dictionary<Edicts, EdictCard> cards = new();
+        private readonly Image headerPanel;
+        private readonly TextMeshProUGUI caption, total;
         private Edicts? pending, visible;
         private float deadline;
         private int revision;
@@ -21,13 +24,20 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         public bool InspectingMonsters => Pinned && visible == Edicts.Monsters;
         public bool Locked => Pinned && !SessionConfig.Assisted;
 
-        public ScoreInspector(ScoreManager manager, RectTransform square, DeskStyle theme)
+        public ScoreInspector(ScoreManager manager, RectTransform square, DeskStyle theme, EdictCard[] edicts, RectTransform titleArea)
         {
             scores = manager;
             style = theme;
             overlay = new BoardScoreOverlay(square, theme);
-            caption = DeskElements.Label(square.parent, theme, "ScoreCalculation", .03f, .01f, .94f, .06f, "");
-            caption.gameObject.SetActive(false);
+            foreach (var card in edicts) cards.Add(card.Slot, card);
+            // The title strip is directly below the counters and outside the map.
+            headerPanel = DeskElements.Add<Image>(titleArea, "HeaderScore", 0, 0, 1, 1);
+            headerPanel.color = style.scoreBacking;
+            caption = DeskElements.Label(headerPanel.transform, theme, "Sources", .03f, .34f, .94f, .61f, "");
+            total = DeskElements.Label(headerPanel.transform, theme, "ScoreTotal", .03f, .03f, .94f, .31f, "");
+            caption.color = total.color = style.text;
+            total.fontStyle = FontStyles.Bold;
+            headerPanel.gameObject.SetActive(false);
         }
 
         public void Enter(Edicts key)
@@ -59,19 +69,25 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             visible = key;
             revision = scores.BoardRevision;
             overlay.Show(score, Pinned || SessionConfig.Assisted);
-            caption.gameObject.SetActive(Pinned);
             if (!Pinned) return;
-            var parts = score.Contributions.GroupBy(c => c.Points)
-                .Select(g => $"{g.Count()} × ({g.Key})");
-            string terms = string.Join(" + ", parts);
-            caption.text = (terms.Length > 0 ? terms + " = " : "") + GameText.Format("game.points", score.Total);
+            var terms = ScoreDetails.Describe(score, scores.PreviewBoard);
+            if (cards.TryGetValue(key, out var card))
+            {
+                card.ShowCalculation(terms, score.Total);
+                return;
+            }
+            caption.text = terms;
+            total.text = GameText.Get(score.RuleKey) + "   " + GameText.Format("game.points", score.Total);
+            headerPanel.gameObject.SetActive(true);
+            headerPanel.transform.SetAsLastSibling();
         }
 
         public void Clear()
         {
+            if (visible.HasValue && cards.TryGetValue(visible.Value, out var card)) card.HideCalculation();
             pending = visible = null;
             Pinned = false;
-            caption.gameObject.SetActive(false);
+            headerPanel.gameObject.SetActive(false);
             overlay.Clear();
         }
 

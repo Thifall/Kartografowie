@@ -247,6 +247,54 @@ MonoBehaviour:
     m_Localized: "Punktacja po wybraniu edyktu"
     m_Metadata:
       m_Items: []
+  - m_Id: 870634100
+    m_Localized: "Rz\u0119dy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634101
+    m_Localized: "Kolumny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634102
+    m_Localized: "Przek\u0105tne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634103
+    m_Localized: "Grupy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634104
+    m_Localized: "Pola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634105
+    m_Localized: "Z kart"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634106
+    m_Localized: "Z g\u00f3r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634107
+    m_Localized: "Zagro\u017cone pola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634108
+    m_Localized: "Kwadrat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634109
+    m_Localized: "Brak punktuj\u0105cych p\u00f3l"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634110
+    m_Localized: "Brak monet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870634111
+    m_Localized: "Brak zagro\u017conych p\u00f3l"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
