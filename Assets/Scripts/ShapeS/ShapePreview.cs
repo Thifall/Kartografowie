@@ -206,23 +206,17 @@ namespace Kartografowie.Assets.Scripts.Shapes
             }
         }
 
-        private readonly System.Collections.Generic.List<Transform> footprint = new();
-
         public bool TryFootprint(System.Collections.Generic.List<Vector2Int> cells, out bool bonus)
         {
             cells.Clear();
             bonus = false;
-            if (Locked || _shapeUsed || !_currentGhostShape || !_currentGhostShape.activeSelf) return false;
-            _currentGhostShape.GetComponentsInChildren(false, footprint);
-            foreach (var part in footprint)
-                if (part != _currentGhostShape.transform)
-                    cells.Add(_gridManager.WorldToGrid(part.position));
-            bonus = !ForcedSquare && _currentGhostShape.TryGetComponent<Shape>(out var shape) && shape.IsBonusShape;
-            return cells.Count > 0;
+            if (!LegalPreview) return false;
+            for (int i = 0; i < move.Option.Definition.Cells.Count; i++) cells.Add(move.Cell(i));
+            bonus = move.Option.GrantsCoin;
+            return true;
         }
 
-        public bool LegalPreview => !_shapeUsed && !Locked && _currentGhostShape &&
-            _currentGhostShape.activeSelf && CanPlaceShape();
+        public bool LegalPreview => !_shapeUsed && !Locked && move.Visible && CanPlaceShape();
 
         private bool CanPlaceShape() => ShapeLegality.CanPlace(_gridManager, move, _requiresRuins);
 
