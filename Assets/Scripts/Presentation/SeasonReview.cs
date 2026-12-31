@@ -117,7 +117,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             }
             var award = snapshot.Scores[selected];
             outline.Show(award, -(new Vector2(5, 5) + snapshot.Board.Min) * side, Vector2.one * side,
-                style, award.Contributions.Count <= style.labelLimit);
+                style, true);
         }
 
         public void Hide() => screen.gameObject.SetActive(false);

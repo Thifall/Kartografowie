@@ -22,9 +22,11 @@ namespace Kartografowie.TestsPlayMode
             {
                 yield return Scenario(false, true, assisted);
                 var grid = Find<GridManager>();
-                for (int x = 0; x < 3; x++)
-                    grid.GetSquareByPosition(new Vector2Int(x, 0)).CellState.SetCellType(
-                        x == 1 ? CellType.Water : CellType.Field);
+                // Field Pond: 7 water and 8 field awards exceed the default label limit.
+                for (int y = 0; y < 3; y++)
+                for (int x = 0; x < 5; x++)
+                    grid.GetSquareByPosition(new Vector2Int(x, y)).CellState.SetCellType(
+                        (x + y) % 2 == 1 ? CellType.Water : CellType.Field);
                 var scores = Find<ScoreManager>();
                 scores.ShapeDrawnEvent.RaiseOnShapeDrawnEvent(null);
                 var pond = Object.FindObjectsByType<EdictCard>().Single(c => c.Slot == Edicts.Edict_B);
@@ -33,14 +35,15 @@ namespace Kartografowie.TestsPlayMode
                 yield return new WaitForSecondsRealtime(.35f);
                 Assert.IsNull(GameObject.Find("ScoreCalculation"));
                 var graphic = GameObject.Find("BoardScore").GetComponent<ScoreOutline>();
-                Assert.AreEqual(12, graphic.SegmentCount);
-                Assert.AreEqual(assisted ? 3 : 0, graphic.GetComponentsInChildren<TMP_Text>().Length);
+                Assert.AreEqual(60, graphic.SegmentCount);
+                Assert.AreEqual(assisted ? 15 : 0, graphic.GetComponentsInChildren<TMP_Text>().Length);
                 pond.OnPointerClick(click);
                 yield return new WaitForSecondsRealtime(.2f);
                 Canvas.ForceUpdateCanvases();
                 var terms = pond.transform.Find("ScoreCalculation").GetComponent<TMP_Text>();
                 Assert.That(terms.text, Does.Contain("Woda"));
-                Assert.That(pond.transform.Find("ScoreTotal").GetComponent<TMP_Text>().text, Does.Contain("3 pkt"));
+                Assert.That(pond.transform.Find("ScoreTotal").GetComponent<TMP_Text>().text, Does.Contain("15 pkt"));
+                Assert.AreEqual(15, graphic.GetComponentsInChildren<TMP_Text>().Length);
                 CheckLayout();
                 var mesh = graphic.canvasRenderer.GetMesh();
                 var colors = mesh.colors32.Distinct().ToArray();
@@ -48,6 +51,7 @@ namespace Kartografowie.TestsPlayMode
                 Assert.IsTrue(colors.Contains(new Color32(255, 240, 204, 255)));
                 foreach (var label in graphic.GetComponentsInChildren<TMP_Text>())
                 {
+                    Assert.AreEqual("+1", label.text);
                     Assert.IsFalse(label.raycastTarget);
                     Assert.IsFalse(label.transform.parent.GetComponent<Image>().raycastTarget);
                 }
