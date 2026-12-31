@@ -75,7 +75,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             DeskElements.Button(panel.transform, theme, "Back", .71f, .07f, .28f, .4f,
                 GameText.Get("actions.back"), close);
             outline = DeskElements.Add<ScoreOutline>(panel.transform, "Outline", 0, 0, 1, 1);
-            outline.color = theme.normal;
+            outline.Configure(theme);
         }
 
         public void Hide() => panel.gameObject.SetActive(false);
