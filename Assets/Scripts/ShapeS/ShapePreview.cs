@@ -17,15 +17,13 @@ namespace Kartografowie.Assets.Scripts.Shapes
         public ForceSingleSquareEventSO ForceSingleSquareEvent;
         public ShapeDrawnEventSO ShapeDrawnEvent;
         public CardDrawEventSO CardDrawEvent;
-        private GameObject _currentGhostShape;
+        [SerializeField] private ShapeView viewPrefab;
+        private ShapeView view;
         private ShapeSelector _shapeSelector;
 
         private GridManager _gridManager;
         private ShapeValidator _shapeValidator;
         private readonly ShapeMove move = new();
-        private DiscoveryCard card;
-        public GameObject LegacyView(ShapeOption option) => ForcedSquare ? _shapeSelector.SingleSquare :
-            card.availableShapes[System.Array.IndexOf(card.Options, option)];
         private bool _shapeUsed = true;
         public bool ForcedSquare { get; private set; }
         public bool RequiresRuins => _requiresRuins;
@@ -69,7 +67,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
             var target = pending ?? cursor;
             UpdateGhostShape(target ?? _gridManager.GetGridOriginTraverse());
             move.Point(move.Pose.Position, target.HasValue);
-            if (_currentGhostShape) _currentGhostShape.SetActive(target.HasValue);
+            if (view) view.gameObject.SetActive(target.HasValue);
         }
 
         private void OnEnable()
@@ -94,16 +92,11 @@ namespace Kartografowie.Assets.Scripts.Shapes
         private void UpdateShapeSelected(ShapeOption option)
         {
             move.Select(null);
-            if (!_shapeUsed && _currentGhostShape != null)
-            {
-                Destroy(_currentGhostShape);
-                _currentGhostShape = null;
-            }
+            if (view) view.gameObject.SetActive(false);
         }
 
         private void OnCardDrawn(DiscoveryCard newCard)
         {
-            card = newCard;
             move.Select(null);
             pending = null;
             ForcedSquare = false;
@@ -156,11 +149,8 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         private void RenderPose()
         {
-            if (!_currentGhostShape || move.Option == null) return;
-            var definition = move.Option.Definition;
-            for (int i = 0; i < definition.Cells.Count; i++)
-                _currentGhostShape.transform.GetChild(i).localPosition =
-                    (Vector2)(move.Cell(i) - move.Pose.Position) * CellSize;
+            if (view && move.Option != null)
+                view.Show(move.Option.Definition, move.Pose, CellSize, CanPlaceShape());
         }
 
         public void SelectPosition(Vector3 position)
@@ -179,30 +169,13 @@ namespace Kartografowie.Assets.Scripts.Shapes
 
         private void UpdateGhostShape(Vector3 position)
         {
-            if (_currentGhostShape == null)
-            {
-
-                if (_shapeSelector == null) return;
-
-                var selectedShape = SelectedShape;
-                if (selectedShape == null) return;
-
-                _currentGhostShape = Instantiate(LegacyView(selectedShape), transform.parent, true);
-            }
-
-            if (move.Option == null) move.Select(SelectedShape);
+            if (SelectedShape == null) return;
+            if (move.Option != SelectedShape) move.Select(SelectedShape);
             move.Point(_gridManager.WorldToGrid(position), true);
+            if (!view) view = Instantiate(viewPrefab, transform.parent);
+            view.transform.position = position;
+            view.gameObject.SetActive(true);
             RenderPose();
-            _currentGhostShape.transform.position = position;
-            if (!CanPlaceShape())
-            {
-                SetGhostColor(Color.red);
-            }
-            else
-            {
-                SetGhostColor(Color.white);
-                SetGhostTransparency(0.5f);
-            }
         }
 
         public bool TryFootprint(System.Collections.Generic.List<Vector2Int> cells, out bool bonus)
@@ -226,7 +199,7 @@ namespace Kartografowie.Assets.Scripts.Shapes
             var cells = ShapeGeometry.Place(shape.Cells, shape.Pivot, move.Pose);
             var terrain = move.Terrain;
             var placed = move.Option;
-            if (_currentGhostShape) _currentGhostShape.SetActive(false);
+            if (view) view.gameObject.SetActive(false);
             _shapeUsed = true;
             _requiresRuins = false;
             pending = null;
@@ -237,27 +210,8 @@ namespace Kartografowie.Assets.Scripts.Shapes
             }
             ForcedSquare = false;
             _shapeSelector.ResetShape();
-            Destroy(_currentGhostShape);
-            _currentGhostShape = null;
+            move.Select(null);
             ShapeDrawnEvent.RaiseOnShapeDrawnEvent(placed);
-        }
-
-        private void SetGhostTransparency(float alpha)
-        {
-            foreach (SpriteRenderer sr in _currentGhostShape.GetComponentsInChildren<SpriteRenderer>())
-            {
-                Color c = sr.color;
-                c.a = alpha;
-                sr.color = c;
-            }
-        }
-
-        private void SetGhostColor(Color color)
-        {
-            foreach (SpriteRenderer sr in _currentGhostShape.GetComponentsInChildren<SpriteRenderer>())
-            {
-                sr.color = color;
-            }
         }
 
         public bool WasShapePlaced()
