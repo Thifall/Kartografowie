@@ -507,6 +507,32 @@ namespace Kartografowie.TestsPlayMode
             preview.SelectPosition(grid.GetGridOriginTraverse());
             var predicted = forecast.Read(preview, Seasons.Spring);
             Assert.IsTrue(predicted.HasValue);
+            var view = Find<Kartografowie.Shapes.ShapeView>();
+            new GameObject("Decoration").transform.SetParent(view.transform);
+            var cells = new System.Collections.Generic.List<Vector2Int>();
+            Assert.IsTrue(preview.TryFootprint(cells, out var rewarded));
+            var expected = cells.ToArray();
+            for (int i = 0; i < 3; i++)
+            {
+                yield return null;
+                view.transform.position += Vector3.right * (i + 1);
+                view.transform.localScale = Vector3.one * (i + 2);
+                view.transform.rotation = Quaternion.Euler(0, 0, 45);
+                Assert.IsTrue(preview.TryFootprint(cells, out var bonus));
+                Assert.AreEqual(rewarded, bonus);
+                CollectionAssert.AreEqual(expected, cells);
+                Assert.AreEqual(predicted, new MoveForecast(scores).Read(preview, Seasons.Spring));
+            }
+            preview.CancelSelection();
+            var invalid = grid.GetGridOriginTraverse() + Vector3.right * 100;
+            preview.Hover(invalid);
+            view.transform.position = grid.GetGridOriginTraverse();
+            Assert.IsFalse(preview.LegalPreview);
+            Assert.IsNull(forecast.Read(preview, Seasons.Spring));
+            preview.ConfirmAt(invalid);
+            Assert.AreEqual(board, Snapshot(grid));
+            preview.SelectPosition(grid.GetGridOriginTraverse());
+            view.transform.position = invalid;
             Assert.AreEqual(predicted, forecast.Read(preview, Seasons.Spring));
             Assert.AreEqual(board, Snapshot(grid));
             Assert.AreSame(card, deck.CurrentCard);

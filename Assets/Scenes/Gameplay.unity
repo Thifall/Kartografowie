@@ -1278,6 +1278,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4812e55bb38a5d940a9772f239348d0f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  viewPrefab: {fileID: -6259686047277001452, guid: ee5244cd135a4bb48dc803078f9669fc, type: 3}
   TerrainSelectedEvent: {fileID: 11400000, guid: 3db2a27be2e7fbc44b78c00b459326b5, type: 2}
   ShapeSelectedEvent: {fileID: 11400000, guid: 298d7cc83d3b8d345837c9e7ff822a49, type: 2}
   ForceSingleSquareEvent: {fileID: 11400000, guid: 1747c666a8a238f45b43e5818f9c5ed4, type: 2}
