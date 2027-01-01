@@ -114,6 +114,10 @@ MonoBehaviour:
     m_Localized: "Zobacz wyniki"
     m_Metadata:
       m_Items: []
+  - m_Id: 25550000
+    m_Localized: "{0} {1}/{2}  \u00b7  {3} pkt\n{4}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

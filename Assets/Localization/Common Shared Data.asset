@@ -111,6 +111,10 @@ MonoBehaviour:
     m_Key: "save.results"
     m_Metadata:
       m_Items: []
+  - m_Id: 25550000
+    m_Key: "save.summary"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -18,8 +18,23 @@ namespace Kartografowie
         {
             status = SessionConfig.LocalSlot.Read(out saved);
             resume.interactable = status == SlotStatus.Ready;
+            if (saved != null)
+                resume.gameObject.AddComponent<ResumeHint>().Bind(style, ResumeHint.Summary(saved));
             resume.GetComponentInChildren<TMPro.TMP_Text>().text =
                 GameText.Get(saved?.Finished == true ? "save.results" : "save.continue");
+        }
+
+        private void Update()
+        {
+            if (ModePicker.Open || !Input.GetKeyDown(KeyCode.Tab)) return;
+            var buttons = System.Array.FindAll(GetComponentsInChildren<UnityEngine.UI.Button>(),
+                button => button.IsInteractable() && button.isActiveAndEnabled);
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            if (!events || buttons.Length == 0) return;
+            int index = System.Array.FindIndex(buttons, b => b.gameObject == events.currentSelectedGameObject);
+            bool reverse = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            if (index < 0 && reverse) index = 0;
+            buttons[(index + (reverse ? -1 : 1) + buttons.Length) % buttons.Length].Select();
         }
 
         public void ResumeSession()
