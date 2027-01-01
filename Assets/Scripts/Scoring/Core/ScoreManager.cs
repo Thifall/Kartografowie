@@ -51,6 +51,17 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
             }).ToArray();
         }
 
+        internal void RestoreBoard(SessionData data)
+        {
+            for (int i = 0; i < data.board.Length; i++)
+            {
+                var cell = _gridManager.GetSquareByPosition(new Vector2Int(i % 11, i / 11));
+                cell.RestoreTerrain(System.Enum.Parse<CellType>(data.board[i]));
+            }
+            _coinTracker.Restore(data.awards);
+            cached = null;
+        }
+
         internal void CaptureBoard(SessionData data)
         {
             data.board = TerrainIds(ScoringBoard.Capture(_gridManager));
