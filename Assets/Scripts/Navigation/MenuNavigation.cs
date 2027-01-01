@@ -10,6 +10,23 @@ namespace Kartografowie
         [SerializeField] private TutorialScenario _tutorial;
 
         [SerializeField] private DeskStyle style;
+        [SerializeField] private UnityEngine.UI.Button resume;
+        private SlotStatus status;
+        private SessionData saved;
+
+        private void Start()
+        {
+            status = SessionConfig.LocalSlot.Read(out saved);
+            resume.interactable = status == SlotStatus.Ready;
+            resume.GetComponentInChildren<TMPro.TMP_Text>().text =
+                GameText.Get(saved?.Finished == true ? "save.results" : "save.continue");
+        }
+
+        public void ResumeSession()
+        {
+            if (status == SlotStatus.Ready && !ModePicker.Open) SessionConfig.Resume();
+        }
+
         public void StartSolo() => ModePicker.Show(FindAnyObjectByType<Canvas>(), style);
 
         public void StartTutorial()

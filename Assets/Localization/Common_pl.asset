@@ -106,6 +106,14 @@ MonoBehaviour:
     m_Localized: Odbij  F
     m_Metadata:
       m_Items: []
+  - m_Id: 24550000
+    m_Localized: "Kontynuuj"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24550001
+    m_Localized: "Zobacz wyniki"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
