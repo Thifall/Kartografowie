@@ -8,10 +8,12 @@ namespace Kartografowie
     public class ShapeDrawnEventSO : ScriptableObject
     {
         public Action<ShapeOption> OnShapeDrawn;
+        public event Action Settled;
 
         public void RaiseOnShapeDrawnEvent(ShapeOption shape)
         {
             OnShapeDrawn?.Invoke(shape);
+            Settled?.Invoke();
         }
     }
 }
