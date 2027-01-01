@@ -9,6 +9,11 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
 
         public string Variant { get; private set; }
 
+        public string MapId { get; private set; }
+        private GameObject firstMap;
+
+        void Awake() => firstMap = mapVariants?.Length > 0 ? mapVariants[0] : null;
+
         void Start()
         {
             if (mapVariants.Length == 0)
@@ -19,6 +24,8 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
 
             int randomIndex = Kartografowie.General.SessionConfig.Rolls.Map.Range(0, mapVariants.Length);
 
+            MapId = mapVariants[randomIndex] == firstMap
+                ? Kartografowie.General.SessionCatalog.MapA : Kartografowie.General.SessionCatalog.MapB;
             Variant = mapVariants[randomIndex].name;
             GameObject selectedMap = Instantiate(mapVariants[randomIndex], gameObject.transform);
 

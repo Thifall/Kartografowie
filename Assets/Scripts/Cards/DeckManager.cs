@@ -173,6 +173,33 @@ namespace Kartografowie.Cards
             SessionConfig.Rolls.Deck.Shuffle(seasonDeck);
         }
 
+        public SessionData CaptureSession()
+        {
+            var data = new SessionData { map = FindAnyObjectByType<LayoutSetup>().MapId };
+            var scores = GetComponent<ScoreManager>();
+            CaptureTurn(data);
+            scores.CaptureBoard(data);
+            scores.CaptureScores(data);
+            return data;
+        }
+
+        internal void CaptureTurn(SessionData data)
+        {
+            if (Phase == TurnPhase.Resolving) throw new System.InvalidOperationException("Unstable turn");
+            data.seed = SessionConfig.Rolls.Seed;
+            data.deckState = SessionConfig.Rolls.Deck.State;
+            data.assisted = SessionConfig.Assisted;
+            data.phase = Phase.ToString();
+            data.season = seasonManager.Progress.Current.ToString();
+            data.elapsed = seasonManager.Progress.Elapsed;
+            data.currentCard = currentCard ? currentCard.CardId : string.Empty;
+            data.drawn = _drawn.Select(c => c.CardId).ToArray();
+            data.remaining = seasonDeck.Select(c => c.CardId).ToArray();
+            data.ambushPool = ambushDeck.Select(c => c.CardId).ToArray();
+            data.requiresRuins = preview.RequiresRuins;
+            data.forcedSquare = preview.ForcedSquare;
+        }
+
         public void DrawCard()
         {
 
