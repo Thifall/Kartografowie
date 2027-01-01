@@ -20,6 +20,11 @@ namespace Kartografowie.General
                 {
                     DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error
                 });
+                foreach (string key in new[] { "saveFormatVersion", "rulesVersion", "randomAlgorithmVersion" })
+                    if (document[key]?.Type != JTokenType.Integer) return SlotStatus.Damaged;
+                if ((int)document["saveFormatVersion"] != 1 || (int)document["rulesVersion"] != 1 ||
+                    (int)document["randomAlgorithmVersion"] != SessionRandom.Version)
+                    return SlotStatus.Incompatible;
                 data = document.ToObject<SessionData>();
                 return data == null ? SlotStatus.Damaged : SlotStatus.Ready;
             }
