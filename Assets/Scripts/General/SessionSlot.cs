@@ -26,7 +26,7 @@ namespace Kartografowie.General
             }
             catch (FileNotFoundException) { return SlotStatus.Missing; }
             catch (DirectoryNotFoundException) { return SlotStatus.Missing; }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException)
             {
                 return SlotStatus.Unavailable;
             }
@@ -38,10 +38,20 @@ namespace Kartografowie.General
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllText(path, SessionJson.Write(data), new UTF8Encoding(false));
+                string candidate = path + ".tmp";
+                try
+                {
+                    File.WriteAllText(candidate, SessionJson.Write(data), new UTF8Encoding(false));
+                    if (File.Exists(path)) File.Replace(candidate, path, null);
+                    else File.Move(candidate, path);
+                }
+                finally
+                {
+                    if (File.Exists(candidate)) File.Delete(candidate);
+                }
                 return true;
             }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException)
             {
                 return false;
             }
@@ -50,7 +60,7 @@ namespace Kartografowie.General
         public bool Delete()
         {
             try { File.Delete(path); return true; }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { return false; }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException) { return false; }
         }
     }
 }

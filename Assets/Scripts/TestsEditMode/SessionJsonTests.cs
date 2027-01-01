@@ -15,7 +15,7 @@ namespace Kartografowie.TestsEditorMode
         [TestCase("saveFormatVersion"), TestCase("rulesVersion"), TestCase("randomAlgorithmVersion")]
         public void UnsupportedHeaderPrecedesBodyValidation(string key)
         {
-            string json = SessionJson.Write(new SessionData());
+            const string json = "{\"saveFormatVersion\":1,\"rulesVersion\":1,\"randomAlgorithmVersion\":1}";
             var name = ((char)34) + key + ((char)34) + ":";
             Assert.AreEqual(SlotStatus.Incompatible, SessionJson.Read(json.Replace(name + "1", name + "2"), out _));
         }
