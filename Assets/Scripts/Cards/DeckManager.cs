@@ -127,7 +127,11 @@ namespace Kartografowie.Cards
         private void OnDisable()
         {
             if (seasonEndEvent != null) seasonEndEvent.OnSeasonEnd -= OnSeasonEnd;
-            if (shapeDrawnEvent != null) shapeDrawnEvent.OnShapeDrawn -= OnShapeDrawn;
+            if (shapeDrawnEvent != null)
+            {
+                shapeDrawnEvent.OnShapeDrawn -= OnShapeDrawn;
+                shapeDrawnEvent.Settled -= SaveCheckpoint;
+            }
         }
 
         private void OnEnable()
@@ -135,6 +139,7 @@ namespace Kartografowie.Cards
             if (seasonEndEvent == null || shapeDrawnEvent == null) return;
             seasonEndEvent.OnSeasonEnd += OnSeasonEnd;
             shapeDrawnEvent.OnShapeDrawn += OnShapeDrawn;
+            shapeDrawnEvent.Settled += SaveCheckpoint;
         }
 
         private void OnShapeDrawn(ShapeOption shape)
@@ -188,6 +193,12 @@ namespace Kartografowie.Cards
             seasonDeck = data.remaining.Select(id => catalog.Cards[id]).ToList();
             ambushDeck = data.ambushPool.Select(id => (AmbushCard)catalog.Cards[id]).ToList();
             preview.RestoreTurn(data, currentCard);
+        }
+
+        private void SaveCheckpoint()
+        {
+            if (!ownsSlot || Phase == TurnPhase.Resolving) return;
+            SaveFailed = !SessionConfig.LocalSlot.Write(CaptureSession());
         }
 
         private bool ownsSlot;
@@ -246,6 +257,7 @@ namespace Kartografowie.Cards
             cardDrawEvent.RaiseEvent(currentCard);
             Tutorial?.CardDrawn(currentCard.CardId);
             Changed?.Invoke();
+            if (currentCard.IsRuins) SaveCheckpoint();
             if (!resolving || currentCard is AmbushCard) return;
 
             if (preview.ForcedSquare)
@@ -257,6 +269,7 @@ namespace Kartografowie.Cards
                 shapeSelectedEvent.RaiseEvent(currentCard.Options[0]);
                 terrainSelectedEvent.RaiseEvent(currentCard.availableTerrains[0]);
             }
+            SaveCheckpoint();
         }
 
         public void OnSeasonEnd(Seasons endingSeason, bool gameEnded)
