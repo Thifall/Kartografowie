@@ -12,6 +12,44 @@ namespace Kartografowie.TestsPlayMode
     public partial class GameplayTests
     {
         [UnityTest]
+        public IEnumerator ResumeAtSeasonBoundaryAndResults()
+        {
+            SessionConfig.Launch(assisted: true);
+            yield return ExpectScene("Gameplay");
+            UnityEngine.Time.timeScale = 24;
+            var slot = SessionConfig.LocalSlot;
+            Assert.AreEqual(SlotStatus.Ready, slot.Read(out _));
+            var deck = Find<DeckManager>();
+            int rounds = 0;
+            while (!deck.Finished && rounds++ < 80)
+            {
+                if (deck.Phase == TurnPhase.EndSeason)
+                {
+                    Assert.IsTrue(deck.EndSeason());
+                    var expected = SessionJson.Write(deck.CaptureSession());
+                    Assert.AreEqual(SlotStatus.Ready, slot.Read(out var checkpoint));
+                    Assert.AreEqual(expected, SessionJson.Write(checkpoint));
+                    Assert.AreEqual(SlotStatus.Ready, SessionConfig.Resume());
+                    yield return null;
+                    yield return ExpectScene("Gameplay");
+                    deck = Find<DeckManager>();
+                    Assert.AreEqual(expected, SessionJson.Write(deck.CaptureSession()));
+                    continue;
+                }
+                deck.DrawCard();
+                if (deck.Phase == TurnPhase.Placement)
+                    Assert.IsTrue(PlaceFirst(deck, Find<GridManager>(), Find<ShapePreview>()));
+                if (deck.Resolving) yield return WaitForTurn(deck);
+                Assert.IsFalse(deck.SaveFailed, deck.CurrentCard.CardId);
+                yield return null;
+            }
+            Assert.IsTrue(deck.Finished);
+            Assert.IsNotNull(UnityEngine.GameObject.Find("SoloSummary"));
+            Assert.IsTrue(deck.LeaveResults());
+            Assert.AreEqual(SlotStatus.Missing, slot.Read(out _));
+        }
+
+        [UnityTest]
         public IEnumerator CheckpointsExcludeUncommittedInput()
         {
             yield return Scenario(false, true, true);

@@ -95,6 +95,7 @@ namespace Kartografowie.Cards
         {
             if (!Allows(GameCommand.EndSeason)) return false;
             seasonManager.NextSeason();
+            SaveCheckpoint();
             return true;
         }
 
@@ -193,6 +194,14 @@ namespace Kartografowie.Cards
             seasonDeck = data.remaining.Select(id => catalog.Cards[id]).ToList();
             ambushDeck = data.ambushPool.Select(id => (AmbushCard)catalog.Cards[id]).ToList();
             preview.RestoreTurn(data, currentCard);
+        }
+
+        public bool LeaveResults()
+        {
+            if (!ownsSlot || !Finished) return true;
+            if (!SessionConfig.LocalSlot.Delete()) return false;
+            ownsSlot = false;
+            return true;
         }
 
         private void SaveCheckpoint()

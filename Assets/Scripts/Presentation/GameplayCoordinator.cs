@@ -163,6 +163,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         void ExitSession()
         {
             if (leaving) return;
+            if (!deck.LeaveResults()) return;
             leaving = true;
             SceneManager.LoadScene("MainMenu");
         }
