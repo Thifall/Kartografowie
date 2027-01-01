@@ -118,6 +118,22 @@ MonoBehaviour:
     m_Localized: "{0} {1}/{2}  \u00b7  {3} pkt\n{4}"
     m_Metadata:
       m_Items: []
+  - m_Id: 26550000
+    m_Localized: "Rozpocz\u0105\u0107 now\u0105 gr\u0119? Utracisz dotychczasowy post\u0119p."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26550001
+    m_Localized: "Rozpocz\u0105\u0107 now\u0105 gr\u0119? Nie wr\u00f3cisz ju\u017c do tych wynik\u00f3w."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26550002
+    m_Localized: "Rozpocznij"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26550003
+    m_Localized: "Rozpocz\u0119cie nowej gry zast\u0105pi istniej\u0105cy plik."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

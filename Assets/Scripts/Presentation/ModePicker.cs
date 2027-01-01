@@ -9,6 +9,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
     {
         private bool assisted;
         private Button classic, assistant;
+        private GameObject options, confirmation;
+        private CanvasGroup underlying;
+        private GameObject returnFocus;
         private TextMeshProUGUI hint;
         private DeskStyle style;
         public static bool Open { get; private set; }
@@ -21,6 +24,12 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             shade.raycastTarget = true;
             var picker = shade.gameObject.AddComponent<ModePicker>();
             picker.style = theme;
+            picker.returnFocus = UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
+            if (canvas.GetComponentInChildren<MenuNavigation>() is MenuNavigation menu)
+            {
+                picker.underlying = menu.GetComponent<CanvasGroup>() ?? menu.gameObject.AddComponent<CanvasGroup>();
+                picker.underlying.interactable = false;
+            }
             picker.Build();
             Open = true;
         }
@@ -28,6 +37,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
         private void Build()
         {
             var box = DeskElements.Add<Image>(transform, "Options", .23f, .29f, .54f, .42f);
+            options = box.gameObject;
             box.color = style.text;
             var parent = box.transform;
             DeskElements.Label(parent, style, "Title", .08f, .78f, .84f, .16f, GameText.Get("actions.new_game"));
@@ -41,6 +51,7 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             DeskElements.Button(parent, style, "StartMode", .52f, .06f, .42f, .18f,
                 GameText.Get("actions.play"), StartSession);
             Select(PlayerPrefs.GetInt(SessionConfig.AssistanceKey, 0) == 1);
+            classic.Select();
         }
 
         private void Select(bool value)
@@ -53,23 +64,62 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape)) Cancel();
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (confirmation) Back();
+                else Cancel();
+            }
+            if (!Input.GetKeyDown(KeyCode.Tab)) return;
+            var buttons = GetComponentsInChildren<Button>();
+            var current = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+            int index = System.Array.FindIndex(buttons, b => b.gameObject == current);
+            int step = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ? -1 : 1;
+            buttons[(index + step + buttons.Length) % buttons.Length].Select();
         }
 
         private void OnDisable() => Open = false;
 
         private void Cancel()
         {
+            if (underlying) underlying.interactable = true;
+            if (returnFocus) UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(returnFocus);
             gameObject.SetActive(false);
             Destroy(gameObject);
         }
 
         private void StartSession()
         {
+            if (confirmation) return;
+            var status = SessionConfig.LocalSlot.Read(out var previous);
+            if (status == SlotStatus.Missing) { Launch(false); return; }
+            options.SetActive(false);
+            var box = DeskElements.Add<Image>(transform, "OverwriteDialog", .23f, .22f, .54f, .56f);
+            confirmation = box.gameObject;
+            box.color = style.text;
+            string summary = previous == null ? GameText.Get("save.invalid") : ResumeHint.Summary(previous);
+            var warning = GameText.Get(previous?.Finished == true ? "save.replaceResult" : "save.replace");
+            DeskElements.Label(box.transform, style, "Warning", .05f, .34f, .9f, .61f, summary + "\n\n" + warning);
+            DeskElements.Button(box.transform, style, "CancelOverwrite", .06f, .08f, .42f, .2f,
+                GameText.Get("actions.cancel"), Back).Select();
+            DeskElements.Button(box.transform, style, "ConfirmOverwrite", .52f, .08f, .42f, .2f,
+                GameText.Get("save.start"), () => Launch(true));
+        }
+
+        private void Back()
+        {
+            confirmation.SetActive(false);
+            Destroy(confirmation);
+            confirmation = null;
+            options.SetActive(true);
+            (assisted ? assistant : classic).Select();
+        }
+
+        private void Launch(bool replace)
+        {
             PlayerPrefs.SetInt(SessionConfig.AssistanceKey, assisted ? 1 : 0);
             PlayerPrefs.Save();
             Cancel();
-            SessionConfig.Launch(assisted: assisted);
+            SessionConfig.Launch(assisted: assisted, replace: replace);
         }
     }
 }
