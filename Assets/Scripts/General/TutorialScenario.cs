@@ -14,6 +14,8 @@ namespace Kartografowie.General
         private static TutorialScenario _pending;
         public static SessionSlot Slot { get; set; }
         public static bool Persistent { get; private set; }
+        internal static bool ReplaceApproved { get; private set; }
+        private static bool pendingApproval;
         private static bool requested;
         private static SessionData pendingRestore;
         internal static SessionData Restore { get; private set; }
@@ -47,9 +49,10 @@ namespace Kartografowie.General
             pendingSeed = null;
         }
 
-        public static void Launch(TutorialScenario tutorial = null, bool assisted = false)
+        public static void Launch(TutorialScenario tutorial = null, bool assisted = false, bool replace = false)
         {
             Prepare(assisted, tutorial);
+            pendingApproval = replace;
             requested = tutorial == null;
             SceneManager.LoadScene("Gameplay");
         }
@@ -58,6 +61,7 @@ namespace Kartografowie.General
         {
             pendingRestore = null;
             requested = false;
+            pendingApproval = false;
             pendingSeed = seed;
             pendingAssistance = tutorial != null || assisted;
             _pending = tutorial;
@@ -72,6 +76,8 @@ namespace Kartografowie.General
             pendingSeed = null;
             Assisted = pendingAssistance;
             pendingAssistance = false;
+            ReplaceApproved = pendingApproval;
+            pendingApproval = false;
             Persistent = requested && !_pending;
             requested = false;
             var scenario = _pending;
