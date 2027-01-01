@@ -173,6 +173,16 @@ namespace Kartografowie.Cards
             SessionConfig.Rolls.Deck.Shuffle(seasonDeck);
         }
 
+        public SessionData CaptureSession()
+        {
+            var data = new SessionData { map = FindAnyObjectByType<LayoutSetup>().MapId };
+            var scores = GetComponent<ScoreManager>();
+            CaptureTurn(data);
+            scores.CaptureBoard(data);
+            scores.CaptureScores(data);
+            return data;
+        }
+
         internal void CaptureTurn(SessionData data)
         {
             if (Phase == TurnPhase.Resolving) throw new System.InvalidOperationException("Unstable turn");

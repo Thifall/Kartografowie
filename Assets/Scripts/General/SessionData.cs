@@ -6,6 +6,9 @@ namespace Kartografowie.General
     [Serializable]
     public sealed class SessionData
     {
+        public bool Finished => phase == nameof(TurnPhase.Finished);
+        public int Limit => SeasonProgress.LimitFor((Seasons)Enum.Parse(typeof(Seasons), season));
+
         public int saveFormatVersion = 1;
         public int rulesVersion = 1;
         public int randomAlgorithmVersion = SessionRandom.Version;
