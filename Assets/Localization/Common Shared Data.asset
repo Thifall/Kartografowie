@@ -115,6 +115,22 @@ MonoBehaviour:
     m_Key: "save.summary"
     m_Metadata:
       m_Items: []
+  - m_Id: 26550000
+    m_Key: "save.replace"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26550001
+    m_Key: "save.replaceResult"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26550002
+    m_Key: "save.start"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26550003
+    m_Key: "save.invalid"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
