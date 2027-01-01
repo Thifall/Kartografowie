@@ -50,15 +50,10 @@ namespace Kartografowie.General
         public SessionRolls(uint seed, uint? deckState = null)
         {
             Seed = seed;
-            var source = new SessionRandom(seed);
-            uint Split()
-            {
-                source.Range(0, 1);
-                return source.State;
-            }
-            Map = new SessionRandom(Split());
-            Edicts = new SessionRandom(Split());
-            Deck = new SessionRandom(deckState ?? Split());
+            if (seed == 0) throw new ArgumentOutOfRangeException(nameof(seed));
+            Map = new SessionRandom(seed);
+            Edicts = new SessionRandom(unchecked(seed * 0x9E3779B9u));
+            Deck = new SessionRandom(deckState ?? unchecked(seed * 0x85EBCA6Bu));
         }
     }
 }
