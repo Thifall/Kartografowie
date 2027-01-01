@@ -11,6 +11,13 @@ namespace Kartografowie
         private RectTransform panel;
         private bool hovered, focused;
 
+        public static string Error(SlotStatus status) => GameText.Get(status switch
+        {
+            SlotStatus.Damaged => "save.damaged",
+            SlotStatus.Incompatible => "save.incompatible",
+            _ => "save.unavailable"
+        });
+
         public static string Summary(SessionData data) => GameText.Format("save.summary",
             GameText.Season((int)System.Enum.Parse<Seasons>(data.season)), data.elapsed, data.Limit,
             data.score, GameText.Get(data.assisted ? "game.assisted" : "game.classic"));

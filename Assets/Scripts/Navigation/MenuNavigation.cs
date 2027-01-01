@@ -16,8 +16,17 @@ namespace Kartografowie
 
         private void Start()
         {
+            if (!resume) return;
             status = SessionConfig.LocalSlot.Read(out saved);
-            resume.interactable = status == SlotStatus.Ready;
+            resume.interactable = status != SlotStatus.Missing;
+            if (resume.interactable && status != SlotStatus.Ready)
+            {
+                var colors = resume.colors;
+                colors.normalColor = colors.highlightedColor = colors.pressedColor = colors.disabledColor;
+                colors.selectedColor = Color.Lerp(colors.disabledColor, Color.white, .22f);
+                resume.colors = colors;
+                resume.gameObject.AddComponent<ResumeHint>().Bind(style, ResumeHint.Error(status));
+            }
             if (saved != null)
                 resume.gameObject.AddComponent<ResumeHint>().Bind(style, ResumeHint.Summary(saved));
             resume.GetComponentInChildren<TMPro.TMP_Text>().text =
@@ -26,11 +35,19 @@ namespace Kartografowie
 
         private void Update()
         {
-            if (ModePicker.Open || !Input.GetKeyDown(KeyCode.Tab)) return;
+            if (!resume || ModePicker.Open) return;
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            if (!events) return;
+            if (Input.GetKeyDown(KeyCode.Space) && events.currentSelectedGameObject == resume.gameObject)
+            {
+                ResumeSession();
+                return;
+            }
+            if (!Input.GetKeyDown(KeyCode.Tab) && (events.currentSelectedGameObject ||
+                !(Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.UpArrow)))) return;
             var buttons = System.Array.FindAll(GetComponentsInChildren<UnityEngine.UI.Button>(),
                 button => button.IsInteractable() && button.isActiveAndEnabled);
-            var events = UnityEngine.EventSystems.EventSystem.current;
-            if (!events || buttons.Length == 0) return;
+            if (buttons.Length == 0) return;
             int index = System.Array.FindIndex(buttons, b => b.gameObject == events.currentSelectedGameObject);
             bool reverse = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
             if (index < 0 && reverse) index = 0;
@@ -39,7 +56,8 @@ namespace Kartografowie
 
         public void ResumeSession()
         {
-            if (status == SlotStatus.Ready && !ModePicker.Open) SessionConfig.Resume();
+            if (status != SlotStatus.Ready || ModePicker.Open) return;
+            if (SessionConfig.Resume() != SlotStatus.Ready) SceneManager.LoadScene("MainMenu");
         }
 
         public void StartSolo() => ModePicker.Show(FindAnyObjectByType<Canvas>(), style);
