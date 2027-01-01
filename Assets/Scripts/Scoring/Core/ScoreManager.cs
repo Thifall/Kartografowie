@@ -115,9 +115,9 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
             var cards = new ScoringRule[groups.Length];
             for (int i = 0; i < groups.Length; i++)
             {
-                int slot = Random.Range(0, i + 1);
+                int slot = SessionConfig.Rolls.Edicts.Range(0, i + 1);
                 cards[i] = cards[slot];
-                cards[slot] = groups[i][Random.Range(0, groups[i].Length)];
+                cards[slot] = groups[i][SessionConfig.Rolls.Edicts.Range(0, groups[i].Length)];
             }
             return cards;
         }
