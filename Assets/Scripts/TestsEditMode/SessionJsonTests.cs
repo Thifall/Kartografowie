@@ -12,6 +12,14 @@ namespace Kartografowie.TestsEditorMode
             Assert.IsNull(value);
         }
 
+        [TestCase("saveFormatVersion"), TestCase("rulesVersion"), TestCase("randomAlgorithmVersion")]
+        public void UnsupportedHeaderPrecedesBodyValidation(string key)
+        {
+            string json = SessionJson.Write(new SessionData());
+            var name = ((char)34) + key + ((char)34) + ":";
+            Assert.AreEqual(SlotStatus.Incompatible, SessionJson.Read(json.Replace(name + "1", name + "2"), out _));
+        }
+
         [Test]
         public void StateAndOrderingSurviveRoundTrip()
         {
