@@ -15,6 +15,19 @@ namespace Kartografowie.General
         public static SessionSlot Slot { get; set; }
         public static bool Persistent { get; private set; }
         private static bool requested;
+        private static SessionData pendingRestore;
+        internal static SessionData Restore { get; private set; }
+
+        public static SlotStatus Resume()
+        {
+            var status = LocalSlot.Read(out var data);
+            if (status != SlotStatus.Ready) return status;
+            Prepare(data.assisted, seed: data.seed);
+            pendingRestore = data;
+            requested = true;
+            SceneManager.LoadScene("Gameplay");
+            return SlotStatus.Ready;
+        }
         public static SessionSlot LocalSlot => Slot ??= new SessionSlot(Application.persistentDataPath);
 
         private static bool pendingAssistance;
@@ -27,6 +40,7 @@ namespace Kartografowie.General
         private static void Reset()
         {
             _pending = null;
+            pendingRestore = Restore = null;
             Slot = null;
             Persistent = requested = false;
             Assisted = pendingAssistance = false;
@@ -42,6 +56,7 @@ namespace Kartografowie.General
 
         public static void Prepare(bool assisted, TutorialScenario tutorial = null, uint? seed = null)
         {
+            pendingRestore = null;
             requested = false;
             pendingSeed = seed;
             pendingAssistance = tutorial != null || assisted;
@@ -51,7 +66,9 @@ namespace Kartografowie.General
         internal static TutorialScenario Consume()
         {
             var seed = pendingSeed ?? BitConverter.ToUInt32(Guid.NewGuid().ToByteArray(), 0);
-            Rolls = new SessionRolls(seed == 0 ? 1u : seed);
+            Restore = pendingRestore;
+            pendingRestore = null;
+            Rolls = new SessionRolls(seed == 0 ? 1u : seed, Restore?.deckState);
             pendingSeed = null;
             Assisted = pendingAssistance;
             pendingAssistance = false;

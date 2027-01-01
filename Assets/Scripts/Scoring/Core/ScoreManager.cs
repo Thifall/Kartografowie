@@ -144,7 +144,17 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
             _coinTracker = new CoinTracker(ShapeDrawnEvent, OnCoinAddedEvent, _gridManager,
                 () => deck != null ? deck.CurrentCard?.CardId : null);
             coins = new CoinsScoringRule(_coinTracker);
+            var saved = SessionConfig.Restore;
+            if (saved != null)
+            {
+                while (!deck.CanRestore || !_gridManager.TryGetCell(Vector2Int.zero, out _)) yield return null;
+                var catalog = deck.Catalog();
+                InitialDeal = saved.edicts.Select(key => catalog.Rules[key]).ToArray();
+                RestoreBoard(saved);
+                deck.RestoreTurn(saved, catalog);
+            }
             InitializeScoringRules();
+            if (saved != null) RestoreHistory(saved);
             if (isActiveAndEnabled) Subscribe();
             else _coinTracker.Dispose();
         }
