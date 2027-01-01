@@ -12,6 +12,13 @@ namespace Kartografowie.General
         public bool Finished { get; private set; }
         public bool AtLimit => !Finished && Elapsed >= Limit;
 
+        internal void Restore(SessionData data)
+        {
+            Current = System.Enum.Parse<Seasons>(data.season);
+            Elapsed = data.elapsed;
+            Finished = data.Finished;
+        }
+
         public void Add(int cost)
         {
             if (cost < 0) throw new System.ArgumentOutOfRangeException(nameof(cost));
