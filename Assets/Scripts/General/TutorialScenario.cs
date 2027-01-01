@@ -12,6 +12,11 @@ namespace Kartografowie.General
     public static class SessionConfig
     {
         private static TutorialScenario _pending;
+        public static SessionSlot Slot { get; set; }
+        public static bool Persistent { get; private set; }
+        private static bool requested;
+        public static SessionSlot LocalSlot => Slot ??= new SessionSlot(Application.persistentDataPath);
+
         private static bool pendingAssistance;
         private static uint? pendingSeed;
         public static SessionRolls Rolls { get; private set; } = new SessionRolls(1);
@@ -22,6 +27,8 @@ namespace Kartografowie.General
         private static void Reset()
         {
             _pending = null;
+            Slot = null;
+            Persistent = requested = false;
             Assisted = pendingAssistance = false;
             pendingSeed = null;
         }
@@ -29,11 +36,13 @@ namespace Kartografowie.General
         public static void Launch(TutorialScenario tutorial = null, bool assisted = false)
         {
             Prepare(assisted, tutorial);
+            requested = tutorial == null;
             SceneManager.LoadScene("Gameplay");
         }
 
         public static void Prepare(bool assisted, TutorialScenario tutorial = null, uint? seed = null)
         {
+            requested = false;
             pendingSeed = seed;
             pendingAssistance = tutorial != null || assisted;
             _pending = tutorial;
@@ -46,6 +55,8 @@ namespace Kartografowie.General
             pendingSeed = null;
             Assisted = pendingAssistance;
             pendingAssistance = false;
+            Persistent = requested && !_pending;
+            requested = false;
             var scenario = _pending;
             _pending = null;
             return scenario;
