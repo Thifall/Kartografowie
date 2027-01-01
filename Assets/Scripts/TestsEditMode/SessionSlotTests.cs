@@ -37,6 +37,21 @@ namespace Kartografowie.TestsEditorMode
         }
 
         [Test]
+        public void FailedStagingPreservesPreviousBytes()
+        {
+            Assert.IsTrue(slot.Write(data));
+            var path = Path.Combine(root, "Saves", "session.json");
+            var bytes = File.ReadAllBytes(path);
+            Directory.CreateDirectory(path + ".tmp");
+            data.seed++;
+            Assert.IsFalse(slot.Write(data));
+            CollectionAssert.AreEqual(bytes, File.ReadAllBytes(path));
+            Directory.Delete(path + ".tmp");
+            Assert.IsTrue(slot.Write(data));
+            Assert.AreEqual(1, Directory.GetFiles(Path.GetDirectoryName(path)).Length);
+        }
+
+        [Test]
         public void InvalidReplacementLeavesOriginalAlone()
         {
             Assert.AreEqual(SlotStatus.Missing, slot.Read(out _));
