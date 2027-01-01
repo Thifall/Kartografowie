@@ -22,7 +22,9 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
                 return;
             }
 
-            int randomIndex = Kartografowie.General.SessionConfig.Rolls.Map.Range(0, mapVariants.Length);
+            var saved = Kartografowie.General.SessionConfig.Restore;
+            int randomIndex = saved == null ? Kartografowie.General.SessionConfig.Rolls.Map.Range(0, mapVariants.Length)
+                : saved.map == Kartografowie.General.SessionCatalog.MapA ? 0 : 1;
 
             MapId = mapVariants[randomIndex] == firstMap
                 ? Kartografowie.General.SessionCatalog.MapA : Kartografowie.General.SessionCatalog.MapB;

@@ -121,7 +121,7 @@ namespace Kartografowie.Cards
                 enabled = false;
                 return;
             }
-            PrepareDeckForNewSeason();
+            if (SessionConfig.Restore == null) PrepareDeckForNewSeason();
         }
 
         private void OnDisable()
@@ -172,6 +172,9 @@ namespace Kartografowie.Cards
             if (_ordered) { return; }
             SessionConfig.Rolls.Deck.Shuffle(seasonDeck);
         }
+
+        internal bool CanRestore => preview && preview.Ready;
+        internal SessionCatalog Catalog() => new SessionCatalog(deck.Concat(ambushDeck));
 
         internal void RestoreTurn(SessionData data, SessionCatalog catalog)
         {
