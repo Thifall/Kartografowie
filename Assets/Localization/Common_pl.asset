@@ -134,6 +134,22 @@ MonoBehaviour:
     m_Localized: "Rozpocz\u0119cie nowej gry zast\u0105pi istniej\u0105cy plik."
     m_Metadata:
       m_Items: []
+  - m_Id: 27550000
+    m_Localized: "Nie mo\u017cna odczyta\u0107 zapisu. Plik jest uszkodzony."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27550001
+    m_Localized: "Ta wersja gry nie obs\u0142uguje zapisu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27550002
+    m_Localized: "Nie mo\u017cna uzyska\u0107 dost\u0119pu do pliku zapisu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27550003
+    m_Localized: "Nie uda\u0142o si\u0119 zaktualizowa\u0107 zapisu gry."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

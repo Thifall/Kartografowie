@@ -131,6 +131,22 @@ MonoBehaviour:
     m_Key: "save.invalid"
     m_Metadata:
       m_Items: []
+  - m_Id: 27550000
+    m_Key: "save.damaged"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27550001
+    m_Key: "save.incompatible"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27550002
+    m_Key: "save.unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27550003
+    m_Key: "save.writeError"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -199,7 +199,7 @@ namespace Kartografowie.Cards
         public bool LeaveResults()
         {
             if (!ownsSlot || !Finished) return true;
-            if (!SessionConfig.LocalSlot.Delete()) return false;
+            if (!SessionConfig.LocalSlot.Delete()) { SaveFailed = true; return false; }
             ownsSlot = false;
             return true;
         }

@@ -27,7 +27,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             picker.returnFocus = UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
             if (canvas.GetComponentInChildren<MenuNavigation>() is MenuNavigation menu)
             {
-                picker.underlying = menu.GetComponent<CanvasGroup>() ?? menu.gameObject.AddComponent<CanvasGroup>();
+                if (!menu.TryGetComponent(out picker.underlying))
+                    picker.underlying = menu.gameObject.AddComponent<CanvasGroup>();
                 picker.underlying.interactable = false;
             }
             picker.Build();
@@ -96,8 +97,8 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             var box = DeskElements.Add<Image>(transform, "OverwriteDialog", .23f, .22f, .54f, .56f);
             confirmation = box.gameObject;
             box.color = style.text;
-            string summary = previous == null ? GameText.Get("save.invalid") : ResumeHint.Summary(previous);
-            var warning = GameText.Get(previous?.Finished == true ? "save.replaceResult" : "save.replace");
+            string summary = previous == null ? ResumeHint.Error(status) : ResumeHint.Summary(previous);
+            var warning = GameText.Get(previous == null ? "save.invalid" : previous.Finished ? "save.replaceResult" : "save.replace");
             DeskElements.Label(box.transform, style, "Warning", .05f, .34f, .9f, .61f, summary + "\n\n" + warning);
             DeskElements.Button(box.transform, style, "CancelOverwrite", .06f, .08f, .42f, .2f,
                 GameText.Get("actions.cancel"), Back).Select();

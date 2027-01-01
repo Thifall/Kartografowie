@@ -256,8 +256,19 @@ namespace Kartografowie.Assets.Scripts.Scoring.UI
             ModePicker.Show(GetComponentInParent<Canvas>(), edicts[0].Style);
         }
 
+        private Image saveWarning;
+
         void LateUpdate()
         {
+            if (ready && deck.SaveFailed && !saveWarning)
+            {
+                var style = edicts[0].Style;
+                saveWarning = DeskElements.Add<Image>(root, "SaveWarning", .24f, .88f, .52f, .08f);
+                saveWarning.color = style.normal;
+                DeskElements.Label(saveWarning.transform, style, "Message", .02f, .05f, .96f, .9f,
+                    GameText.Get("save.writeError")).color = style.text;
+            }
+            if (saveWarning) saveWarning.gameObject.SetActive(deck.SaveFailed);
             if (!ready || ReviewingSeason) return;
             Viewport.Refresh();
             exploration.Refresh(deck, preview);
