@@ -190,6 +190,22 @@ namespace Kartografowie.Cards
             preview.RestoreTurn(data, currentCard);
         }
 
+        private bool ownsSlot;
+        public bool SaveFailed { get; private set; }
+        public void BeginSaving()
+        {
+            if (!SessionConfig.Persistent || Tutorial != null || ownsSlot) return;
+            if (SessionConfig.Restore != null) { ownsSlot = true; return; }
+            var slot = SessionConfig.LocalSlot;
+            if (!SessionConfig.ReplaceApproved && slot.Read(out _) != SlotStatus.Missing)
+            {
+                SaveFailed = true;
+                return;
+            }
+            ownsSlot = true;
+            SaveFailed = !slot.Write(CaptureSession());
+        }
+
         public SessionData CaptureSession()
         {
             var data = new SessionData { map = FindAnyObjectByType<LayoutSetup>().MapId };
