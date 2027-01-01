@@ -95,6 +95,20 @@ namespace Kartografowie.Assets.Scripts.Shapes
             if (view) view.gameObject.SetActive(false);
         }
 
+        internal void RestoreTurn(SessionData data, DiscoveryCard card)
+        {
+            pending = null;
+            _requiresRuins = data.requiresRuins;
+            ForcedSquare = data.forcedSquare;
+            _shapeUsed = data.phase != nameof(TurnPhase.Placement);
+            _shapeSelector.ResetShape();
+            move.Select(null);
+            if (_shapeUsed) return;
+            if (ForcedSquare) ForceSingleSquareEvent.RaiseEvent();
+            else ShapeSelectedEvent.RaiseEvent(card.Options[0]);
+            TerrainSelectedEvent.RaiseEvent(ForcedSquare ? CellType.Forest : card.availableTerrains[0]);
+        }
+
         private void OnCardDrawn(DiscoveryCard newCard)
         {
             move.Select(null);

@@ -173,6 +173,20 @@ namespace Kartografowie.Cards
             SessionConfig.Rolls.Deck.Shuffle(seasonDeck);
         }
 
+        internal void RestoreTurn(SessionData data, SessionCatalog catalog)
+        {
+            seasonManager.Progress.Restore(data);
+            SeasonVersion = data.history.Length;
+            gameOver = data.Finished;
+            resolving = data.phase == nameof(TurnPhase.Placement);
+            _drawn.Clear();
+            _drawn.AddRange(data.drawn.Select(id => catalog.Cards[id]));
+            currentCard = _drawn.LastOrDefault();
+            seasonDeck = data.remaining.Select(id => catalog.Cards[id]).ToList();
+            ambushDeck = data.ambushPool.Select(id => (AmbushCard)catalog.Cards[id]).ToList();
+            preview.RestoreTurn(data, currentCard);
+        }
+
         public SessionData CaptureSession()
         {
             var data = new SessionData { map = FindAnyObjectByType<LayoutSetup>().MapId };
