@@ -17,7 +17,7 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
                 return;
             }
 
-            int randomIndex = Random.Range(0, mapVariants.Length);
+            int randomIndex = Kartografowie.General.SessionConfig.Rolls.Map.Range(0, mapVariants.Length);
 
             Variant = mapVariants[randomIndex].name;
             GameObject selectedMap = Instantiate(mapVariants[randomIndex], gameObject.transform);

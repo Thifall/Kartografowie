@@ -13,6 +13,8 @@ namespace Kartografowie.General
     {
         private static TutorialScenario _pending;
         private static bool pendingAssistance;
+        private static uint? pendingSeed;
+        public static SessionRolls Rolls { get; private set; } = new SessionRolls(1);
         public static bool Assisted { get; private set; }
         public const string AssistanceKey = "Gameplay.Assisted";
 
@@ -21,6 +23,7 @@ namespace Kartografowie.General
         {
             _pending = null;
             Assisted = pendingAssistance = false;
+            pendingSeed = null;
         }
 
         public static void Launch(TutorialScenario tutorial = null, bool assisted = false)
@@ -29,14 +32,18 @@ namespace Kartografowie.General
             SceneManager.LoadScene("Gameplay");
         }
 
-        public static void Prepare(bool assisted, TutorialScenario tutorial = null)
+        public static void Prepare(bool assisted, TutorialScenario tutorial = null, uint? seed = null)
         {
+            pendingSeed = seed;
             pendingAssistance = tutorial != null || assisted;
             _pending = tutorial;
         }
 
         internal static TutorialScenario Consume()
         {
+            var seed = pendingSeed ?? BitConverter.ToUInt32(Guid.NewGuid().ToByteArray(), 0);
+            Rolls = new SessionRolls(seed == 0 ? 1u : seed);
+            pendingSeed = null;
             Assisted = pendingAssistance;
             pendingAssistance = false;
             var scenario = _pending;
