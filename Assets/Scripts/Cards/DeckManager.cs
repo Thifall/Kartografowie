@@ -149,7 +149,7 @@ namespace Kartografowie.Cards
             {
                 return;
             }
-            seasonDeck = PrepareSeason(deck, seasonDeck, ambushDeck, Random.Range);
+            seasonDeck = PrepareSeason(deck, seasonDeck, ambushDeck, SessionConfig.Rolls.Deck.Range);
             ShuffleSeasonDeck();
         }
 
@@ -170,7 +170,7 @@ namespace Kartografowie.Cards
         private void ShuffleSeasonDeck()
         {
             if (_ordered) { return; }
-            seasonDeck = seasonDeck.OrderBy(c => Random.value).ToList();
+            SessionConfig.Rolls.Deck.Shuffle(seasonDeck);
         }
 
         public void DrawCard()
