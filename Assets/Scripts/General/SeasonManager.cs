@@ -7,7 +7,8 @@ namespace Kartografowie.General
         private static readonly int[] Limits = { 8, 8, 7, 6 };
         public Seasons Current { get; private set; }
         public int Elapsed { get; private set; }
-        public int Limit => Limits[(int)Current];
+        public static int LimitFor(Seasons season) => Limits[(int)season];
+        public int Limit => LimitFor(Current);
         public bool Finished { get; private set; }
         public bool AtLimit => !Finished && Elapsed >= Limit;
 
