@@ -39,6 +39,19 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         private IReadOnlyDictionary<Edicts, ScoreBreakdown> cached;
         public int BoardRevision { get; private set; }
 
+        internal void CaptureBoard(SessionData data)
+        {
+            data.board = TerrainIds(ScoringBoard.Capture(_gridManager));
+            data.awards = _coinTracker.Awards.Select(award => new SessionData.CoinData
+            {
+                card = award.SourceId ?? string.Empty,
+                mountain = award.Cells.Count == 0 ? -1 : award.Cells[0].y * 11 + award.Cells[0].x
+            }).ToArray();
+        }
+
+        private static string[] TerrainIds(ScoringBoard board) =>
+            board.Positions.Select(p => board[p].Terrain.ToString()).ToArray();
+
         private void Invalidate(Kartografowie.Shapes.ShapeOption _)
         {
             cached = null;
