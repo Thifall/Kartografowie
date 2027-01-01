@@ -39,6 +39,22 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         private IReadOnlyDictionary<Edicts, ScoreBreakdown> cached;
         public int BoardRevision { get; private set; }
 
+        internal void RestoreHistory(SessionData data)
+        {
+            for (int i = 0; i < data.history.Length; i++)
+            {
+                var season = (Seasons)i;
+                var entry = data.history[i];
+                var board = new ScoringBoard(Vector2Int.zero, 11, 11, point => new ScoringCell(
+                    System.Enum.Parse<CellType>(entry.board[point.y * 11 + point.x]),
+                    _gridManager.GetSquareByPosition(point).HasRuins));
+                var scores = EvaluateSeason(season, board, entry.coinCount);
+                history.Add(season, new SeasonSnapshot(season, variant, board, scores));
+                foreach (var pair in scores) Context.Record(season, pair.Key, pair.Value);
+            }
+            if (data.Finished) Result = SoloResult.From(Context);
+        }
+
         internal void CaptureScores(SessionData data)
         {
             data.edicts = Enumerable.Range(0, 4).Select(i => Context.Cards[(Edicts)i].Key).ToArray();
@@ -168,13 +184,15 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
         public IReadOnlyDictionary<Edicts, ScoreBreakdown> EvaluateSeason(Seasons season) =>
             EvaluateSeason(season, ScoringBoard.Capture(_gridManager));
 
-        private IReadOnlyDictionary<Edicts, ScoreBreakdown> EvaluateSeason(Seasons season, ScoringBoard board)
+        private IReadOnlyDictionary<Edicts, ScoreBreakdown> EvaluateSeason(Seasons season, ScoringBoard board, int? coinCount = null)
         {
             var results = new Dictionary<Edicts, ScoreBreakdown>(4);
             foreach (var slot in Context.ActiveEdicts(season))
                 results.Add(slot, Context.Cards[slot].Evaluate(board));
             results.Add(Edicts.Monsters, monsters.Evaluate(board));
-            results.Add(Edicts.Coins, coins.Evaluate(board));
+            results.Add(Edicts.Coins, coinCount.HasValue
+                ? new ScoreBreakdown(CoinsScoringRule.RuleKey, _coinTracker.Awards.Take(coinCount.Value))
+                : coins.Evaluate(board));
             return new System.Collections.ObjectModel.ReadOnlyDictionary<Edicts, ScoreBreakdown>(results);
         }
 
