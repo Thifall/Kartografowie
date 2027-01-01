@@ -57,6 +57,21 @@ namespace Kartografowie.Assets.Scripts.Scoring.Core
             }
         }
 
+        internal void Restore(SessionData.CoinData[] saved)
+        {
+            awards.Clear();
+            _visitedMountains.Clear();
+            foreach (var coin in saved)
+            {
+                bool mountain = coin.mountain >= 0;
+                var point = new Vector2Int(coin.mountain % 11, coin.mountain / 11);
+                if (mountain) _visitedMountains.Add(point);
+                awards.Add(new ScoreContribution(Rules.Coins.CoinsScoringRule.RuleKey, 1,
+                    mountain ? ScoreGeometry.MountainCoin : ScoreGeometry.CardCoin,
+                    mountain ? new[] { point } : System.Array.Empty<Vector2Int>(), mountain ? null : coin.card));
+            }
+        }
+
         private void AddCoin(ScoreGeometry geometry, Vector2Int[] cells, string sourceId = null)
         {
             awards.Add(new ScoreContribution(Rules.Coins.CoinsScoringRule.RuleKey, 1, geometry, cells, sourceId));

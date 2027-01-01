@@ -16,6 +16,22 @@ namespace Kartografowie.TestsPlayMode
 {
     public partial class GameplayTests
     {
+        private string slotRoot;
+
+        [SetUp]
+        public void IsolateSessionFiles()
+        {
+            slotRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), System.Guid.NewGuid().ToString("N"));
+            SessionConfig.Slot = new SessionSlot(slotRoot);
+        }
+
+        [TearDown]
+        public void RemoveSessionFiles()
+        {
+            SessionConfig.Slot = null;
+            if (System.IO.Directory.Exists(slotRoot)) System.IO.Directory.Delete(slotRoot, true);
+        }
+
         private static T Find<T>() where T : Object => Object.FindAnyObjectByType<T>();
 
         private static IEnumerator LoadGame()

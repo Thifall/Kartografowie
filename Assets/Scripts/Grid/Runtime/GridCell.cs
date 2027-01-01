@@ -53,6 +53,12 @@ namespace Kartografowie.Assets.Scripts.Grid.Runtime
             }
         }
 
+        internal void RestoreTerrain(CellType terrain)
+        {
+            CellState.SetCellType(terrain);
+            UpdateVisualFromState();
+        }
+
         public void SetCellType(CellType newType)
         {
             CellState.SetCellType(newType);
