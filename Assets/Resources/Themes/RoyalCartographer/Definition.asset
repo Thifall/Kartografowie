@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f41c9cbec494f10a0ebba830ec90fa8, type: 3}
+  m_Name: RoyalCartographer
+  m_EditorClassIdentifier: Kartografowie::Kartografowie.Themes.ThemeDefinition
+  id: RoyalCartographer
+  style: {fileID: 11400000, guid: 9c0ff366db8c476f81e01ef3fb922e80, type: 2}
+  entries:
+  - role: 0
+    sprite: {fileID: 21300000, guid: 8a11190e76884876b745998136caec4a, type: 3}
+  - role: 1
+    sprite: {fileID: 21300000, guid: 4a9f8724e1f64a6ab65163b917207f6f, type: 3}
+  - role: 2
+    sprite: {fileID: 21300000, guid: ccfe33c8cab64e27a033092df98d3695, type: 3}
+  - role: 3
+    sprite: {fileID: 21300000, guid: 0ea305aed62e4aafb6d2e9d9ae6cdf38, type: 3}
+  - role: 4
+    sprite: {fileID: 21300000, guid: daa35ae4b3b0478eaa7760d574f2ecb1, type: 3}
+  - role: 5
+    sprite: {fileID: 21300000, guid: c70d0846644340b0879b8e6b5b81b5c8, type: 3}
+  - role: 6
+    sprite: {fileID: 21300000, guid: 9683675a2cf549c5b58d4f74f1fd3bcd, type: 3}
+  - role: 7
+    sprite: {fileID: 21300000, guid: 52322c72a7bb464083672ec6d2ba7d46, type: 3}
+  - role: 8
+    sprite: {fileID: 21300000, guid: 4579d65358b4420f929ec9e21319a423, type: 3}
+  - role: 9
+    sprite: {fileID: 21300000, guid: 34bfa9724e144afcafd62008ebd1fc59, type: 3}
+  - role: 10
+    sprite: {fileID: 21300000, guid: be9eff611582407bbd8ce7dd35615224, type: 3}
+  - role: 11
+    sprite: {fileID: 21300000, guid: 4b13875381c04a558457d17145a43f87, type: 3}
+  - role: 12
+    sprite: {fileID: 21300000, guid: 1c8ca0fb0d864b1f85c36f8f18a28fec, type: 3}
+  - role: 13
+    sprite: {fileID: 21300000, guid: 599c4aef1a514bb0a1883a65601f32ee, type: 3}
+  - role: 14
+    sprite: {fileID: 21300000, guid: bef2ac2a256c49cf9b13b26dc83aa593, type: 3}
+  - role: 15
+    sprite: {fileID: 21300000, guid: 58b5a16570464feebe9c5f7b6cf701c7, type: 3}
+  - role: 16
+    sprite: {fileID: 21300000, guid: ee003010166a4676842082aa28f0e22b, type: 3}
+  - role: 17
+    sprite: {fileID: 21300000, guid: d8412a53b9e642928a3a45b6d251c264, type: 3}
+  - role: 18
+    sprite: {fileID: 21300000, guid: 19f96466d8a443cc94d084472bf7fae8, type: 3}
+  - role: 19
+    sprite: {fileID: 21300000, guid: 75487f1eb9e0450a998acc236365bbd3, type: 3}
+  - role: 20
+    sprite: {fileID: 21300000, guid: 0569cd986b994467acfff7859012c824, type: 3}
+  - role: 21
+    sprite: {fileID: 21300000, guid: 519a18cca1074f82bf742a7b2711bd5d, type: 3}
+  - role: 22
+    sprite: {fileID: 21300000, guid: 02540f11321346cb828a89da2d6548f8, type: 3}
+  - role: 23
+    sprite: {fileID: 21300000, guid: 2b5e7187d461478a975f62abcc2109ca, type: 3}
+  - role: 24
+    sprite: {fileID: 21300000, guid: b304513b85db4095a1abb0a550a4664e, type: 3}
+  - role: 25
+    sprite: {fileID: 21300000, guid: 6486fee0796b423dbac7ddb9aba0facb, type: 3}
+  - role: 26
+    sprite: {fileID: 21300000, guid: f6de44505c48446c9d0be0e23973ff70, type: 3}
+  - role: 27
+    sprite: {fileID: 21300000, guid: c83330909f16476692425cdfaa4f0c66, type: 3}
+  - role: 28
+    sprite: {fileID: 21300000, guid: 9194293959134216b30f0df16afb1824, type: 3}
+  - role: 29
+    sprite: {fileID: 21300000, guid: e7d853b5ab7e4ab2ba475d5ed54ed634, type: 3}
+  - role: 30
+    sprite: {fileID: 21300000, guid: 30b5b3dd8a2c4e688bc1d19be64fe699, type: 3}
+  - role: 31
+    sprite: {fileID: 21300000, guid: c0c65bab2d584df8a585d14567a1d75f, type: 3}
+  - role: 32
+    sprite: {fileID: 21300000, guid: c47c0ad165d84baead7b4572bb36012c, type: 3}
+  - role: 33
+    sprite: {fileID: 21300000, guid: f1dcc0cbb60845d89ce3d8a5de779409, type: 3}
+  - role: 34
+    sprite: {fileID: 21300000, guid: 37bcdf0ec043430c898c6a2e7f2ad9a8, type: 3}
+  - role: 35
+    sprite: {fileID: 21300000, guid: b51b6798c9f043a08e7bdfcd6a6b81ba, type: 3}
+  - role: 36
+    sprite: {fileID: 21300000, guid: 8ec1bab50a834eecb5181a740dc9f828, type: 3}
+  - role: 37
+    sprite: {fileID: 21300000, guid: 93d37490ed404d7fb332335fd92273f9, type: 3}
+  - role: 38
+    sprite: {fileID: 21300000, guid: b3064432591e4f60af6d5c955a6f2594, type: 3}
+  - role: 39
+    sprite: {fileID: 21300000, guid: c19e0c4489bf49d1941fb11d6e2f4329, type: 3}
+  - role: 40
+    sprite: {fileID: 21300000, guid: eb72ecf098844271ba3ab4830f4ac299, type: 3}
+  - role: 41
+    sprite: {fileID: 21300000, guid: c12333f4109d458ca14c871c37cead7b, type: 3}
+  - role: 42
+    sprite: {fileID: 21300000, guid: 6af6e8a00e3d4e83899a40e454c5e4f8, type: 3}
+  - role: 43
+    sprite: {fileID: 21300000, guid: 4e272ffac15f4837bb02769788959588, type: 3}
+  - role: 44
+    sprite: {fileID: 21300000, guid: 22f27d5bb5ee4474bfb7197f24d2c7e1, type: 3}
+  - role: 45
+    sprite: {fileID: 21300000, guid: 0c2025db408445af997628223d48a367, type: 3}
+  - role: 46
+    sprite: {fileID: 21300000, guid: 5fbd3a8d077c4954b9e6aa72ccc96f14, type: 3}
+  - role: 47
+    sprite: {fileID: 21300000, guid: 44844ee7febd45bd890538a2b99196de, type: 3}
+  - role: 48
+    sprite: {fileID: 21300000, guid: 6669a7ea94ea4b5bbc70457ea771bf4b, type: 3}
+  - role: 49
+    sprite: {fileID: 21300000, guid: 6438e644b5604d36b4b1e53f5a67921a, type: 3}
+  - role: 50
+    sprite: {fileID: 21300000, guid: adecde63bd32481fb9dd48bb4a3096de, type: 3}
+  - role: 51
+    sprite: {fileID: 21300000, guid: 69309510ffd44cb6a55a8ba7ec6638b9, type: 3}
+  - role: 52
+    sprite: {fileID: 21300000, guid: f366cc2783ef4f07bf03afcba1b130c5, type: 3}
+  - role: 53
+    sprite: {fileID: 21300000, guid: 805a82b38ede4a7b83a7df739ebcf010, type: 3}
+  - role: 54
+    sprite: {fileID: 21300000, guid: 111421f7cf794234b4d0e58b31778034, type: 3}
+  - role: 55
+    sprite: {fileID: 21300000, guid: 5c77e508fdeb4faeb9d1fd575c5e033d, type: 3}
+  - role: 56
+    sprite: {fileID: 21300000, guid: ece54e0529024226b10164a97593e119, type: 3}
+  - role: 57
+    sprite: {fileID: 21300000, guid: cd0cc5d1b58a495a92d2225122f9fc77, type: 3}

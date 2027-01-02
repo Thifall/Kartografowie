@@ -1,0 +1,64 @@
+# PixelChronicle sample
+
+Approved local exports, 2027-01-02. Names identify source revisions. PNG exports are copied unchanged. SVG files are rasterized at intrinsic size with Sharp 0.35.6 (librsvg). Single sprites, centered pivots, 100 PPU, clamp, sRGB, no mipmaps, no compression, point filtering. Thumbnail uses map A, middle state, from prototype v014.
+
+| Folder / role | Source | Pixels |
+|---|---|---|
+| Table/Wood | Pixel-ART-01-B.png | 1344 × 768 |
+| Board/Paper | Pixel-ART-02-B.png | 1024 × 1024 |
+| Board/Frame | Pixel-ART-03-A.svg | 720 × 720 |
+| Board/Grid | Pixel-ART-04-A.svg | 688 × 688 |
+| Table/Compass | Pixel-ART-17-COMPASS-A.svg | 160 × 160 |
+| Table/Quill | Pixel-ART-17-QUILL-A.svg | 96 × 288 |
+| Terrain/Forest | Pixel-ART-05-A-v001.png | 24 × 24 |
+| Terrain/Water | Pixel-ART-06-A-v001.png | 24 × 24 |
+| Terrain/Village | Pixel-ART-07-A-v001.png | 24 × 24 |
+| Terrain/Farm | Pixel-ART-08-A-v001.png | 24 × 24 |
+| Terrain/Monster | Pixel-ART-09-A-v001.png | 24 × 24 |
+| Terrain/Mountain | Pixel-ART-10-B-v001.png | 24 × 24 |
+| Board/Special/Flag | Pixel-ART-10-B-v001-flag.png | 24 × 24 |
+| Board/Special/Ruins | Pixel-ART-11-B-v001.png | 24 × 24 |
+| Board/Special/RuinFrame | Pixel-ART-11-B-v001-rim.png | 24 × 24 |
+| Board/Special/Rift | Pixel-ART-12-A-v001.png | 72 × 96 |
+| UI/Season/Time8 | Pixel-ART-19-A-v001-8.svg | 440 × 32 |
+| UI/Season/Time7 | Pixel-ART-19-A-v001-7.svg | 440 × 32 |
+| UI/Season/Time6 | Pixel-ART-19-A-v001-6.svg | 440 × 32 |
+| UI/Scoring/Coin | Pixel-ART-20-A-v001.svg | 40 × 40 |
+| UI/Scoring/ScoreSheet | Pixel-ART-SHEET-A-v001.svg | 1824 × 174 |
+| UI/Season/Spring | Pixel-SEASON-SPRING-B-v001.svg | 36 × 36 |
+| UI/Season/Summer | Pixel-SEASON-SUMMER-A-v001.svg | 36 × 36 |
+| UI/Season/Autumn | Pixel-SEASON-AUTUMN-A-v001.svg | 36 × 36 |
+| UI/Season/Winter | Pixel-SEASON-WINTER-A-v001.svg | 36 × 36 |
+| UI/Buttons/Primary/PrimaryRest | Pixel-ART-18-B-v001-primary-rest.svg | 220 × 54 |
+| UI/Buttons/Primary/PrimaryHover | Pixel-ART-18-B-v001-primary-hover.svg | 220 × 54 |
+| UI/Buttons/Primary/PrimaryFocus | Pixel-ART-18-B-v001-primary-focus.svg | 220 × 54 |
+| UI/Buttons/Primary/PrimaryPress | Pixel-ART-18-B-v001-primary-press.svg | 220 × 54 |
+| UI/Buttons/Primary/PrimaryDisabled | Pixel-ART-18-B-v001-primary-disabled.svg | 220 × 54 |
+| UI/Buttons/Secondary/SecondaryRest | Pixel-ART-18-B-v001-secondary-rest.svg | 220 × 54 |
+| UI/Buttons/Secondary/SecondaryHover | Pixel-ART-18-B-v001-secondary-hover.svg | 220 × 54 |
+| UI/Buttons/Secondary/SecondaryFocus | Pixel-ART-18-B-v001-secondary-focus.svg | 220 × 54 |
+| UI/Buttons/Secondary/SecondaryPress | Pixel-ART-18-B-v001-secondary-press.svg | 220 × 54 |
+| UI/Buttons/Secondary/SecondaryDisabled | Pixel-ART-18-B-v001-secondary-disabled.svg | 220 × 54 |
+| UI/Buttons/Danger/DangerRest | Pixel-ART-18-B-v001-danger-rest.svg | 220 × 54 |
+| UI/Buttons/Danger/DangerHover | Pixel-ART-18-B-v001-danger-hover.svg | 220 × 54 |
+| UI/Buttons/Danger/DangerFocus | Pixel-ART-18-B-v001-danger-focus.svg | 220 × 54 |
+| UI/Buttons/Danger/DangerPress | Pixel-ART-18-B-v001-danger-press.svg | 220 × 54 |
+| UI/Buttons/Danger/DangerDisabled | Pixel-ART-18-B-v001-danger-disabled.svg | 220 × 54 |
+| UI/Buttons/Utility/UtilityRest | Pixel-ART-18-B-v001-utility-rest.svg | 220 × 54 |
+| UI/Buttons/Utility/UtilityHover | Pixel-ART-18-B-v001-utility-hover.svg | 220 × 54 |
+| UI/Buttons/Utility/UtilityFocus | Pixel-ART-18-B-v001-utility-focus.svg | 220 × 54 |
+| UI/Buttons/Utility/UtilityPress | Pixel-ART-18-B-v001-utility-press.svg | 220 × 54 |
+| UI/Buttons/Utility/UtilityDisabled | Pixel-ART-18-B-v001-utility-disabled.svg | 220 × 54 |
+| Menu/Menu | Pixel-MENU-LANDSCAPE-B-v001.png | 1344 × 768 |
+| Cards/Frames/ExplorationFace | Pixel-ART-13-A-v001.svg | 500 × 610 |
+| Cards/Frames/EdictFace | Pixel-ART-14-A-v001.svg | 512 × 168 |
+| Cards/Frames/CardBack | Pixel-ART-15-A-v001.svg | 220 × 320 |
+| Cards/Edicts/ForestSeal | Pixel-EDICT-FOREST-A-v001.svg | 36 × 36 |
+| Cards/Edicts/FarmSeal | Pixel-EDICT-FARM-A-v001.svg | 36 × 36 |
+| Cards/Edicts/VillageSeal | Pixel-EDICT-VILLAGE-A-v001.svg | 36 × 36 |
+| Cards/Edicts/MapSeal | Pixel-EDICT-MAP-A-v001.svg | 36 × 36 |
+| Cards/Illustrations/FallbackFull | Pixel-ILL-FALLBACK-A-v001.svg | 512 × 384 |
+| Cards/Illustrations/FallbackWide | Pixel-ILL-FALLBACK-A-v001-wide.svg | 480 × 144 |
+| Cards/Frames/AmbushFace | Pixel-ART-AMBUSH-B-v001.svg | 500 × 610 |
+| Cards/Illustrations/FarmsteadFull | Pixel-ILL-SAMPLE-C-v002.png | 1024 × 768 |
+| Cards/Illustrations/FarmsteadWide | Pixel-ILL-SAMPLE-C-v002-wide.png | 960 × 288 |
