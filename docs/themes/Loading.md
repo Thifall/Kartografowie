@@ -2,6 +2,23 @@
 
 The catalog lists stable IDs and resolves two independent Resources paths per theme. The thumbnail has no dependency on the definition. Only the definition references the full sprites and DeskStyle. The PNG files outside Resources are dependencies of their respective definition. Do not assign both definitions to a scene or preload list.
 
+## Reviewing sprites
+
+Each theme under `Assets/ThemeArt` has the same layout. The definition and thumbnail stay under `Assets/Resources/Themes`.
+
+| Directory | Contents |
+|---|---|
+| Table | Wood, compass and quill |
+| Board and Board/Special | Paper, frame, grid, flag, ruins and rift |
+| Terrain | Six terrain icons |
+| Cards/Frames, Cards/Edicts, Cards/Illustrations | Card faces and back, seals, full and wide illustrations |
+| UI/Buttons | Primary, Secondary, Danger and Utility, each with five states |
+| UI/Season | Four season symbols and three time tracks |
+| UI/Scoring | Coin and score sheet |
+| Menu | Selected background |
+
+Use the [Royal](RoyalCartographer.md) and [Pixel](PixelChronicle.md) inventories to trace each file to its export. Match by role and export key regardless of catalog ordering. Keep the role's Unity GUID when moving or correcting a file. The editor tests compare each definition with [reviewed PNG digests](ApprovedSprites.tsv). Update only the affected rows after verifying an intentional replacement against the approved art. Do not refresh the baseline automatically during import.
+
 ## Decision for the two local samples
 
 | Approach | Startup and ownership | Trade-off |
