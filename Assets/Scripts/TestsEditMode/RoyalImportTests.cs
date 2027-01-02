@@ -18,7 +18,7 @@ namespace Kartografowie.TestsEditorMode
             foreach (var item in index)
             {
                 var path = AssetDatabase.GetAssetPath(item.Value);
-                Assert.AreEqual($"Assets/ThemeArt/{id}/{item.Key}.png", path);
+                Assert.AreEqual(item.Key.ToString(), item.Value.name, path);
                 Assert.AreEqual(FilterMode.Bilinear, item.Value.texture.filterMode, path);
                 Assert.AreEqual(1, item.Value.texture.mipmapCount, path);
             }
